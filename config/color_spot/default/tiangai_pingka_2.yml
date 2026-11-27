@@ -1,0 +1,46 @@
+%YAML 1.2
+---
+template_width: 1024
+template_height: 1024
+template_box_ok: 1
+template_box_quad:
+   -
+      x: 25.
+      y: 0.
+   -
+      x: 993.
+      y: 0.
+   -
+      x: 983.
+      y: 1023.
+   -
+      x: 24.
+      y: 1016.
+mode: both
+alignment_mode: bottom_edge
+background_kernel: 25
+dark_delta: 5
+bright_delta: 12
+dark_min_area: 1
+dark_max_area: 600
+bright_min_area: 1
+bright_max_area: 600
+edge_margin: 3
+box_threshold: 45
+alignment_max_dimension: 1024
+morph_open: 1
+morph_close: 1
+polygons:
+   -
+      -
+         x: 111
+         y: 910
+      -
+         x: 899
+         y: 915
+      -
+         x: 899
+         y: 72
+      -
+         x: 117
+         y: 72

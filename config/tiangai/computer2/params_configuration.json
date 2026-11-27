@@ -1,0 +1,111 @@
+{
+    "flawParams-0": {
+        "parms_group1": {
+            "parms_item1": {
+                "neiChangHunLei": "1",
+                "neiChangHuaShang": "1",
+                "neiChangAoTuDian": "1",
+                "neiChangYiSeDian": "1",
+                "neiChangCanJiao": "1",
+                "neiChangDaZhou": "1",
+                "neiChangPoSun": "1",
+                "neiChangLouHui": "1",
+                "neiChangDaBian": "0",
+                "neiChangZaHe": "1"
+            }
+        }
+    },
+    "flawParams-1": {
+        "parms_group1": {
+            "parms_item1": {
+                "neiChangHunLei": "1",
+                "neiChangHuaShang": "1",
+                "neiChangAoTuDian": "1",
+                "neiChangYiSeDian": "1",
+                "neiChangCanJiao": "1",
+                "neiChangDaZhou": "1",
+                "neiChangPoSun": "1",
+                "neiChangLouHui": "1",
+                "neiChangDaBian": "0",
+                "neiChangZaHe": "1"
+            }
+        }
+    },
+    "flawParams-2": {
+        "parms_group1": {
+            "parms_item2": {
+                "A1HunLei": "1",
+                "A1HuaShang": "0",
+                "A1AoTuDian": "1",
+                "A1YiSeDian": "1",
+                "A1CanJiao": "1",
+                "A1RuanBian": "1",
+                "A1ZhuangJiao": "1",
+                "A1PoSun": "1",
+                "A1BaoHuMoYiChang": "1"
+            }
+        }
+    },
+    "flawParams-3": {
+        "parms_group1": {
+            "parms_item1": {
+                "neiDuanHunLei": "1",
+                "neiDuanHuaShang": "1",
+                "neiDuanAoTuDian": "1",
+                "neiDuanYiSeDian": "1",
+                "neiDuanCanJiao": "1",
+                "neiDuanDaZhou": "1",
+                "neiDuanPoSun": "1",
+                "neiDuanLouHui": "1",
+                "neiDuanDaBian": "0",
+                "neiDuanZaHe": "1"
+            }
+        }
+    },
+    "flawParams-4": {
+        "parms_group1": {
+            "parms_item1": {
+                "neiDuanHunLei": "1",
+                "neiDuanHuaShang": "1",
+                "neiDuanAoTuDian": "1",
+                "neiDuanYiSeDian": "1",
+                "neiDuanCanJiao": "1",
+                "neiDuanDaZhou": "1",
+                "neiDuanPoSun": "1",
+                "neiDuanLouHui": "1",
+                "neiDuanDaBian": "0",
+                "neiDuanZaHe": "1"
+            }
+        }
+    },
+    "cameraParams-0": {
+        "exposure": "110",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1"
+    },
+    "cameraParams-1": {
+        "exposure": "120",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1"
+    },
+    "cameraParams-2": {
+        "exposure": "190",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1"
+    },
+    "cameraParams-3": {
+        "exposure": "150",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1"
+    },
+    "cameraParams-4": {
+        "exposure": "150",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1"
+    }
+}

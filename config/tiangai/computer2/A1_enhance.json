@@ -1,0 +1,9 @@
+{
+    "NUM_CATEGORY": 8,
+    "NMS_THRESHOLD": 0.15,
+    "MIN_PROB": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+    "MIN_AREA": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "GRAY_SAMPLE_X": 500,
+    "GRAY_SAMPLE_Y": 150,
+    "GRAY_THRESHOLD": 40
+}

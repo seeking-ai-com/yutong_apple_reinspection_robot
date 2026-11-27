@@ -1,0 +1,8 @@
+zxing_add_package_stb()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if (ZXING_READERS)
+    add_executable (ZXingCTest ZXingCTest.c)
+    target_link_libraries (ZXingCTest ZXing::ZXing stb::stb)
+    add_test(NAME ZXingCTest COMMAND ZXingCTest ${CMAKE_SOURCE_DIR}/test/samples/qrcode-1/1.png)
+endif()

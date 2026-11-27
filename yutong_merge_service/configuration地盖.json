@@ -1,0 +1,423 @@
+{
+    "UISetting": {
+        "common": {
+            "computerToCamera":[
+                [
+                    "CAM0",
+                    "CAM1",
+                    "CAM2",
+                    "CAM3",
+                    "CAM4"
+                ],
+                [
+                    "CAM5",
+                    "CAM6",
+                    "CAM7",
+                    "CAM8",
+                    "CAM9",
+                    "CAM10"
+                ],
+                [
+                    "CAM11",
+                    "CAM12",
+                    "CAM13",
+                    "CAM14",
+                    "CAM15"
+                ]
+            ],
+            "DetectorToCategory": [
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10"
+                ],
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10"
+                ],
+                [
+                    "defect1",
+                    "defect11",
+                    "defect12",
+                    "defect13",
+                    "defect14",
+                    "defect15"
+                ],
+                [
+                    "defect1",
+                    "defect11",
+                    "defect12",
+                    "defect13",
+                    "defect14",
+                    "defect15"
+                ],
+                [
+                    "defect1",
+                    "defect16",
+                    "defect17",
+                    "defect18",
+                    "defect19",
+                    "defect20",
+                    "defect21",
+                    "defect22",
+                    "defect23"
+                ],
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10"
+                ],
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10"
+                ],
+                [
+                    "defect1",
+                    "defect11",
+                    "defect12",
+                    "defect13",
+                    "defect14",
+                    "defect15",
+                    "defect16",
+                    "defect17",
+                    "defect18",
+                    "defect19",
+                    "defect21"
+                ],
+                [
+                    "defect1",
+                    "defect11",
+                    "defect12",
+                    "defect13",
+                    "defect14",
+                    "defect15",
+                    "defect16",
+                    "defect17",
+                    "defect18",
+                    "defect19",
+                    "defect21"
+                ],
+                [
+                    "defect1",
+                    "defect22",
+                    "defect23",
+                    "defect24",
+                    "defect25",
+                    "defect26",
+                    "defect27",
+                    "defect28",
+                    "defect29",
+                    "defect30"
+                ],
+                [
+                    "defect1",
+                    "defect22",
+                    "defect23",
+                    "defect24",
+                    "defect25",
+                    "defect26",
+                    "defect27",
+                    "defect28",
+                    "defect29",
+                    "defect30"
+                ],
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6"
+                ],
+                [
+                    "defect1",
+                    "defect2",
+                    "defect3",
+                    "defect4",
+                    "defect5",
+                    "defect6"
+                ],
+                [
+                    "defect1",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10",
+                    "defect11",
+                    "defect12"
+                ],
+                [
+                    "defect1",
+                    "defect7",
+                    "defect8",
+                    "defect9",
+                    "defect10",
+                    "defect11",
+                    "defect12"
+                ],
+                [
+                    "defect1",
+                    "defect13",
+                    "defect14",
+                    "defect15",
+                    "defect16",
+                    "defect17",
+                    "defect18",
+                    "defect19",
+                    "defect20"
+                ]
+            ],
+
+            "logoName": "/opt/seeking.jpg",
+            "projectName": "苹果盒子地盖",
+            "defaultLoginAccount": "opr",
+            "defaultLoginRole": "Operator",
+            "passwordExpireInDays": 90,
+            "fullscreenInterval": 1000,
+            "cameraNumber": 16,
+            "defectNumber": 30,   
+            "autoLoginDefault": true
+            
+        },
+
+        "operation": {
+            "cameraCaptureTimes":{
+                "CAM0": 3,
+                "CAM1": 3,
+                "CAM2": 3,
+                "CAM3": 3,
+                "CAM4": 2,
+                "CAM5": 2,
+                "CAM6": 2,
+                "CAM7": 1,
+                "CAM8": 1,
+                "CAM9": 1,
+                "CAM10": 1, 
+                "CAM11": 2,
+                "CAM12": 2,
+                "CAM13": 2,
+                "CAM14": 2,
+                "CAM15": 1
+            },
+
+            "runAfterLogin": false,
+            "showDefectAlways": true,
+            "showAllDefectTotal": true,
+            "hideSpeed": false,
+            "hideWorkData": true,
+            "historyLightNum": 50,
+            "historyNg":{
+                "show": true,
+                "splitToCamera": false,
+                "direction": "x",
+                "num": 6,
+                "size": 150,
+                "imgErrorGap": 500,
+                "labelKey": "labelKey"
+            }
+        },
+
+        "report": {
+            "enableExportBatchSummariesToPdf": true,
+            "enableSaveFileDirectly": true,
+            "useTimestampedFilename": true,
+            "includeOkCountInRatioReport": true
+        },
+        
+        "i18n": {
+            "chn": {
+                "common": {
+                    "label": {
+                        "all": "所有",
+                        "defect1": "混类1",
+                        "defect2": "外长划伤",
+						"defect3": "外长凹凸点",
+						"defect4": "外长异色点",
+                        "defect5": "外长残胶",
+                        "defect6": "外长软边",
+						"defect7": "外长撞角",
+                        "defect8": "外长破损",
+                        "defect9": "外长砸盒",
+						"defect10": "超边",
+                        "defect11": "长棱边凹坑",
+                        "defect12": "长棱边波浪边",
+                        "defect13": "长棱边异色点",
+                        "defect14": "长棱边残胶",
+                        "defect15": "长棱边破损",
+                        "defect16": "内托印痕",
+                        "defect17": "内托异色点",
+                        "defect18": "内托残胶",
+                        "defect19": "内托破损",
+                        "defect20": "内托打皱",
+                        "defect21": "内托皱角",
+                        "defect22": "内托拉毛",
+                        "defect23": "内托间隙",
+                        "defect24": "预留4",
+                        "defect25": "预留5",
+                        "defect31": "混类2",
+                        "defect32": "内长划伤",
+						"defect33": "内长凹凸点",
+						"defect34": "内长异色点",
+                        "defect35": "内长残胶",
+                        "defect36": "内长打皱",
+						"defect37": "内长破损",
+                        "defect38": "内长漏灰",
+                        "defect39": "搭边",
+						"defect40": "内长砸盒",
+                        "defect41": "内短划伤",
+                        "defect42": "内短凹凸点",
+                        "defect43": "内短异色点",
+                        "defect44": "内短残胶",
+                        "defect45": "内短打皱",
+                        "defect46": "内短破损",
+                        "defect47": "内短漏灰",
+                        "defect48": "搭边",
+                        "defect49": "内短砸盒",
+                        "defect50": "预留1",
+                        "defect51": "混料",
+                        "defect52": "外短划伤",
+                        "defect53": "外短凹凸点",
+                        "defect54": "外短异色点",
+                        "defect55": "外短残胶",
+                        "defect56": "外短打皱",
+                        "defect57": "外短撞角",
+                        "defect58": "外短破损",
+                        "defect59": "外短砸盒",
+                        "defect60": "超边",
+                        "defect61": "混类3",
+                        "defect62": "短棱边凹坑",
+						"defect63": "短棱边波浪边",
+						"defect64": "短棱边异色点",
+                        "defect65": "短棱边残胶",
+                        "defect66": "短棱边破损",
+						"defect67": "棱角异色点",
+                        "defect68": "棱角爆角",
+                        "defect69": "棱角撞角",
+						"defect70": "棱角漏灰",
+                        "defect71": "棱角堆料",
+                        "defect72": "棱角搭边",
+                        "defect73": "A面划伤",
+                        "defect74": "A面凹凸点",
+                        "defect75": "A面异色点",
+                        "defect76": "A面残胶",
+                        "defect77": "A面软边",
+                        "defect78": "A面撞角",
+                        "defect79": "A面破损",
+                        "defect80": "A面保护膜异常",
+                        "defect81": "预留1",
+                        "defect82": "预留2",
+                        "defect83": "预留3",
+                        "defect84": "预留4",
+                        "defect85": "预留5",
+                        "workstation-1": "工位1外部长侧面1",
+                        "workstation-2": "工位1外部长侧面2",
+                        "workstation-3": "工位2长棱边1",
+                        "workstation-4": "工位2长棱边2",
+                        "workstation-5": "工位3内托/内卡",
+                        "workstation-6": "工位4内部长侧面1",
+                        "workstation-7": "工位4内部长侧面2",
+                        "workstation-8": "工位5内部短侧面1",
+                        "workstation-9": "工位5内部短侧面2",
+                        "workstation-10": "工位6外部短侧面1",
+                        "workstation-11": "工位6外部短侧面2",
+                        "workstation-12": "工位7短棱边1",
+                        "workstation-13": "工位7短棱边2",
+                        "workstation-14": "工位8棱角1",
+                        "workstation-15": "工位8棱角2",
+                        "workstation-16": "工位9地面",
+                        "workstation-1-camera-1": "相机1",
+                        "workstation-2-camera-1": "相机2",
+                        "workstation-3-camera-1": "相机3",
+                        "workstation-4-camera-1": "相机4",
+                        "workstation-5-camera-1": "相机5",
+                        "workstation-6-camera-1": "相机6",
+                        "workstation-7-camera-1": "相机7",
+                        "workstation-8-camera-1": "相机8",
+                        "workstation-9-camera-1": "相机9",
+                        "workstation-10-camera-1": "相机10",
+                        "workstation-11-camera-1": "相机11",
+                        "workstation-12-camera-1": "相机12",
+                        "workstation-13-camera-1": "相机13",
+                        "workstation-14-camera-1": "相机14",
+                        "workstation-15-camera-1": "相机15",
+                        "workstation-16-camera-1": "相机16"
+                    }
+                },
+                "operation": {
+                    "label": {
+                        "production": "总产量:"
+                    }
+                }
+            },
+            "eng": {
+                "common": {
+                    "label": {
+                        "all": "All",
+                        "defect1": "logo deficiency",
+                        "defect2": "logo missing",
+                        "defect3": "scratch",
+                        "defect4": "edge crushed",
+                        "defect5": "wavy edge",
+                        "defect6": "fold",
+                        "defect7": "worn",
+                        "defect8": "shooting angle",
+                        "defect9": "ash leakage",
+                        "defect10": "pit",
+                        "defect11": "salient point",
+                        "defect12": "rubber residue",
+                        "defect13": "heterochroma",
+                        "defect14": "bilateral",
+                        "defect15": "hyperedge",
+                        "defect16": "soft selvedge",
+                        "defect17": "facial paper mix",
+                        "defect18": "flat card mix",
+                        "defect19": "bubble",
+                        "defect20": "vertical stripe",
+                        "defect21": "missing bulge",
+                        "defect22": "other",
+                        "workStation1": "1st Station",
+                        "workStation2": "2nd Station",
+                        "workStation3": "3rd Station",
+                        "workStation4": "4th Station",
+                        "workStation5": "5th Station"
+                    }
+                },
+                "operation": {
+                    "label": {
+                        "production": "Production:"
+                    }
+                }
+            }
+        }   
+    }
+}

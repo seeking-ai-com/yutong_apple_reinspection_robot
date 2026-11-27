@@ -1,0 +1,21 @@
+server {
+    listen     9009 default_server;
+
+
+    location ~ /(get_real_report_with_lot|context_menu_func|openapi.json|docs|get_pc_status|ui_setting|cameras|current_result|get_running_data|get_history_ng|get_cameras|get_prod_list|start_run|reset_calculation|set_current_prod|set_current_lot|colect_signals|colect_productcount|colect_defects_informations) {
+        proxy_pass http://127.0.0.1:9010;
+
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    error_page 404 /404.html;
+        location = /40x.html {
+    }
+
+    error_page 500 502 503 504 /50x.html;
+        location = /50x.html {
+    }
+}

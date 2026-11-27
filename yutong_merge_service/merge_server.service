@@ -1,0 +1,18 @@
+[Unit]
+Description=merge server
+After=rc-local.service
+
+[Service]
+Type=simple
+User=seeking
+Group=seeking
+TimeoutStartSec=infinity
+ExecStartPre=/bin/sleep 10
+
+WorkingDirectory=/home/seeking/Documents/merge_server/
+ExecStart=/home/seeking/Documents/merge_server/.venv/bin/uvicorn main:app --port 9010
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
