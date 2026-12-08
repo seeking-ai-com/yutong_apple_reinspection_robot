@@ -11,7 +11,6 @@ from pymodbus.client.sync import ModbusTcpClient
 from copy import deepcopy
 from datetime import datetime, timedelta
 from time import mktime
-from itertools import chain
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
@@ -81,59 +80,56 @@ ipc_conf = {
     'ipc-1': {
         'host':f'http://{CONFIGURATION.get("PC1_IP")}:8080',
     },
-    'ipc-2': {
-        'host':f'http://{CONFIGURATION.get("PC2_IP")}:8080',
-    },
 }
-MES_IP = CONFIGURATION.get("MES_IP")
-MES_PL_CODE = CONFIGURATION.get("MES_PL_CODE")
 PC_DEFECT_NUM = CONFIGURATION['UISetting']['common']['defectNumber']
-CAMERA_NUM = CONFIGURATION['UISetting']['common']['cameraNumber']
 
-BOARD_NUM = len(CONFIGURATION['UISetting']['common']['DetectorToCategory'])
-CAMERAS_MAPPING: Dict[str, Dict[str, Any]]  = {
-    i[1]:{'ipc':f'ipc-{i[0][0]}',
-          'index': i[0][1]} for i in list(
-        chain(*[
-            list(zip([[i, a] for a in range(len(cam_list))], cam_list))
-                for i, cam_list in enumerate(
-                    CONFIGURATION['UISetting']['common']['computerToCamera']
-                )
-        ])
-    )
+CAMERAS_MAPPING = {
+    camera: {'ipc': f'ipc-{ipc_index}', 'index': board_id}
+    for ipc_index, cameras in enumerate(CONFIGURATION['UISetting']['common']['computerToCamera'])
+    for board_id, camera in enumerate(cameras)
 }
 TM_pattern = re.compile(r'TM\d+-\d+.\d+')
 #定义plc连接
 ClientPlc=ModbusTcpClient(CONFIGURATION.get("PLC_IP"),port=502)
-lock=threading.Lock()
-SaveResultData = OrderedDict()
-MesDataDict = OrderedDict()
+PLC_IO_LOCK = threading.Lock()
+lock=threading.RLock()
+
+def plc_read_register(address: int):
+    with PLC_IO_LOCK:
+        if not ClientPlc.connect():
+            raise RuntimeError("PLC connect failed")
+        return ClientPlc.read_holding_registers(int(address), 1)
+
+def plc_write_register(address: int, value: int):
+    with PLC_IO_LOCK:
+        if not ClientPlc.connect():
+            raise RuntimeError("PLC connect failed")
+        return ClientPlc.write_register(int(address), int(value))
 recent_prod_status_list = list()
 recent_prod_id_list = list()
 QRcodeDict = OrderedDict()
 QRcodeHandDict = OrderedDict()
 MESProductData = OrderedDict()
 defectInformationsDict = OrderedDict()
-isClearDict = OrderedDict()
+PRECHECK_LOGIC_IDS = tuple(range(7))
+product_result_states = OrderedDict()
+pending_hand_requests = {}
 CUR_PRODUCTCOUNT_ID = -1
-QR_HOST = CONFIGURATION.get("QR_HOST") 
-QR_PORT = CONFIGURATION.get("QR_PORT")
-QR_PRODUCTCOUNT_ADDRESS = CONFIGURATION.get("QR_PRODUCTCOUNT_ADDRESS")
-QR_HAND_CONFIG = {
-    'left': {
-        'host': CONFIGURATION.get('QR_LEFT_HOST', QR_HOST),
-        'port': int(CONFIGURATION.get('QR_LEFT_PORT', QR_PORT)),
-        'productcount_address': CONFIGURATION.get(
-            'QR_LEFT_PRODUCTCOUNT_ADDRESS', QR_PRODUCTCOUNT_ADDRESS
-        ),
-    },
-    'right': {
-        'host': CONFIGURATION.get('QR_RIGHT_HOST', QR_HOST),
-        'port': int(CONFIGURATION.get('QR_RIGHT_PORT', QR_PORT)),
-        'productcount_address': CONFIGURATION.get(
-            'QR_RIGHT_PRODUCTCOUNT_ADDRESS', QR_PRODUCTCOUNT_ADDRESS
-        ),
-    },
+# 每侧的 Modbus 地址和扫码配置集中声明，缺失时启动报错。
+HAND_CONFIG = {
+    hand: {
+        'logic_base': logic_base,
+        'scan_enabled': CONFIGURATION[f'IS_{side}_NEED_QR_SCAN'],
+        'scan_host': CONFIGURATION[f'QR_{side}_HOST'],
+        'scan_port': CONFIGURATION[f'QR_{side}_PORT'],
+        'scan_product_addr': CONFIGURATION[f'QR_{side}_PRODUCTCOUNT_ADDRESS'],
+        'scan_trigger_addr': CONFIGURATION[f'QR_{side}_TRIGGER_REGISTER_ADDRESS'],
+        'request_addr': CONFIGURATION[f'PLC_{side}_REQ_ADDR'],
+        'result_addr': CONFIGURATION[f'PLC_{side}_RESULT_ADDR'],
+        'edge_addr': CONFIGURATION[f'{side}_EDGE_ENABLE_ADDRESS'],
+        'short_addr': CONFIGURATION[f'{side}_SHORT_ENABLE_ADDRESS'],
+    }
+    for hand, side, logic_base in (('left', 'LEFT', 0), ('right', 'RIGHT', 3))
 }
 QR_PLC_READ_MAX_RETRIES = max(
     int(CONFIGURATION.get("QR_PLC_READ_MAX_RETRIES", 5)),
@@ -147,24 +143,207 @@ QR_SOCKET_RECV_TIMEOUT_SECONDS = max(
     float(CONFIGURATION.get("QR_SOCKET_RECV_TIMEOUT_SECONDS", 3)),
     0.1
 )
-IS_CLEAR_ADDRESS = CONFIGURATION.get("IS_CLEAR_ADDRESS")
-PLC_CURRENT_PRODUCTCOUNT_ADDRESS = CONFIGURATION.get("PLC_CURRENT_PRODUCTCOUNT_ADDRESS")
-PLC_SEND_RESULT_ADDRESS = CONFIGURATION.get("PLC_SEND_RESULT_ADDRESS")
-PLC_CLEAR_ID_FLAG_ADDRESS = CONFIGURATION.get("PLC_CLEAR_ID_FLAG_ADDRESS")
-OPTIONAL_SURFACE_ENABLE_ADDRESSES = {
-    'left_edge': CONFIGURATION.get('LEFT_EDGE_ENABLE_ADDRESS', 60),
-    'left_short': CONFIGURATION.get('LEFT_SHORT_ENABLE_ADDRESS', 61),
-    'right_edge': CONFIGURATION.get('RIGHT_EDGE_ENABLE_ADDRESS', 62),
-    'right_short': CONFIGURATION.get('RIGHT_SHORT_ENABLE_ADDRESS', 63),
-}
+
+
+def result_source(ipc_index: int, board_id: int, logic_id: int) -> tuple:
+    if ipc_index == 0 and 0 <= logic_id < 7 and board_id == logic_id:
+        return ipc_index, logic_id
+    if ipc_index == 1 and 0 <= logic_id < 6 and board_id == logic_id // 3:
+        return ipc_index, logic_id
+    raise ValueError(f"Invalid source: IPC {ipc_index + 1}, board {board_id}, logicId {logic_id}")
+
+
+def product_key(value: str) -> str:
+    number = int(value)
+    if number <= 0:
+        raise ValueError(f"Invalid product count: {value}")
+    return str(number)
+
+
+def get_product_result_state(productcount: str) -> dict:
+    return product_result_states.setdefault(productcount, {
+        'expected': {(0, logic_id) for logic_id in PRECHECK_LOGIC_IDS},
+        'final': {},
+        'written': False,
+        'surface_writes': None,
+        'scan_acknowledged': False,
+    })
+
+
+def read_scan_product(hand: str) -> Optional[str]:
+    """读取当前扫码工位产品号。PLC 在触发清零前保持该产品号。"""
+    hand_config = HAND_CONFIG[hand]
+    with PLC_IO_LOCK:
+        if not ClientPlc.connect():
+            raise RuntimeError(f"PLC {hand} scan station connect failed")
+        trigger = ClientPlc.read_holding_registers(hand_config['scan_trigger_addr'], 1)
+        if trigger.isError():
+            raise RuntimeError(f"PLC {hand} scan trigger read failed: {trigger}")
+        if trigger.registers[0] == 0:
+            return None
+        response = ClientPlc.read_holding_registers(hand_config['scan_product_addr'], 1)
+        if response.isError():
+            raise RuntimeError(f"PLC {hand} scan product read failed: {response}")
+    return product_key(response.registers[0])
+
+
+def poll_scan_station(hand: str) -> None:
+    """在扫码工位建立产品计划，下发两项可选面决策，再确认该工位触发。"""
+    productcount = read_scan_product(hand)
+    if productcount is None:
+        return
+
+    with lock:
+        state = get_product_result_state(productcount)
+        if state['scan_acknowledged']:
+            return
+        if state['surface_writes'] is None:
+            if HAND_CONFIG[hand]['scan_enabled']:
+                mes_data = MESProductData.get(productcount, {})
+                requirements = mes_data.get('required_surfaces', {})
+                if (mes_data.get('hand') != hand or not isinstance(requirements, dict) or not all(
+                    isinstance(requirements.get(surface), bool) for surface in ('edge', 'short')
+                )):
+                    return
+            else:
+                requirements = {'edge': True, 'short': True}
+
+            first_logic = HAND_CONFIG[hand]['logic_base']
+            robot_sources = {(1, first_logic)}
+            surface_writes = {}
+            for offset, surface in enumerate(('edge', 'short'), start=1):
+                enabled = requirements[surface]
+                surface_writes[HAND_CONFIG[hand][f'{surface}_addr']] = int(enabled)
+                if enabled:
+                    robot_sources.add((1, first_logic + offset))
+
+            # PLC 可能在写入后立即触发。先登记完整计划，供最终结果线程校验。
+            unexpected = {(ipc, logic) for ipc, logic in state['final'] if ipc == 1} - robot_sources
+            if unexpected:
+                raise ValueError(f"Product {productcount} has results outside scan plan: {unexpected}")
+            state['expected'].update(robot_sources)
+            state['surface_writes'] = surface_writes
+        elif (1, HAND_CONFIG[hand]['logic_base']) not in state['expected']:
+            raise ValueError(f"Product {productcount} scan plan belongs to another robot module")
+
+        # 单个轮询线程下发指令。只重试尚未确认的写入，防止重新置位 PLC 已消费的指令。
+        pending_writes = tuple(state['surface_writes'].items())
+
+    for address, value in pending_writes:
+        response = plc_write_register(address, value)
+        if response.isError():
+            raise RuntimeError(f"PLC optional surface write failed at {address}: {response}")
+        with lock:
+            del state['surface_writes'][address]
+
+    address = HAND_CONFIG[hand]['scan_trigger_addr']
+    response = plc_write_register(address, 0)
+    if response.isError():
+        raise RuntimeError(f"PLC scan trigger clear failed at {address}: {response}")
+    with lock:
+        state['scan_acknowledged'] = True
+
+
+def accept_hand_request(hand: str) -> None:
+    address = HAND_CONFIG[hand]['request_addr']
+    response = plc_read_register(address)
+    if response.isError():
+        raise RuntimeError(f"PLC read failed at {address}: {response}")
+    if not response.registers[0]:
+        return
+
+    productcount = product_key(response.registers[0])
+    with lock:
+        pending_hand_requests[hand] = productcount
+    # 先保留请求，收到最后一个检测结果后仍可按原产品号回写。
+    response = plc_write_register(address, 0)
+    if response.isError():
+        raise RuntimeError(f"PLC request clear failed at {address}: {response}")
+
+
+def write_ready_hand_result(hand: str) -> None:
+    global CUR_PRODUCTCOUNT_ID
+    with lock:
+        productcount = pending_hand_requests.get(hand)
+        if productcount is None:
+            return
+        state = product_result_states.get(productcount)
+        # PLC 请求可能早于算法结果。计划和扫码工位握手都完成后才能合并。
+        if state is None or not state['scan_acknowledged']:
+            return
+        if (1, HAND_CONFIG[hand]['logic_base']) not in state['expected']:
+            logger.error("PLC %s requested product %s from another robot module", hand, productcount)
+            del pending_hand_requests[hand]
+            return
+        if not state['expected'].issubset(state['final']):
+            return
+        ok_bool = all(state['final'][source] == 1 for source in state['expected'])
+
+    result_value = 1 if ok_bool else 2
+    message = (int(productcount) << 2) | result_value
+    address = HAND_CONFIG[hand]['result_addr']
+    response = plc_write_register(address, message)
+    if response.isError():
+        # 保留待回写请求，下轮重新尝试写同一产品的结果。
+        raise RuntimeError(f"PLC {hand} result write failed at {address}: {response}")
+    with lock:
+        del pending_hand_requests[hand]
+        if state['written']:
+            return
+        state['written'] = True
+        CUR_PRODUCTCOUNT_ID = max(CUR_PRODUCTCOUNT_ID, int(productcount))
+        write_time = datetime.now()
+        recent_prod_status_list.append(int(ok_bool))
+        recent_prod_id_list.append(productcount)
+        limit = int(CONFIGURATION['recent_prod_count'])
+        if len(recent_prod_id_list) > limit:
+            recent_prod_status_list.pop(0)
+            recent_prod_id_list.pop(0)
+        record = {
+            'recordKey': uuid4().hex,
+            'productcountID': productcount,
+            'qrcode': QRcodeDict.pop(productcount, None),
+            'datetime': write_time,
+            'defects': defectInformationsDict.pop(productcount, None),
+            'okBool': ok_bool,
+            'finalResult': 'OK' if ok_bool else 'NG',
+            'mergeMsg': message,
+            'plcWriteSuccess': True,
+            'plcWriteTime': write_time,
+        }
+        QRcodeHandDict.pop(productcount, None)
+        MESProductData.pop(productcount, None)
+    enqueue_defect_information_record(record, 'plc_write_success')
+    mark_defect_record_instance_completed(
+        productcount, record['recordKey'], write_time, is_ng=not ok_bool
+    )
+
+
+def plc_result_request_worker() -> None:
+    while True:
+        for hand in HAND_CONFIG:
+            try:
+                poll_scan_station(hand)
+            except Exception:
+                logger.exception("PLC %s scan station exchange failed", hand)
+            try:
+                accept_hand_request(hand)
+                write_ready_hand_result(hand)
+            except Exception:
+                logger.exception("PLC %s result exchange failed", hand)
+        time.sleep(0.05)
+
+
+for hand, hand_config in HAND_CONFIG.items():
+    for field, address in hand_config.items():
+        if field.endswith('_addr') and (type(address) is not int or address < 0):
+            raise ValueError(f"Invalid PLC address for {hand}: {field}={address}")
+
+
 DEFECT_RECORD_DB = DataBase()
 if not DEFECT_RECORD_DB.init_defect_information_table():
     logger.error(f"Init defect information table failed: {DEFECT_RECORD_DB.get_last_error()}")
 DEFECT_RECORD_QUEUE = Queue(maxsize=int(CONFIGURATION.get("DEFECT_RECORD_QUEUE_SIZE", 10000)))
-DEFECT_RECORD_MAX_BACKFILL_COUNT = max(
-    int(CONFIGURATION.get("DEFECT_RECORD_MAX_BACKFILL_COUNT", 200)),
-    1
-)
 DEFECT_RECORD_MATCH_WINDOW_SECONDS = max(
     float(CONFIGURATION.get("DEFECT_RECORD_MATCH_WINDOW_SECONDS", 30)),
     0
@@ -175,22 +354,6 @@ DEFECT_RECORD_ACTIVE_IDENTITIES = OrderedDict()
 DEFECT_RECORD_COMPLETED_INSTANCES = OrderedDict()
 DEFECT_RECORD_PENDING_ELIMINATIONS = defaultdict(deque)
 DEFECT_RECORD_PENDING_NOT_BEFORE = None
-
-def get_plc_result_info(
-        productcount_id: str,
-        result_data: Optional[List[int]],
-        ok_val: int,
-        ng_val: int
-    ) -> Dict[str, Any]:
-    if not result_data or any(result == 0 for result in result_data):
-        return {}
-    ok_bool = all(result == ok_val for result in result_data)
-    merge_msg = (int(productcount_id) << 2) | (ok_val if ok_bool else ng_val)
-    return {
-        'okBool': ok_bool,
-        'finalResult': 'OK' if ok_bool else 'NG',
-        'mergeMsg': merge_msg,
-    }
 
 def get_defect_record_event_time(data: Dict[str, Any]) -> datetime:
     value = (
@@ -214,34 +377,6 @@ def reset_defect_record_identity_cache(start_new_cycle: bool = True):
         DEFECT_RECORD_PENDING_ELIMINATIONS.clear()
         if start_new_cycle:
             DEFECT_RECORD_PENDING_NOT_BEFORE = datetime.now()
-
-
-def prepare_defect_record_instance(
-        productcount_id: str,
-        event_time: Optional[datetime] = None,
-        force_new: bool = False
-    ) -> str:
-    productcount_id = str(productcount_id)
-    event_time = event_time or datetime.now()
-    with DEFECT_RECORD_IDENTITY_LOCK:
-        completed = DEFECT_RECORD_COMPLETED_INSTANCES.get(productcount_id)
-        if completed is None:
-            return 'active'
-
-        elapsed_seconds = max(
-            (event_time - completed['completed_at']).total_seconds(),
-            0
-        )
-        if force_new or elapsed_seconds >= DEFECT_RECORD_MATCH_WINDOW_SECONDS:
-            DEFECT_RECORD_COMPLETED_INSTANCES.pop(productcount_id, None)
-            DEFECT_RECORD_ACTIVE_IDENTITIES.pop(productcount_id, None)
-            return 'new'
-        return 'duplicate'
-
-
-def is_defect_record_instance_completed(productcount_id: str) -> bool:
-    with DEFECT_RECORD_IDENTITY_LOCK:
-        return str(productcount_id) in DEFECT_RECORD_COMPLETED_INSTANCES
 
 
 def mark_defect_record_instance_completed(
@@ -388,13 +523,6 @@ def defect_record_db_worker():
         finally:
             DEFECT_RECORD_QUEUE.task_done()
 
-# 输入分UI的ipc和工位号，输出对应工位在合并UI中的工位号
-def get_real_camera_index(ipc: int, idx: int) -> int:
-    for cam_key, cam_value in CAMERAS_MAPPING.items():
-        if f'ipc-{ipc}' == cam_value.get('ipc') and idx == cam_value.get('index'):
-            return int(cam_key[len('CAM'): ])
-    return -1
-
 def get_real_boardId(camId, boarddict):
     for key, value in boarddict.items():
         if camId in value:
@@ -461,32 +589,6 @@ def query_mes_for_product(qrcode: str, hand: str, productcount: str) -> Dict[str
         'raw': None,
     }
 
-
-def apply_mes_surface_requirements(productcount: str, hand: str, mes_data: Dict[str, Any]):
-    """仅在 MES 明确返回布尔规则时写入可选面决策；HR40/HR41 不由 PC 处理。"""
-    requirements = mes_data.get('required_surfaces')
-    if not isinstance(requirements, dict):
-        return
-    address_keys = {
-        'edge': f'{hand}_edge',
-        'short': f'{hand}_short',
-    }
-    for surface, address_key in address_keys.items():
-        enabled = requirements.get(surface)
-        if not isinstance(enabled, bool):
-            continue
-        if not ClientPlc.connect():
-            logger.error(f"PLC connect failed while writing MES surface rule, product:{productcount}")
-            return
-        result = ClientPlc.write_register(
-            OPTIONAL_SURFACE_ENABLE_ADDRESSES[address_key],
-            1 if enabled else 0,
-        )
-        if result.isError():
-            logger.error(
-                f"MES surface rule write failed, product:{productcount}, "
-                f"hand:{hand}, surface:{surface}, result:{result}"
-            )
 
 @app.get('/get_pc_status')
 async def get_pc_status():
@@ -833,8 +935,9 @@ async def get_current_result():
     #                            range(max(max_total-50, 1), max_total+1)]
     global recent_prod_status_list
     global recent_prod_id_list
-    return {'recent_prod_status_list':recent_prod_status_list,
-    'recent_prod_id_list':recent_prod_id_list}
+    with lock:
+        return {'recent_prod_status_list': recent_prod_status_list.copy(),
+                'recent_prod_id_list': recent_prod_id_list.copy()}
 
 history_list = list()
 pre_list = [[] for i in range(len(ipc_conf))]
@@ -964,322 +1067,32 @@ async def post_set_current_prod(
                                  {'prod':SetCurrentProdData.prod})
     return results[0]
 
-PLC_RESET_NUM = 0       # 记录清除产能的次数
-PREVIOUS_SHIFT_ID = ''  # 记录上次的班次，换班时PLC_RESET_NUM计数复位
-PRE_NEED_PRODUCTCOUNT=-1
-NG_SUMS=0
-global_result_list = OrderedDict()
-global_send_fail_list = []   # 收到plc请求，但未发送成功的产品号
 @app.post('/colect_signals')
-async def post_colect_signals(
-        SignalMsg: schemas.SignalMsg
-    ):  
-    global SaveResultData
-    global MesDataDict
-    global PLC_RESET_NUM
-    global PREVIOUS_SHIFT_ID
-    global PRE_NEED_PRODUCTCOUNT
-    global NG_SUMS
-    global global_result_list
-    global global_send_fail_list
-    global recent_prod_status_list
-    global recent_prod_id_list
-    global CUR_PRODUCTCOUNT_ID
-    global QRcodeDict
-    global QRcodeHandDict
-    global MESProductData
-    global defectInformationsDict
-    global isClearDict
-    #step1:To save result data。
-    i_ipc = int(SignalMsg.ipc) - 1
-    boardId = SignalMsg.boardId
-    result = SignalMsg.result
-    productcount = SignalMsg.productcount
-    is_mes = int(SignalMsg.mes)
-    # is_mes = 0
-    #config params.
-    sum_boards = CAMERA_NUM
-    ok_val=1
-    ng_val=2
-    save_data_length=50
-    cur_need_plc_address = PLC_CURRENT_PRODUCTCOUNT_ADDRESS
-    cur_send_result_address = PLC_SEND_RESULT_ADDRESS
-    #plc的productcount进行重新复位清零时候的标志位。
-    plc_clearId_flag_address = PLC_CLEAR_ID_FLAG_ADDRESS
-    lock_acquired = False
-    current_record_key = None
-    plc_cycle_cleared = False
-    #step2:If having final result,we read eliminate ID of plc
-    label_dict = CONFIGURATION['UISetting']['i18n']['chn']['common']['label']
-    camId = CONFIGURATION['UISetting']['common']['computerToCamera'][i_ipc][int(boardId)]
-    if camId == CONFIGURATION['UISetting']['common']['computerToCamera'][-1][-1]:
-        CUR_PRODUCTCOUNT_ID = productcount
-
+async def post_colect_signals(SignalMsg: schemas.SignalMsg):
     try:
-        if ClientPlc.connect():
-            read_result=ClientPlc.read_holding_registers(cur_need_plc_address,1)
-            lock.acquire()
-            lock_acquired = True
-            if not read_result.isError():
-                cur_need_productcount=str(read_result.registers[0])
-                logger.info("debug PLC cur_need_productcount"+str(cur_need_productcount))
-                if int(cur_need_productcount)==0:
-                    read_result=ClientPlc.read_holding_registers(plc_clearId_flag_address,1)
-                    clear_flag=read_result.registers[0]
-                    logger.info("debug PLC clear data flag. " + str(clear_flag))
-                    if clear_flag==1:
-                        SaveResultData.clear()
-                        global_result_list.clear()
-                        global_send_fail_list.clear()
-                        MesDataDict.clear()
-                        recent_prod_status_list.clear()
-                        recent_prod_id_list.clear()
-                        QRcodeDict.clear()
-                        QRcodeHandDict.clear()
-                        MESProductData.clear()
-                        defectInformationsDict.clear()
-                        isClearDict.clear()
-                        reset_defect_record_identity_cache()
-                        PLC_RESET_NUM = PLC_RESET_NUM + 1
-                        NG_SUMS = 0
-                        PRE_NEED_PRODUCTCOUNT = -1
-                        plc_cycle_cleared = True
-                        ClientPlc.write_register(plc_clearId_flag_address, 0)
-                signal_time = datetime.now()
-                is_signal_rollback = (
-                    productcount == cur_need_productcount
-                    and int(PRE_NEED_PRODUCTCOUNT) > 0
-                    and int(cur_need_productcount) < int(PRE_NEED_PRODUCTCOUNT)
-                )
-                instance_state = prepare_defect_record_instance(
-                    productcount,
-                    event_time=signal_time,
-                    force_new=is_signal_rollback
-                )
-                if instance_state == 'new':
-                    SaveResultData.pop(productcount, None)
-                    MesDataDict.pop(productcount, None)
-                    global_result_list.pop(productcount, None)
-                    global_send_fail_list[:] = [
-                        item for item in global_send_fail_list if item != productcount
-                    ]
-                accept_signal_data = (
-                    instance_state != 'duplicate' and not plc_cycle_cleared
-                )
-                if plc_cycle_cleared:
-                    logger.info(
-                        f"Ignore camera result received during PLC clear. "
-                        f"productcount:{productcount}, board:{boardId}"
-                    )
-                if instance_state == 'duplicate':
-                    logger.info(
-                        f"Ignore duplicate camera result within "
-                        f"{DEFECT_RECORD_MATCH_WINDOW_SECONDS}s. productcount:{productcount}, "
-                        f"board:{boardId}"
-                    )
+        ipc_index = int(SignalMsg.ipc) - 1
+        board_id = int(SignalMsg.boardId)
+        source = result_source(ipc_index, board_id, int(SignalMsg.logicId))
+        productcount = product_key(SignalMsg.productcount)
+        result_value = int(SignalMsg.result)
+        if result_value not in (1, 2):
+            raise ValueError(f"Invalid detector result: {result_value}")
 
-                if accept_signal_data:
-                    if is_mes:
-                        if productcount not in MesDataDict:
-                            MesDataDict[productcount] = {}
-                            MesDataDict[productcount]['ID'] = productcount
-                            MesDataDict[productcount]['pl_code'] = MES_PL_CODE
-                            MesDataDict[productcount]['region'] = ''
-                            MesDataDict[productcount]['msg'] = ''
-                    if productcount not in SaveResultData:
-                        SaveResultData[productcount]=[]
-                    if productcount not in global_result_list:
-                        global_result_list[productcount] = [0] * sum_boards
-                    SaveResultData[productcount].append(int(result))
-                    # get real board index, 0 to 19
-                    iRealBoardId = get_real_camera_index(i_ipc, int(boardId))
-                    if -1 == iRealBoardId:
-                        print("board id error!")
-                    if global_result_list[productcount][iRealBoardId] != 0:
-                        logger.info(f"error PLC productcount: {productcount}, board: {iRealBoardId}, result: {result}, info: {global_result_list[productcount]}")
-                    global_result_list[productcount][iRealBoardId] = int(result)
-                    # 整理MES数据
-                    if is_mes:
-                        MesDataDict[productcount]['totalNums'] = SignalMsg.totalNums
-                        MesDataDict[productcount]['NGNums'] = SignalMsg.NGNums
-                        MesDataDict[productcount]['OKNums'] = str(int(SignalMsg.totalNums) - int(SignalMsg.NGNums))
-                        if (ng_val == int(result)):
-                            MesDataDict[productcount]['region'] += ((label_dict[f'workstation-{iRealBoardId + 1}']) + ",")
-                            if len(SignalMsg.defects) != 0:
-                                defects = SignalMsg.defects.split(',')
-                                for defect in defects:
-                                    defect_no = i_ipc * PC_DEFECT_NUM + int(defect[len('defect'):])
-                                    MesDataDict[productcount]['msg'] += (label_dict.get(f'defect{defect_no}') + ',')
-
-                    if len(SaveResultData) > save_data_length:
-                        SaveResultData.popitem(last = False)
-                    if len(MesDataDict) > save_data_length:
-                        MesDataDict.popitem(last = False)
-                    if len(global_result_list) > save_data_length:
-                        global_result_list.popitem(last = False)
-            else:
-                logger.error("PLC Read failed: " + str(read_result))
-            # logger.info("debug PLC SaveResultData: {}".format(SaveResultData))
-            # cur_need_result_data = SaveResultData.get(cur_need_productcount)  # wu 20250222
-            cur_need_result_data = global_result_list.get(cur_need_productcount)
-            cur_mes_data = MesDataDict.get(cur_need_productcount)
-            is_send_result_data = False
-            if (cur_need_result_data is not None):
-                # if len(cur_need_result_data) == sum_boards:  # wu 20250222
-                if len([x for x in cur_need_result_data if x == 0]) == 0:
-                    is_send_result_data = True
-
-            if is_send_result_data:
-                SaveResultData.pop(cur_need_productcount, {})  # delete
-                if cur_need_productcount in global_send_fail_list:
-                    index = max((i for i, val in enumerate(global_send_fail_list) if val == cur_need_productcount), default=-1)
-                    global_send_fail_list.pop(index)
-            else:
-                if (cur_need_productcount not in global_send_fail_list) and (cur_need_result_data is not None):
-                        global_send_fail_list.append(cur_need_productcount)
-            is_send_mes_data = (is_send_result_data and (1 == is_mes) and (cur_mes_data is not None))
-            if is_send_mes_data:
-                MesDataDict.pop(cur_need_productcount, {})  # delete
-            lock.release()
-            lock_acquired = False
-            if is_send_result_data:
-                all_ones_ok = all(element == ok_val for element in cur_need_result_data)
-                cur_send_result_msg = (int(cur_need_productcount) << 2) | (ok_val if all_ones_ok else ng_val)
-                save_productcount = int(cur_need_productcount)
-                pre_need_productcount = max(int(PRE_NEED_PRODUCTCOUNT), 0)
-                save_record_lower_bound = save_productcount
-                plc_write_success = False
-                is_productcount_rollback = (
-                    pre_need_productcount > 0
-                    and save_productcount < pre_need_productcount
-                )
-
-                if (
-                    is_productcount_rollback
-                    or not is_defect_record_instance_completed(cur_need_productcount)
-                ):
-                    logger.info(f"error PLC send fail productcount list:{global_send_fail_list}")
-                    for idx in global_send_fail_list:
-                        if idx in global_result_list:
-                            logger.info(f"error PLC send fail productcount:{idx}, info:{global_result_list.get(idx)}")
-                    lock.acquire()
-                    lock_acquired = True
-                    if all_ones_ok:
-                        recent_prod_status_list.append(1)
-                        recent_prod_id_list.append(cur_need_productcount)
-                    else:
-                        NG_SUMS+=1
-                        logger.info("error PLC cur_need_productcount:{} ng_sums:{}".format(cur_need_productcount,NG_SUMS))
-                        recent_prod_status_list.append(0)
-                        recent_prod_id_list.append(cur_need_productcount)
-                    while len(recent_prod_status_list) > int(CONFIGURATION['recent_prod_count']):
-                        recent_prod_status_list.pop(0)
-                        recent_prod_id_list.pop(0)
-                    lock.release()
-                    lock_acquired = False
-                    #step3:To write the result to plc.
-                    result = ClientPlc.write_register(cur_send_result_address, cur_send_result_msg)
-                    if not result.isError():
-                        logger.info("PLC Register write successful.productcount:{} ok_bool:{} merge_msg:{}".format(cur_need_productcount,all_ones_ok,cur_send_result_msg))
-                        if is_productcount_rollback:
-                            reset_defect_record_identity_cache()
-                        plc_write_time = datetime.now()
-                        current_record_key = uuid4().hex
-                        enqueue_defect_information_record({
-                            'recordKey': current_record_key,
-                            'productcountID': cur_need_productcount,
-                            'okBool': all_ones_ok,
-                            'finalResult': 'OK' if all_ones_ok else 'NG',
-                            'mergeMsg': cur_send_result_msg,
-                            'plcWriteSuccess': True,
-                            'plcWriteTime': plc_write_time,
-                        }, 'plc_write_success')
-                        mark_defect_record_instance_completed(
-                            cur_need_productcount,
-                            current_record_key,
-                            plc_write_time,
-                            is_ng=not all_ones_ok
-                        )
-                        PRE_NEED_PRODUCTCOUNT=cur_need_productcount
-                        plc_write_success = True
-                    else:
-                        logger.error("PLC Register write failed: " + str(result))
-
-                    productcount_gap = save_productcount - pre_need_productcount
-                    if not plc_write_success:
-                        # PLC写失败时只记录当前产品，避免后续请求重复批量补录。
-                        save_record_lower_bound = save_productcount - 1
-                    elif productcount_gap <= 0:
-                        # 清机或产品ID回退时只记录当前产品。
-                        logger.info(
-                            f"PLC productcount reset or rollback. previous:{pre_need_productcount}, "
-                            f"current:{save_productcount}"
-                        )
-                        save_record_lower_bound = save_productcount - 1
-                    elif productcount_gap > DEFECT_RECORD_MAX_BACKFILL_COUNT:
-                        logger.warning(
-                            f"PLC productcount gap too large, skip bulk db backfill. "
-                            f"previous:{pre_need_productcount}, current:{save_productcount}, "
-                            f"gap:{productcount_gap}, limit:{DEFECT_RECORD_MAX_BACKFILL_COUNT}"
-                        )
-                        save_record_lower_bound = save_productcount - 1
-                    else:
-                        save_record_lower_bound = pre_need_productcount
-
-                savedata = {}
-                try:
-                    while save_productcount > save_record_lower_bound:
-                        productcount_key = str(save_productcount)
-                        savedata = dict()
-                        savedata['qrcode'] = QRcodeDict.get(productcount_key)
-                        savedata['productcountID'] = productcount_key
-                        savedata['datetime'] = datetime.now()
-                        savedata['defects'] = defectInformationsDict.get(productcount_key)
-                        if (
-                            productcount_key == cur_need_productcount
-                            and current_record_key
-                        ):
-                            savedata['recordKey'] = current_record_key
-                        savedata.update(get_plc_result_info(
-                            productcount_key,
-                            global_result_list.get(productcount_key),
-                            ok_val,
-                            ng_val
-                        ))
-                        save_productcount -= 1
-                        enqueue_defect_information_record(savedata, 'colect_signals')
-                except Exception as e:
-                    logger.error(f"Build defect information db record failed!, data:{savedata}, catch: {e}")
-                    
-                if plc_write_success:
-                    lock.acquire()
-                    lock_acquired = True
-                    try:
-                        SaveResultData.pop(cur_need_productcount, None)
-                        MesDataDict.pop(cur_need_productcount, None)
-                        global_result_list.pop(cur_need_productcount, None)
-                        QRcodeDict.pop(cur_need_productcount, None)
-                        QRcodeHandDict.pop(cur_need_productcount, None)
-                        MESProductData.pop(cur_need_productcount, None)
-                        defectInformationsDict.pop(cur_need_productcount, None)
-                        isClearDict.pop(cur_need_productcount, None)
-                        global_send_fail_list[:] = [
-                            item for item in global_send_fail_list
-                            if item != cur_need_productcount
-                        ]
-                    finally:
-                        lock.release()
-                        lock_acquired = False
-        else:
-            ClientPlc.connect()
-            logger.error("PLC Could not connect.")
-    except Exception as e:
-        if lock_acquired:
-            lock.release()
-        logger.exception("Exception: ")
-        logger.error(f"PLC Could not connect to plc1. return {e}")
-    return 0
-
+        with lock:
+            state = get_product_result_state(productcount)
+            # 扫码工位计划是应检面的来源。先到的结果可暂存，计划建立时再核对。
+            if state['surface_writes'] is not None and source not in state['expected']:
+                raise ValueError(f"Unexpected result for product {productcount}, source {source}")
+            previous = state['final'].get(source)
+            if previous is not None:
+                if previous != result_value:
+                    raise ValueError(f"Conflicting result for product {productcount}, source {source}")
+                return 0
+            state['final'][source] = result_value
+        return 0
+    except Exception as error:
+        logger.exception("Failed to accept detector result")
+        raise HTTPException(status_code=409, detail=str(error))
 
 @app.post('/set_current_lot')
 async def post_set_current_lot(
@@ -1412,7 +1225,7 @@ async def get_report_with_lot(
         for report_item in report_list.values():           
             if 0 == int(report_item.get('total', 0)):   # 总数为0的不加入计数
                 continue
-            new_item = {f'defect{i}':0 for i in range(1,PC_DEFECT_NUM*3+1)}
+            new_item = {f'defect{i}':0 for i in range(1, PC_DEFECT_NUM * len(ipc_conf) + 1)}
             for key, value in report_item.items():
                 if 'defect' in key and 'total' not in key:
                     defect_index = i_ipc * PC_DEFECT_NUM + int(key[6:])
@@ -1501,40 +1314,42 @@ async def get_cameras(
 
 @app.on_event("startup")
 def startup_event():
+    threading.Thread(target=plc_result_request_worker, daemon=True).start()
     threading.Thread(target=defect_record_db_worker, daemon=True).start()
-    for hand, qr_config in QR_HAND_CONFIG.items():
+    for hand, hand_config in HAND_CONFIG.items():
+        if not hand_config['scan_enabled']:
+            logger.info(f"QR scanning disabled for {hand} hand")
+            continue
         threading.Thread(
             target=simple_tcp_server,
             kwargs={
-                'host': qr_config['host'],
-                'port': qr_config['port'],
+                'host': hand_config['scan_host'],
+                'port': hand_config['scan_port'],
                 'hand': hand,
-                'productcount_address': qr_config['productcount_address'],
             },
             daemon=True,
         ).start()
 
 def send_clear_to_PLC():
     PLC_send_clear_address = CONFIGURATION["SEND_CLEAR_ADDRESS"]
+    if PLC_send_clear_address is None or int(PLC_send_clear_address) < 0:
+        logger.warning("Skip PLC clear because SEND_CLEAR_ADDRESS is unset")
+        return False
     try:
-        if ClientPlc.connect():
-            result = ClientPlc.write_register(PLC_send_clear_address, 1)
-            if not result.isError():
-                logger.info("Send clear to PLC successfully!")
-                return True
-            else:
-                logger.error(f"Failed to send clear to PLC.")
-        else:
-            logger.error("PLC Could not connect to plc.Failed to send clear to PLC.")
-            return False
-    except Exception as e:
-            logger.error(f"Failed to send clear to PLC. return {e}")
-            return False
+        result = plc_write_register(PLC_send_clear_address, 1)
+        if not result.isError():
+            logger.info("Send clear to PLC successfully")
+            return True
+        logger.error("PLC clear write failed: %s", result)
+    except Exception:
+        logger.exception("PLC clear write failed")
+    return False
 
-boarddict = dict(CONFIGURATION["cameraToBoard"])
+IS_ENABLE_TIMING_CLEAR = CONFIGURATION.get('IS_ENABLE_TIMING_CLEAR', False)
+boarddict = dict(CONFIGURATION["cameraToBoard"]) if IS_ENABLE_TIMING_CLEAR else {}
 saveFirstTimeData = OrderedDict()
 saveLastTimeData = OrderedDict()
-timecounts = [0 for _ in range(len(CONFIGURATION["timeIntervalList"]))]
+timecounts = [0] * len(CONFIGURATION["timeIntervalList"]) if IS_ENABLE_TIMING_CLEAR else []
 
 @app.post('/colect_productcount')
 async def post_colect_productcount(
@@ -1544,15 +1359,22 @@ async def post_colect_productcount(
     global saveLastTimeData
     global boarddict
     global timecounts
-    ipc = int(ProductCountMsg.IPC)-1
-    boardId = int(ProductCountMsg.board)
-    camId = int(CONFIGURATION['UISetting']['common']['computerToCamera'][ipc][int(boardId)][3:])+1
-    productcount = ProductCountMsg.productCount
-    captureImageTime = int(ProductCountMsg.captureImageTime)
+    try:
+        ipc = int(ProductCountMsg.IPC) - 1
+        physical_board = int(ProductCountMsg.board)
+        result_source(ipc, physical_board, int(ProductCountMsg.logicId))
+        # 旧前置计时清机是独立功能。关闭时不读取旧工位拓扑和计时配置。
+        if ipc == 1 or not IS_ENABLE_TIMING_CLEAR:
+            return {'data': True}
+        productcount = product_key(ProductCountMsg.productCount)
+        captureImageTime = int(ProductCountMsg.captureImageTime)
+    except (ValueError, RuntimeError) as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+    camId = int(CONFIGURATION['UISetting']['common']['computerToCamera'][ipc][physical_board][3:]) + 1
     boardId = int(get_real_boardId(camId, boarddict))
     result = False
     curtime = datetime.now()
-    preboard = [0 for _ in range(len(boarddict))]
     lock.acquire()
     logger.info("IPC:{}, Time:{}, Board:{}, CamID:{}, Productcount:{}, CaptureImageTime:{}".format(ipc+1, curtime, boardId, camId, productcount, captureImageTime))
     try:
@@ -1583,7 +1405,7 @@ async def post_colect_productcount(
                     if result:
                         saveFirstTimeData.clear()
                         saveLastTimeData.clear()
-                        timecounts = [0 for _ in range(len(CONFIGURATION["timeIntervalList"]))]
+                        timecounts = [0] * len(CONFIGURATION["timeIntervalList"])
         while len(saveLastTimeData) > 50:
             saveLastTimeData.popitem(last = False)
         while len(saveFirstTimeData) > 50:
@@ -1602,17 +1424,18 @@ async def post_colect_defects_informations(
     new_defect_informations = list(set(list(map(tuple, data.defectInformations))))
     label_dict = CONFIGURATION['UISetting']['i18n']['chn']['common']['label']
     suface_dict = CONFIGURATION['CAM_TO_SURFACE']
-    defect_dict = CONFIGURATION['UISetting']['common']['DetectorToCategory']
+    robot_surfaces = CONFIGURATION['ROBOT_LOGIC_TO_SURFACE']
     for information in new_defect_informations:
         defect_information = dict()
         ipc = int(information[0][-1])-1
         boardId = information[2]
         camId = int(CONFIGURATION['UISetting']['common']['computerToCamera'][ipc][int(boardId)][3:])
-        productcount = information[3]
-        offset_no = int(defect_dict[camId][int(information[4]) - 2][len('defect'):])
-        defect_no = ipc * PC_DEFECT_NUM + offset_no
+        productcount = product_key(information[3])
+        # server 已按逻辑面转换成 IPC 类别，物理相机仅用于展示。
+        logic_id = int(information[10])
+        defect_no = ipc * PC_DEFECT_NUM + int(information[4]) - 1
         defect_information["type"] = label_dict.get(f'defect{defect_no}')
-        defect_information["region"] = suface_dict.get(str(camId))
+        defect_information["region"] = robot_surfaces[logic_id] if ipc == 1 else suface_dict.get(str(camId))
         defect_information['coordinate'] = dict()
         defect_information['coordinate']['x'] = information[5]
         defect_information['coordinate']['y'] = information[6]
@@ -1639,14 +1462,12 @@ def simple_tcp_server(
         host='0.0.0.0',
         port=5000,
         hand: str = 'left',
-        productcount_address: Optional[int] = None
     ):
     """
     简单的TCP服务器，单连接处理
     """
     global QRcodeDict
     global QRcodeHandDict
-    global isClearDict
     save_data_length = 50
 
     # 创建socket对象
@@ -1690,18 +1511,19 @@ def simple_tcp_server(
                 logger.error(f"QR client recv failed, client:{client_address}, catch:{e}")
                 client_socket.close()
                 continue
-            # print(f"收到消息: {data}")
             plc_read_success = False
             for retry_index in range(QR_PLC_READ_MAX_RETRIES):
                 try:
-                    if ClientPlc.connect():
-                        read_result=ClientPlc.read_holding_registers(
-                            productcount_address or QR_PRODUCTCOUNT_ADDRESS, 1
-                        )
-                        if not read_result.isError():
-                            qr_productcount=str(read_result.registers[0])
-                            # logger.info(f"PLC qr productcount ID: {qr_productcount}, qr code:{data}")
-                            lock.acquire()
+                    qr_productcount = read_scan_product(hand)
+                    if qr_productcount is not None:
+                        mes_data = query_mes_for_product(data, hand, qr_productcount)
+                        with lock:
+                            previous_scan = QRcodeHandDict.get(qr_productcount)
+                            if previous_scan is not None and (
+                                previous_scan['hand'] != hand or previous_scan['qrcode'] != data
+                            ):
+                                logger.error("Conflicting QR message for product %s", qr_productcount)
+                                break
                             QRcodeDict[qr_productcount] = data
                             QRcodeHandDict[qr_productcount] = {
                                 'hand': hand,
@@ -1709,27 +1531,10 @@ def simple_tcp_server(
                                 'productcountID': qr_productcount,
                                 'receivedAt': datetime.now(),
                             }
-                            MESProductData[qr_productcount] = query_mes_for_product(
-                                data, hand, qr_productcount
-                            )
-                            lock.release()
-                            logger.info(f"TCP {hand} qr productcount ID: {qr_productcount}, qr code:{QRcodeDict[qr_productcount]}")
-                            logger.info(
-                                f"MES query placeholder stored for productcount:{qr_productcount}, "
-                                f"hand:{hand}"
-                            )
-                            plc_read_success = True
-                            break
-                        logger.warning(
-                            f"PLC read QR productcount failed, "
-                            f"retry:{retry_index + 1}/{QR_PLC_READ_MAX_RETRIES}, "
-                            f"result:{read_result}"
-                        )
-                    else:
-                        logger.warning(
-                            f"PLC Could not connect for QR productcount, "
-                            f"retry:{retry_index + 1}/{QR_PLC_READ_MAX_RETRIES}"
-                        )
+                            MESProductData.setdefault(qr_productcount, mes_data)
+                        plc_read_success = True
+                        break
+                    logger.warning("No active PLC scan trigger for %s QR message", hand)
                 except Exception as e:
                     logger.error(
                         f"PLC read QR productcount exception, "
@@ -1747,10 +1552,6 @@ def simple_tcp_server(
             while len(QRcodeDict)>save_data_length:
                 lock.acquire()
                 QRcodeDict.popitem(last = False)
-                lock.release()
-            while len(isClearDict)>save_data_length:
-                lock.acquire()
-                isClearDict.popitem(last = False)
                 lock.release()
 
             # # 发送响应

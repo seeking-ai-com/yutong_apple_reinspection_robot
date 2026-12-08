@@ -11,6 +11,7 @@ class SetCurrentProdData(BaseModel):
 class SignalMsg(BaseModel):
     ipc: str
     boardId: str
+    logicId: str
     result: str
     productcount: str
     mes: str
@@ -27,6 +28,7 @@ class ContextMenuAction(BaseModel):
 class ProductCountMsg(BaseModel):
     IPC: str
     board: str
+    logicId: str
     productCount: str
     captureImageTime: str
 

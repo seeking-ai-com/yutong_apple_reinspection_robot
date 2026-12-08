@@ -7,6 +7,8 @@
 #include <iostream>
 #include <algorithm>
 #include <string>
+#include <memory>
+#include <set>
 #include "xj_app_database.h"
 #include "logger.h"
 #include "shared_utils.h"
@@ -45,6 +47,107 @@ AppDatabase::AppDatabase() : Database()
 AppDatabase::~AppDatabase()
 {
 
+}
+
+bool AppDatabase::EnsureDefectColumns()
+{
+	if (!DbOpened())
+	{
+		LogERROR << "无法打开报表数据库";
+		return false;
+	}
+
+	std::unique_lock<std::mutex> lock(m_databaseMutex);
+	const auto execute = [this](const std::string &sql)
+	{
+		if (sqlite3_exec(GetDB(), sql.c_str(), nullptr, nullptr, nullptr) == SQLITE_OK)
+		{
+			return true;
+		}
+		LogERROR << "报表数据库扩列失败: " << sqlite3_errmsg(GetDB()) << " SQL: " << sql;
+		return false;
+	};
+
+	// 在同一事务内扩展现有表，服务重启时可重复执行，历史记录保留原编号。
+	if (!execute("BEGIN IMMEDIATE"))
+	{
+		return false;
+	}
+
+	bool success = true;
+	for (const std::string table : {"report", "defect", "mes"})
+	{
+		std::set<std::string> columns;
+		{
+			sqlite3_stmt *statement = nullptr;
+			const std::string sql = "PRAGMA table_info(" + table + ")";
+			const int status = sqlite3_prepare_v2(GetDB(), sql.c_str(), -1, &statement, nullptr);
+			const auto finalize = [](sqlite3_stmt *stmt)
+			{
+				const int result = sqlite3_finalize(stmt);
+				if (result != SQLITE_OK)
+				{
+					LogERROR << "释放报表数据库查询失败: " << result;
+				}
+			};
+			const std::unique_ptr<sqlite3_stmt, decltype(finalize)> query(statement, finalize);
+			if (status != SQLITE_OK)
+			{
+				success = false;
+				break;
+			}
+			int row = sqlite3_step(query.get());
+			for (; row == SQLITE_ROW; row = sqlite3_step(query.get()))
+			{
+				const auto *name = sqlite3_column_text(query.get(), 1);
+				if (name != nullptr)
+				{
+					columns.emplace(reinterpret_cast<const char *>(name));
+				}
+			}
+			if (row != SQLITE_DONE)
+			{
+				success = false;
+				break;
+			}
+		}
+
+		if (columns.empty())
+		{
+			// MES 仅在启用的部署上存在。
+			success = table == "mes";
+			if (!success)
+			{
+				LogERROR << "缺少报表数据库表: " << table;
+				break;
+			}
+			continue;
+		}
+		for (int result = 2; result < ClassifierResult::getNameSize() - 1; ++result)
+		{
+			const std::string column = "defect" + std::to_string(result - 1);
+			if (columns.count(column) == 0 &&
+			    !execute("ALTER TABLE " + table + " ADD COLUMN " + column + " INTEGER DEFAULT 0"))
+			{
+				success = false;
+				break;
+			}
+		}
+		if (!success)
+		{
+			break;
+		}
+	}
+
+	if (success && execute("COMMIT"))
+	{
+		return true;
+	}
+	if (!execute("ROLLBACK"))
+	{
+		LogERROR << "报表数据库扩列事务未能回滚";
+	}
+	return false;
 }
 
 int AppDatabase::defectDeleteDaysAgo(const int days)

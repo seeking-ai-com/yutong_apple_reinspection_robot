@@ -2888,7 +2888,7 @@ bool AppCustomizedWebServer::init()
 	return true;
 }
 
-bool AppCustomizedWebServer::postResultData(const std::string& sIPC, int iBoardID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults)
+bool AppCustomizedWebServer::postResultData(const std::string& sIPC, int iBoardID, int iLogicID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults)
 {
 	try
 	{	
@@ -2904,6 +2904,7 @@ bool AppCustomizedWebServer::postResultData(const std::string& sIPC, int iBoardI
 		root.put("productcount", to_string(iProdNo));
 		root.put("result", to_string(iResult));
 		root.put("boardId", to_string(iBoardID));
+		root.put("logicId", to_string(iLogicID));
 		root.put("ipc", sIPC);
 		root.put("totalNums", to_string(iTotalNumber));
 		root.put("NGNums", to_string(iTotalDefect));
@@ -2939,9 +2940,10 @@ bool AppCustomizedWebServer::postResultData(const std::string& sIPC, int iBoardI
 		http::response<http::dynamic_body> res;
 		http::read(*m_socket, buffer, res);
 		string sResponse = beast::buffers_to_string(res.body().data());
-		if ("0" != sResponse)
+		if (res.result_int() != 200 || "0" != sResponse)
 		{
 			LogERROR << "extern: Board[" << iBoardID << "] custom webserver Response: " << sResponse;
+			return false;
 		}
 		// 关闭连接
 		m_socket->shutdown(tcp::socket::shutdown_both);

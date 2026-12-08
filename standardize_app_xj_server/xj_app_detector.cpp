@@ -17,7 +17,9 @@ AppDetector::AppDetector(const std::shared_ptr<AppDetectorConfig> &pConfig, cons
 		initWorkflows<AppWorkflow>();
 		// set expose target result flag here if defined
 		pConfig->exposeTargetResults(true);
-		m_iTotalCaptureTimes  = CustomizedJsonConfig::instance().getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES")[pBoard->boardId()];
+		const auto logicIds = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
+		m_iLogicId = logicIds.at(pBoard->boardId());
+		m_iTotalCaptureTimes  = CustomizedJsonConfig::instance().getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(m_iLogicId);
 }
 
 bool AppDetector::createBoardTrackingHistory(const int plcDistance)
@@ -124,13 +126,14 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vecto
 			LogERROR << "extern: Board[" << boardID << "] init customized web server failed!";
 		}
 
-		if (customWebServer.postResultData(sIPC, boardID, m_iPlcProductNumber, iResultData, m_bIsMesSendData, vDefectResults))
+		if (customWebServer.postResultData(sIPC, boardID, m_iLogicId, m_iPlcProductNumber, iResultData, m_bIsMesSendData, vDefectResults))
 		{
 			LogINFO << "extern: Board[" << boardID << "] custom webserver post result data sucessful!";
 		}
 		else
 		{
 			LogERROR << "extern: Board[" << boardID << "] custom webserver post result data failed!";
+			return false;
 		}
 	}
 	else  // 通用模式：单个board发送结果信号，由PLC自行合并
@@ -141,6 +144,11 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vecto
 				const int signalTime = CustomizedJsonConfig::instance().get<int>("IO_CARD_SIGNAL_TIME_MS");//信号持续时间
 				const int channel = 0;//通道： 0-对应0-7点, 1-对应8-15点
 				const int address = vAddress[boardID];//io点(数值：0-7)
+				if (address < 0)
+				{
+					LogWARNING << "extern: Board[" << boardID << "] IO result address is not configured";
+					return true;
+				}
 				if(purgeSignal == (int)PLCSinal::OK)
 				{
 					dynamic_pointer_cast<AppIoManagerIOCard>(ioManager())->writeBit(channel, address, iOKData);  // 设置成OK时的电平，一般为1高电平
@@ -153,6 +161,11 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vecto
 		{
 			const vector<int> vAddress = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS");//发送结果信号PLC寄存器地址
 			const int address = vAddress[boardID];//PLC寄存器器地址（根据实际信号分配填写）
+			if (address < 0)
+			{
+				LogWARNING << "extern: Board[" << boardID << "] PLC result address is not configured";
+				return true;
+			}
 			if(!dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->writeRegister(address, iResultData))
 			{
 				LogERROR << "extern: Board[" << boardID << "] failed to send result data:" << iResultData << " to PLC register address:" << address;
@@ -163,8 +176,13 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vecto
 			string sPrintMessage = "";
 			if (bIsSendProdNo)
 			{
-				const vector<int> vProdNoAddress = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS"); // 发送剔除产品编号的寄存器地址
-				const int iProdNoAddress = vProdNoAddress.at(boardID);
+				const vector<int> vProdNoAddress = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS"); // 发送剔除产品编号的寄存器地址
+				const int iProdNoAddress = vProdNoAddress.at(m_iLogicId);
+				if (iProdNoAddress < 0)
+				{
+					LogWARNING << "extern: Board[" << boardID << "] PLC product number address is not configured";
+					return true;
+				}
 				if(!dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->writeRegister(iProdNoAddress, m_iPlcProductNumber))
 				{
 					LogERROR << "extern: Board[" << boardID << "] failed to send prod no. data:" << m_iPlcProductNumber << " to PLC register address:" << iProdNoAddress;
@@ -420,14 +438,13 @@ void AppDetector::setCaptueImageTimesBySignal()
 {
 	const int boardID = m_pBoard->boardId();
 	const int iSequence = getProductCountSequence();
-
 	if(m_iTotalCaptureTimes > 1) // 大于一次拍照
 	{
 		LogDEBUG << "Board[" << boardID << "] m_iCaptureTimes: " << m_iCaptureTimes << ", iSequence: " << (int)iSequence;  // wuboshun
 		if(m_iCaptureTimes == (int)CaptureImageTimes::UNKNOWN_TIMES || m_iCaptureTimes == m_iTotalCaptureTimes)
 		{
 			int value = 0;
-			const int address = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS")[boardID];			
+			const int address = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS").at(m_iLogicId);
 			bool bRet = dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->readRegister(address, value);
 			LogINFO << "extern: Board[" << boardID << "] read input data for first image capture signal:" << value << " from PLC register address:" << address << ", sequence: " << iSequence << ", return:" << bRet;
 			LogDEBUG << "Board[" << boardID << "] bRet: " << bRet << ", value: " << value;  // wuboshun
@@ -467,6 +484,65 @@ void AppDetector::setCaptueImageTimesBySignal()
 	{
 		dynamic_pointer_cast<AppWorkflow>(itr)->setCaptureImageTimes(m_iCaptureTimes);
 	}
+}
+
+bool AppDetector::setCaptureSequence(const int captureTimes)
+{
+	if (captureTimes != (int)CaptureImageTimes::FIRST_TIMES &&
+		(m_captureProductNumber != m_iPlcProductNumber || m_captureLogicId != m_iLogicId ||
+		 m_iCaptureTimes < (int)CaptureImageTimes::FIRST_TIMES || captureTimes != m_iCaptureTimes + 1))
+	{
+		m_iCaptureTimes = (int)CaptureImageTimes::UNKNOWN_TIMES;
+		return false;
+	}
+	m_captureProductNumber = m_iPlcProductNumber;
+	m_captureLogicId = m_iLogicId;
+	m_iCaptureTimes = captureTimes;
+	for (const auto &workflow : m_workflows)
+	{
+		dynamic_pointer_cast<AppWorkflow>(workflow)->setCaptureImageTimes(captureTimes);
+	}
+	return true;
+}
+
+bool AppDetector::updateSurfaceContext()
+{
+	auto &config = CustomizedJsonConfig::instance();
+	const int boardId = m_pBoard->boardId();
+	const int defaultLogicId = config.getVector<int>("BOARD_APP_TO_LOGIC").at(boardId);
+	const auto addresses = config.getVector<int>("PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS");
+	const int address = addresses.at(defaultLogicId);
+	int surface = 0;
+	auto plc = dynamic_pointer_cast<AppIoManagerPLC>(ioManager());
+	if (!plc || address < 0 || !plc->readRegister(address, surface))
+	{
+		return false;
+	}
+	// A cleared surface register is normal for subsequent captures of the same face.
+	if (surface == 0)
+	{
+		return m_hasSurfaceContext && m_iCaptureTimes > 0 && m_iCaptureTimes < m_iTotalCaptureTimes;
+	}
+	if (surface < 1 || surface > 3)
+	{
+		return false;
+	}
+	const int logicId = defaultLogicId + surface - 1;
+	const int total = config.getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(logicId);
+	if (!plc->writeRegister(address, 0))
+	{
+		return false;
+	}
+	m_hasSurfaceContext = true;
+	m_iLogicId = logicId;
+	m_iTotalCaptureTimes = total;
+	for (const auto &workflow : m_workflows)
+	{
+		auto appWorkflow = dynamic_pointer_cast<AppWorkflow>(workflow);
+		appWorkflow->setTotalCaptureTimes(total);
+		appWorkflow->setLogicContext(logicId);
+	}
+	return true;
 }
 
 void AppDetector::setCaptueImageTimesByProductCount()
@@ -584,6 +660,7 @@ bool AppDetector::sendProductCountToMergeServer(int boardProductCount)
 		boost::property_tree::ptree root;
 		root.put("IPC", sIPC);
 		root.put("board", m_pBoard->boardId());
+		root.put("logicId", m_iLogicId);
 		root.put("productCount", boardProductCount);
 		root.put("captureImageTime", m_iCaptureTimes);
 		std::stringstream ss;
@@ -595,52 +672,46 @@ bool AppDetector::sendProductCountToMergeServer(int boardProductCount)
 		req.body() = jsonString;
 		req.prepare_payload();
 
-		int timeout = 100;
-		// 设置超时时间
-		boost::asio::steady_timer timer(ioContext, boost::asio::chrono::milliseconds(timeout));
-		timer.async_wait([&](const boost::system::error_code& ec) {
-			timer.cancel();
-			if (ec != boost::asio::error::operation_aborted) {
-				if(socket.is_open())
-				{
-					socket.cancel();
-					socket.shutdown(tcp::socket::shutdown_both);
-					socket.close();
-				}
-				throw std::runtime_error("Send productcount to merge server timer expired!");
-			}
-		});	
-		auto connect_handler = [&](const beast::error_code& ec, boost::asio::ip::tcp::resolver::iterator endpoint_iterator) {
-			// std::cout << "connect success!" << std::endl;
-		};
-		// boost::asio::connect(socket, endpoints);
-		auto write_handler = [&](const beast::error_code& ec, std::size_t) {
-			// std::cout << "write success!" << std::endl;
-		};
-
-		auto read_handler = [&](const beast::error_code& ec, std::size_t) {
-			// std::cout << "read success!" << std::endl;
-			timer.cancel();
-		};
-
-		boost::asio::async_connect(socket,endpoints.begin(),endpoints.end(), connect_handler);
-		// 发送请求
-		boost::beast::http::async_write(socket, req, write_handler);
-		// boost::beast::http::write(socket, req);
-		// 接收响应
 		boost::beast::flat_buffer buffer;
 		boost::beast::http::response<boost::beast::http::string_body> res;
-		// boost::beast::http::read(socket, buffer, res);
-		boost::beast::http::async_read(socket, buffer, res, read_handler);
+		boost::asio::steady_timer timer(ioContext, std::chrono::milliseconds(100));
+		timer.async_wait([&](const boost::system::error_code& ec) {
+			if (!ec)
+			{
+				boost::system::error_code ignored;
+				socket.close(ignored);
+			}
+		});
+		boost::system::error_code requestError;
+		boost::asio::async_connect(socket, endpoints.begin(), endpoints.end(),
+			[&](const beast::error_code& ec, boost::asio::ip::tcp::resolver::iterator) {
+				if (ec)
+				{
+					requestError = ec;
+					timer.cancel();
+					return;
+				}
+				boost::beast::http::async_write(socket, req, [&](const beast::error_code& writeError, std::size_t) {
+					if (writeError)
+					{
+						requestError = writeError;
+						timer.cancel();
+						return;
+					}
+					boost::beast::http::async_read(socket, buffer, res, [&](const beast::error_code& readError, std::size_t) {
+						requestError = readError;
+						timer.cancel();
+					});
+				});
+			});
 		ioContext.run();
+		if (requestError || res.result_int() != 200)
+		{
+			return false;
+		}
 		boost::property_tree::ptree pt;
 		std::istringstream is(res.body());
 		boost::property_tree::read_json(is, pt);
-		if(socket.is_open())
-		{
-			socket.shutdown(tcp::socket::shutdown_both);
-			socket.close();
-		}
 		return pt.get<bool>("data");
 	}
 	catch (std::exception const& e)

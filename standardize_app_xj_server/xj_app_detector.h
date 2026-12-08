@@ -35,8 +35,11 @@ public:
 	void setCaptureImageTimes(const int iCaptureTimes) {m_iCaptureTimes = iCaptureTimes;}
 	int getCaptureImageTimes(){return m_iCaptureTimes;}
 	int getCaptureImageTotalTimes(){return m_iTotalCaptureTimes;}
+	int logicId() const { return m_iLogicId; }
 
 	void setCaptueImageTimesBySignal();
+	bool updateSurfaceContext();
+	bool setCaptureSequence(const int captureTimes);
 	void setCaptueImageTimesByProductCount();
 
 	// 记录生产信息 以便存储到数据库或者上传MES系统
@@ -62,6 +65,10 @@ private:
 	int m_purgeMode;//0-正常剔除， 1-全部OK， 2-全部NG, 3-OK-NG交替
 	int m_iCaptureTimes;//当前拍照次数
 	int m_iTotalCaptureTimes;//总拍照次数
+	int m_iLogicId = 0;
+	bool m_hasSurfaceContext = false;
+	int m_captureProductNumber = 0;
+	int m_captureLogicId = -1;
 	int m_iPlcProductNumber = 0;   //每个工位上PLC寄存器的计数值
 	int m_runMode = 0;
 	bool m_bIsMesSendData = false;

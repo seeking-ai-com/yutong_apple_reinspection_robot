@@ -10,6 +10,11 @@ class AppDatabase : public Database
 public:
 	AppDatabase();
 	~AppDatabase();
+	/**
+	 * @brief 启动时为已配置瑕疵类别补齐 SQLite 列。
+	 * @return 表结构可用于当前分类时返回 true。
+	 */
+	bool EnsureDefectColumns();
 public:
 	struct DefectData
 	{

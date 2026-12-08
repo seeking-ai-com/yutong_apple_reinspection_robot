@@ -27,6 +27,7 @@ endif()
 #===================================================================== Boost
 if(UNIX)
     set(BOOST_LIBRARYDIR "/usr/local/lib")
+    list(APPEND CMAKE_IGNORE_PREFIX_PATH "/home/seeking/anaconda3")
     if(UBUNTU20)
         find_package(Boost 1.68.0 REQUIRED)
     else()
@@ -40,6 +41,12 @@ else()
     include_directories ("$ENV{BOOST_ROOT}")
     link_directories ("$ENV{BOOST_ROOT}/lib64-msvc-14.1")
 endif()
+# message(STATUS "Boost_VERSION:        ${Boost_VERSION}")
+# message(STATUS "Boost_VERSION_STRING: ${Boost_VERSION_STRING}")
+# message(STATUS "Boost_INCLUDE_DIRS:   ${Boost_INCLUDE_DIRS}")
+# message(STATUS "Boost_LIBRARY_DIRS:   ${Boost_LIBRARY_DIRS}")
+# message(STATUS "Boost_LIBRARIES:      ${Boost_LIBRARIES}")
+
 #===================================================================== Boost
 
 

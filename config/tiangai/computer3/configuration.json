@@ -4,7 +4,7 @@
             "exportFormat": ["pdf","excel"],
             "DetectorToCategory": [
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
                     "defect2",
                     "defect3",
@@ -17,10 +17,10 @@
                     "defect10",
                     "defect11",
                     "defect12",
-                    "defect21"
+                    "defect13"
                 ],
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
                     "defect2",
                     "defect3",
@@ -33,10 +33,10 @@
                     "defect10",
                     "defect11",
                     "defect12",
-                    "defect21"
+                    "defect13"
                 ],
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
                     "defect2",
                     "defect3",
@@ -51,7 +51,7 @@
                     "defect12"
                 ],
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
                     "defect2",
                     "defect3",
@@ -66,44 +66,46 @@
                     "defect12"
                 ],
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
-                    "defect22",
-                    "defect23",
-                    "defect24",
-                    "defect25",
-                    "defect26",
-                    "defect27"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect22",
-                    "defect23",
-                    "defect24",
-                    "defect25",
-                    "defect26",
-                    "defect27"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect13",
                     "defect14",
                     "defect15",
                     "defect16",
                     "defect17",
-                    "defect18"
+                    "defect18",
+                    "defect19",
+                    "defect20",
+                    "defect21",
+                    "defect22",
+                    "defect23"
                 ],
                 [
-                    "defect19",
+                    "defect27",
                     "defect1",
-                    "defect13",
                     "defect14",
                     "defect15",
                     "defect16",
                     "defect17",
-                    "defect18"
+                    "defect18",
+                    "defect19",
+                    "defect20",
+                    "defect21",
+                    "defect22",
+                    "defect23"
+                ],
+                [
+                    "defect27",
+                    "defect1",
+                    "defect24",
+                    "defect25",
+                    "defect26"
+                ],
+                [
+                    "defect27",
+                    "defect1",
+                    "defect24",
+                    "defect25",
+                    "defect26"
                 ]
             ],
 
@@ -145,6 +147,7 @@
             "useTimestampedFilename": true,
             "includeOkCountInRatioReport": true,
             "useRealProdFlaw": true,
+            "defaultToday": true,
             "multiWork":[ { "title": "所有", "value": "-1"} ]
         },
 
@@ -1120,6 +1123,34 @@
                                     "id":"duanLengBianBaoHuMoYiChang",
                                     "name":"短棱边保护膜异常",
                                     "showType": "switch"
+                                },
+                                {
+                                    "index": 507,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoBaoJiao",
+                                    "name":"棱角爆角",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 508,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoZhuangJiao",
+                                    "name":"棱角撞角",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 509,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoLouHui",
+                                    "name":"棱角漏灰",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 510,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoDaBian",
+                                    "name":"棱角搭边",
+                                    "showType": "switch"
                                 }
                             ]
                         }
@@ -1186,6 +1217,34 @@
                                     "id":"duanLengBianBaoHuMoYiChang",
                                     "name":"短棱边保护膜异常",
                                     "showType": "switch"
+                                },
+                                {
+                                    "index": 557,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoBaoJiao",
+                                    "name":"棱角爆角",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 558,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoZhuangJiao",
+                                    "name":"棱角撞角",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 559,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoLouHui",
+                                    "name":"棱角漏灰",
+                                    "showType": "switch"
+                                },
+                                {
+                                    "index": 560,
+                                    "isRecordToDB": false,
+                                    "id":"lengJiaoDaBian",
+                                    "name":"棱角搭边",
+                                    "showType": "switch"
                                 }
                             ]
                         }
@@ -1207,52 +1266,32 @@
                                 {
                                     "index": 600,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoHunLei",
-                                    "name":"棱角混类",
+                                    "id":"zhiQuanHunLei",
+                                    "name":"纸圈混类",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 601,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoYiSeDian",
-                                    "name":"棱角异色点",
+                                    "id":"zhiQuanYiSeDian",
+                                    "name":"纸圈异色点",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 602,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoBaoJiao",
-                                    "name":"棱角爆角",
+                                    "id":"zhiQuanCanJiao",
+                                    "name":"纸圈残胶",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 603,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoZhuangJiao",
-                                    "name":"棱角撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 604,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoLouHui",
-                                    "name":"棱角漏灰",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 605,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoDuiLiao",
-                                    "name":"棱角堆料",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 606,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoDaBian",
-                                    "name":"棱角搭边",
+                                    "id":"zhiQuanPoSun",
+                                    "name":"纸圈破损",
                                     "showType": "switch"
                                 }
+                    
                             ]
                         }
                     ]
@@ -1273,50 +1312,29 @@
                                 {
                                     "index": 650,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoHunLei",
-                                    "name":"棱角混类",
+                                    "id":"zhiQuanHunLei",
+                                    "name":"纸圈混类",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 651,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoYiSeDian",
-                                    "name":"棱角异色点",
+                                    "id":"zhiQuanYiSeDian",
+                                    "name":"纸圈异色点",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 652,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoBaoJiao",
-                                    "name":"棱角爆角",
+                                    "id":"zhiQuanCanJiao",
+                                    "name":"纸圈残胶",
                                     "showType": "switch"
                                 },
                                 {
                                     "index": 653,
                                     "isRecordToDB": false,
-                                    "id":"lengJiaoZhuangJiao",
-                                    "name":"棱角撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 654,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoLouHui",
-                                    "name":"棱角漏灰",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 655,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoDuiLiao",
-                                    "name":"棱角堆料",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 656,
-                                    "isRecordToDB": false,
-                                    "id":"lengJiaoDaBian",
-                                    "name":"棱角搭边",
+                                    "id":"zhiQuanPoSun",
+                                    "name":"纸圈破损",
                                     "showType": "switch"
                                 }
                             ]
@@ -1341,25 +1359,25 @@
                         "defect8": "外短烫金不良",
                         "defect9": "外短破损",
 						"defect10": "外短砸盒",
-                        "defect11": "超边",
+                        "defect11": "外短超边",
                         "defect12": "保护膜异常",
-                        "defect13": "异色点",
-                        "defect14": "爆角",
-                        "defect15": "撞角",
-                        "defect16": "漏灰",
-                        "defect17": "堆料",
-                        "defect18": "搭边",
-                        "defect19": "产品越界",
-                        "defect20": "预留2",
-                        "defect21": "烫金/条码缺失",
-                        "defect22": "短棱边凹坑",
-                        "defect23": "波浪边",
-                        "defect24": "短棱边异色点",
-                        "defect25": "短棱边残胶",
-                        "defect26": "短棱边破损",
-                        "defect27": "保护膜异常",
-                        "defect28": "预留3",
-                        "defect29": "预留4",
+                        "defect13": "烫金或条码缺失",                        
+                        "defect14": "短棱边凹坑",
+                        "defect15": "短棱波浪边",
+                        "defect16": "短棱边异色点",
+                        "defect17": "短棱边残胶",
+                        "defect18": "短棱边破损",
+                        "defect19": "保护膜异常",
+                        "defect20": "棱角爆角",
+                        "defect21": "棱角撞角",
+                        "defect22": "棱角漏灰",
+                        "defect23": "棱角搭边",
+                        "defect24": "纸圈异色点",
+                        "defect25": "纸圈残胶",
+                        "defect26": "纸圈破损",
+                        "defect27": "产品越界",
+                        "defect29": "预留",
+                        "defect30": "预留",
                         "workStation1": "第1个工位",
                         "workStation2": "第2个工位",
                         "workStation3": "第3个工位",
@@ -1436,12 +1454,15 @@
         }   
     },
 
-    "CAMERA_IMAGE_DRAW_SCALE": [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.4, 0.4],
+    "CAMERA_IMAGE_DRAW_SCALE": [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.6, 0.6],
     "CAMERA_IMAGE_DRAW_THICKNESS":  [1, 1, 1, 1, 1, 1, 1, 1],
     "CAMERA_IMAGE_DRAW_TEXT_POS_X": [30, 30, 30, 30, 10, 10, 10, 10],
     "CAMERA_IMAGE_DRAW_TEXT_POS_Y": [100, 100, 100, 100, 30, 30, 100, 100],
     "CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE": [2, 2, 2, 2, 1, 1, 2, 2],
 
+    "CHINESE_TO_PINYING": {"A": "A", "烫": "T","金": "J","或": "H","条": "T","码": "M", "楞": "L", "爆": "B","漏": "L","灰": "H","嵌":"Q","入":"R", "搭":"D","产":"C", "品":"P", "越":"Y", "界":"J","常":"C", "混":"H","类":"L","外":"W","长":"C","短":"D","划":"H","伤":"S","凹":"A","凸":"T","点":"D","异":"Y","色":"S","残":"C","胶":"J","软":"R","边":"B","撞":"Z","角":"J","破":"P","损":"S","砸":"Z","盒":"H","保":"B","护":"H","膜":"M","耳":"E","朵":"D","缺":"Q","失":"S","内":"N","托":"T","印":"Y","痕":"H","打":"D","皱":"Z","拉":"L","毛":"M","间":"J","隙":"X","棱":"L","坑":"K","波":"B","浪":"L","超":"C", "版": "B", "面": "M", "纸": "Z", "料": "L", "圈": "Q"},
+
+    "SAVE_IMAGE_PATH": "/media/seeking/Data/",
     "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
     "IS_SAVE_RESIZE_RESULT_IMAGE": true,
     "IS_NEED_SAVE_OK_RESULT_IMAGE": false,
@@ -1450,7 +1471,7 @@
     "MAX_BUFFER_IMAGE_SAVE_NUM": 50,
     
     "IS_USE_BOARDID_KEY": true,
-    "USE_BOARDID_KEY": 7,
+    "USE_BOARDID_KEY": -1,
     "IS_COUNT_MULTI_DEFECTS_PER_TARGET": true,
     
     "IS_ENABLE_HEART_BEAT_SIGNAL_CHECK": true,
@@ -1459,8 +1480,13 @@
     "IS_USE_UPS": false,
     "SHUT_DOWN_SIGNAL_TIME_INTERVAL_MS": 15000,
 
-    "IS_USE_MES_SYSTEM": false,
+    "MAIN_LANGUAGE": "CHINESE",
+    "IS_USE_MES_SYSTEM": true,
+    "MES_PLC_CODE": "F208-T",
+    "IS_USE_MERGE_SERVER": true,  
+    "RECENT_RESULT_NUMBER": 0,
     "IS_USE_IO_CARD": false,
+    "IS_PLC_RECORD_BOARD_PROD_COUNT": true,
     "IO_CARD_DEVICE_NAME": "PCI-1730",
     "IO_CARD_SIGNAL_TIME_MS": 20,
     "IO_CARD_HEART_BEAT_BIT_ADDRESS": 2,
@@ -1472,14 +1498,11 @@
     "PLC_MODBUS_TCP_OK_RESULT_VALUE": 1,
     "PLC_MODBUS_TCP_NG_RESULT_VALUE": 2,
     "PLC_MODBUS_TCP_HEART_BEAT_ADDRESS": 2012,
-    "IS_PLC_RECORD_BOARD_PROD_COUNT": true,
-    "RECENT_RESULT_NUMBER": 0,
-    "CUSTOM_WEB_SERVER_IP": "192.168.66.102",
-    "CUSTOM_WEB_SERVER_PORT": 9009,
-    "IS_UI_COMBINE_RESULT_SIGNAL": true,
+    "CUSTOM_WEB_SERVER_IP": "192.168.2.102", 
+    "CUSTOM_WEB_SERVER_PORT":  9009,
+    "IS_UI_COMBINE_RESULT_SIGNAL":  true,
     "IS_SEND_PROD_NO": true,
-    "IS_USE_MERGE_SERVER": true,
-    "PLC_MODBUS_TCP_PROD_NO_REGISTER_ADDRESS":  [3024, 3026, 3028, 3030, 3032, 3034, 3036, 3038],
+    "PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS": [3024, 3026, 3028, 3030, 3032, 3034, 3036, 3038], 
     "PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS":  [1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220],
     "PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS": [1062, 1067, 1072, 1077, 1082, 1087, 1092, 1097],
 
@@ -1493,24 +1516,28 @@
     "MOCK_VIDEO_FRAME_TIME_INTERVAL_MS": 1000,
 
     "PARAMS_CONFIG_PATH": "/opt/config/params_configuration.json",
+    "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": true,
 
-    "CAMERA_NAME":["B3W", "B5W", "B3W2", "B5W2", "B6LB", "B6LB", "B6LJ", "B6LJ"],
+    "DATABASE_ELAPSE_MINUTE": 30,
+    "DATABASE_DELETE_DAYS_AGO": 10,
+
+    "CAMERA_NAME":["B3W", "B5W", "B3W2", "B5W2", "B6LB", "B6LB", "B6ZQ", "B6ZQ"],
     "CAMERA_IP": ["192.168.10.10", "192.168.20.20", "192.168.30.30", "192.168.40.40", "192.168.50.50", "192.168.60.60", "192.168.70.70", "192.168.80.80"],
     "CAMERA_TYPE": ["AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray"],
-    "CAMERA_TOTAL_IMAGES": [1, 1, 1, 1, 2, 2, 2, 2],
     "CAMERA_TIMEOUT": [8000, 8000, 8000, 8000, 8000, 8000, 8000, 8000],
-    "CAMERA_IMAGE_WIDTH":  [3300, 3300, 3300, 3300, 2400, 2400, 980, 980],
-    "CAMERA_IMAGE_HEIGHT": [1000, 1000, 960, 960, 432, 432, 1448, 1448],
-    "CAMERA_OFFSET_X": [620, 320, 420, 620, 40, 40, 376, 456],
-    "CAMERA_OFFSET_Y": [1260, 1240, 1200, 1200, 1000, 760, 0, 0],
+    "CAMERA_IMAGE_WIDTH":  [3228, 3152, 3696, 3704, 2448, 2448, 4096, 4096],
+    "CAMERA_IMAGE_HEIGHT": [880, 908, 1220, 1252, 552, 560, 1832, 824],
+    "CAMERA_OFFSET_X": [528, 308, 172, 184, 0, 0, 0, 0],
+    "CAMERA_OFFSET_Y": [608, 656, 400, 384, 892, 748, 324, 132],
     "CAMERA_FPS": [10, 10, 10, 10, 10, 10, 10, 10],
-    "CAMERA_EXPOSURE": [210, 270, 100, 150, 130, 140, 130, 130],
+    "CAMERA_EXPOSURE": [170, 220, 150, 150, 380, 380, 80, 80],
     "CAMERA_GAMMA": [1, 1, 1, 1, 1, 1, 1, 1],
     "CAMERA_GAIN":  [0, 0, 0, 0, 0, 0, 0, 0],
     "CAMERA_TRIGGER_MODE": [1, 1, 1, 1, 1, 1, 1, 1],
     "CAMERA_LINE_DEBOUNCER_TIME": [50, 50, 50, 50, 50, 50, 50, 50],
-    "CAMERA_PIXEL_FORMAT": ["BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8"],
+    "CAMERA_PIXEL_FORMAT": ["BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "Mono8", "Mono8", "Mono8", "Mono8"],
     "CAMERA_SOFT_TRIGGER_ENABLE": [false, false, false, false, false, false, false, false],
+    "CAMERA_TRIGGER_ACTIVATION": [0, 0, 0, 0, 0, 0, 0, 0],
 
     "PRODUCT_LINE_CONFIG":{
         "BOARD_TO_VIEW":[
@@ -1549,15 +1576,17 @@
             6,
             7               
         ],
-        "TAERGET_IN_VIEW":[1, 1, 1, 1, 1, 1, 1, 1]
+        "TAERGET_IN_VIEW":[1, 1, 1, 1, 2, 2, 1, 1]
     },
 
     "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG":{
         "IS_DEBUG": 1,
         "IS_SAVE_PROCESS_IMAGE": 1,
         "IS_USE_MODEL_CONFIG": 1,
-	    "BOX_BINARY_THRESHOLD": 50,
-        "BOX_BINARY_AREA_THRESHOLD": 40000,
+	    "BOX_BINARY_THRESHOLD": 30,
+        "BOX_BINARY_AREA_THRESHOLD": 20000,
+
+        "LENG_JIAO_REGION_SIZE": 300,
 
         "IS_CHECK_NEIDUAN_HUNLIAO": 1,
         "HUNLIAO_ROI_OFFSET_X": 200,
@@ -1668,14 +1697,23 @@
         "TIAOXINGMA_GRAY_THRESHOLD": 30,
         "TIAOXINGMA_BOX_OFFSET_X": 280,
         "TIAOXINGMA_BOX_KERNEL_SIZE": 40,
-        "TIAOXINGMA_AREA_THRESHOLD": 70000
+        "TIAOXINGMA_AREA_THRESHOLD": 70000,
+
+        "IS_CHECK_QR":0,
+        "CHECK_NEIDUANQR_BOARD":3,
+        "QR_BINARY_THRESHOLD":130,
+        "QR_AREA_THRESHOLD":10000
     },
 
     "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG":{
-        "NUM_CATEGORY": [12, 12, 12, 12, 7, 7, 7, 7],
+        "CAMERA_TOTAL_IMAGES": [1, 1, 1, 1, 2, 2, 1, 1],
+        "NUM_CATEGORY": [12, 12, 12, 12, 7, 7, 4, 4],
         "MAX_BATCH_SIZE": [1, 1, 1, 1, 1, 1, 1, 1],
         "MNS_THRESHOLD": [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
         "CONF_THRESHOLD": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+
+        "BOARD4_DEFECT_AREA_STAT_MODE": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+        "BOARD5_DEFECT_AREA_STAT_MODE": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
 
         "DEFECT_MIN_AREA_CAM1": [1600,3200,2700,2200,3200,3200,1600,1600,1600,1600,1600,1600],
         "DEFECT_MIN_PROB_CAM1": [0.4,0.4,0.3,0.4,0.4,0.3,0.3,0.25,0.25,0.35, 0.4,0.7],
@@ -1695,10 +1733,10 @@
         "DEFECT_MIN_AREA_CAM6": [1600,5000,1600,1600,1600,1600,1600],
         "DEFECT_MIN_PROB_CAM6": [0.6,0.6,0.45,0.35,0.25, 0.45,0.9],
 
-        "ROI_OFFSET_X": [0, 0, 0, 0, 0, 0, 0, 0],
-        "ROI_OFFSET_Y": [0, 0, 0, 0, 0, 0, 0, 0],
-        "ROI_WIDTH":  [3300, 3300, 3300, 3300, 2400, 2400, 980, 980],
-        "ROI_HEIGHT": [1000, 1000, 960, 960, 432, 432, 1448, 1448],
+        "ROI_OFFSET_X": [-1, -1, -1, -1, -1, -1, -1, -1],
+        "ROI_OFFSET_Y": [-1, -1, -1, -1, -1, -1, -1, -1],
+        "ROI_WIDTH":  [-1, -1, -1, -1, -1, -1, -1, -1],
+        "ROI_HEIGHT": [-1, -1, -1, -1, -1, -1, -1, -1],
 
         "DISABLE_DEFECT_TYPE_DET_CAM1": [-1],
         "DISABLE_DEFECT_TYPE_DET_CAM2": [-1],
@@ -1707,41 +1745,33 @@
         "DISABLE_DEFECT_TYPE_DET_CAM5": [6],
         "DISABLE_DEFECT_TYPE_DET_CAM6": [6],
 
+        "CAM_BOX_BINARY_THRESHOLD": [60,60,10,10,60,60,60,60],
+        "CAM_BOX_BINARY_AREA_THRESHOLD": [40000,40000,40000,40000,40000,40000,40000,40000],
+        "CAM_CHECK_BOUNDARY_FLAG": [0,0,0,0,0,0,0,0],
+
         "MIANZHI_CATEGORY": [5565,5566,5567,5568,5569,6088],
 
-        "CAM_BOX_BINARY_THRESHOLD": [60,60,60,80,30,30,60,60],
-        "CAM_BOX_BINARY_AREA_THRESHOLD": [40000,40000,40000,40000,40000,40000,40000,40000],
-
-        "CAM_CHECK_BOUNDARY_FLAG": [0,0,0,0,0,0,0,0],
-        "CAM_LEFT_BOUNDARY_BINARY_THRESHOLD": [60,40,30,50,20,20,50,50],
-        "CAM_RIGHT_BOUNDARY_BINARY_THRESHOLD": [40,40,30,30,20,20,50,50],
-        "CAM_TOP_BOUNDARY_BINARY_THRESHOLD": [60,60,30,150,20,20,60,60],
-        "CAM_BOT_BOUNDARY_BINARY_THRESHOLD": [50,50,30,30,20,20,60,60],
-        "CAM_BOUNDARY_ROI_WIDTH":[400,600,500,600,200,200,200,200],
-        "CAM_BOUNDARY_ROI_HEIGHT":[300,300,300,300,300,300,300,300],
-        "CAM0_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM1_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM2_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM3_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM4_PIC1_JUDGMENT_CONDITION":[0,1,0,1],
-        "CAM4_PIC2_JUDGMENT_CONDITION":[0,1,1,0],
-        "CAM5_PIC1_JUDGMENT_CONDITION":[0,1,1,0],
-        "CAM5_PIC2_JUDGMENT_CONDITION":[0,1,0,1],
-        "CAM6_PIC1_JUDGMENT_CONDITION":[0,1,1,0],
-        "CAM6_PIC2_JUDGMENT_CONDITION":[1,0,1,0],
-        "CAM7_PIC1_JUDGMENT_CONDITION":[0,1,0,1],
-        "CAM7_PIC2_JUDGMENT_CONDITION":[1,0,0,1]
+        "IPC_CAMERA_COUNTS": [7, 5, 8],
+        "SURFACE_CAMERA_INDEX_WAICHANG": [0, 1, 2, 3],
+        "SURFACE_CAMERA_INDEX_NEITUO": [4],
+        "SURFACE_CAMERA_INDEX_NEICHANG": [5, 6],
+        "SURFACE_CAMERA_INDEX_CHANGLENG": [7, 8],
+        "SURFACE_CAMERA_INDEX_A": [9],
+        "SURFACE_CAMERA_INDEX_NEIDUAN": [10, 11],
+        "SURFACE_CAMERA_INDEX_WAIDUAN": [12, 13, 14, 15],
+        "SURFACE_CAMERA_INDEX_DUANLENG": [16, 17],
+        "SURFACE_CAMERA_INDEX_ZHIQUAN": [18, 19]
     },
 
     "PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG":{
-        "MODEL_PATH_CAM1":"./models/tiangai/waichangwaiduan.engine",
-        "MODEL_PATH_CAM2":"./models/tiangai/waichangwaiduan.engine",
-        "MODEL_PATH_CAM3":"./models/tiangai/waiduan.engine",
-        "MODEL_PATH_CAM4":"./models/tiangai/waiduan.engine",
-        "MODEL_PATH_CAM5":"./models/tiangai/lengbian.engine",
-        "MODEL_PATH_CAM6":"./models/tiangai/lengbian.engine",
-        "MODEL_PATH_CAM7":"./models/tiangai/lengjiao.engine",
-        "MODEL_PATH_CAM8":"./models/tiangai/lengjiao.engine",
+        "MODEL_PATH_CAM1":"./models/tiangai/waiduan_8.engine",
+        "MODEL_PATH_CAM2":"./models/tiangai/waiduan_8.engine",
+        "MODEL_PATH_CAM3":"./models/tiangai/waiduananchang_9.engine",
+        "MODEL_PATH_CAM4":"./models/tiangai/waiduananchang_9.engine",
+        "MODEL_PATH_CAM5":"./models/tiangai/lengbian_5_10.engine",
+        "MODEL_PATH_CAM6":"./models/tiangai/lengbian_5_10.engine",
+        "MODEL_PATH_CAM7":"./models/tiangai/zhiquan_11.engine",
+        "MODEL_PATH_CAM8":"./models/tiangai/zhiquan_11.engine",
         "MIANZHI_HUNLIAO_MODEL_PATH": "./models/tiangai/mianzhihuanliao.engine",
         "TIANGAI_BAOHUMO_MODEL_PATH": "./models/tiangai/tiangaibaohumo.engine",
 

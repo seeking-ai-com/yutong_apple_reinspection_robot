@@ -50,14 +50,67 @@ AppWorkflow::AppWorkflow(const int workflowId, const std::shared_ptr<WorkflowCon
 	
 }
 
+void AppWorkflow::setLogicContext(const int logicId)
+{
+	if (m_logicId == logicId)
+	{
+		return;
+	}
+	m_logicId = logicId;
+	refreshDefectMapping(logicId);
+	if (m_pAlgorithm)
+	{
+		m_pAlgorithm->setContext(logicId);
+	}
+}
+
+void AppWorkflow::refreshDefectMapping(const int logic_id)
+{
+	ptree config;
+	std::stringstream ss = CustomizedJsonConfig::instance().getJsonStream("UISetting.common.LogicToCategory");
+	read_json(ss, config);
+	ptree labels;
+	std::stringstream sl = CustomizedJsonConfig::instance().getJsonStream("UISetting.i18n.chn.common.label");
+	read_json(sl, labels);
+	ptree pingyin;
+	std::stringstream sp = CustomizedJsonConfig::instance().getJsonStream("CHINESE_TO_PINYING");
+	read_json(sp, pingyin);
+	m_mapDefectIndexToType.clear();
+	m_mapDefectIndexToPingyin.clear();
+	m_mapDefectIndexToPingyin[0] = "Classifying";
+	m_mapDefectIndexToPingyin[1] = "Good";
+	int index = 0;
+	for (const auto &entry : config)
+	{
+		if (index++ != logic_id) continue;
+		int defectIndex = 0;
+		for (const auto &item : entry.second)
+		{
+			const std::string name = item.second.data();
+			const int category = ClassifierResult::getResult(name);
+			m_mapDefectIndexToType[defectIndex + 2] = category;
+			m_mapDefectIndexToPingyin[category] = convertToInitials(labels.get<std::string>(name), pingyin);
+			++defectIndex;
+		}
+		break;
+	}
+}
+
 int AppWorkflow::convertDefectType(const int defectIndex)
 {
-	if(m_mapDefectIndexToType.find(defectIndex) ==  m_mapDefectIndexToType.end())
+	if (defectIndex <= ClassifierResultConstant::Good)
 	{
-		LogERROR << "Board[" << boardId() <<  "] " << ClassifierResult::getName(defectIndex) << " no config";
-		return 0;
+		return defectIndex;
 	}
-	return m_mapDefectIndexToType[defectIndex];
+	const auto category = m_mapDefectIndexToType.find(defectIndex);
+	if (category == m_mapDefectIndexToType.end())
+	{
+		LogERROR << "Board[" << boardId() << "] logicId " << m_logicId
+		         << " unmapped defect " << defectIndex;
+		// 未配置的瑕疵仍按 NG 处理，避免漏剔。
+		return m_mapDefectIndexToType.at(2);
+	}
+	return category->second;
 }
 
 std::string AppWorkflow::convertDefectTypeToPingyin(const int defectIndex)
@@ -65,9 +118,9 @@ std::string AppWorkflow::convertDefectTypeToPingyin(const int defectIndex)
 	if(m_mapDefectIndexToPingyin.find(defectIndex) ==  m_mapDefectIndexToPingyin.end())
 	{
 		LogERROR << "Board[" << boardId() <<  "] " << ClassifierResult::getName(defectIndex) << " no config";
-		return 0;
+		return std::to_string(defectIndex);
 	}
-	return m_mapDefectIndexToPingyin[defectIndex];
+	return m_mapDefectIndexToPingyin.at(defectIndex);
 }
 
 std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string& sTime, const std::string& result, int iProductNumber, int boardId, int defectIdx, int m_nCaptureImageTimes, const std::string& sCustomerEnd)
@@ -85,6 +138,7 @@ std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string&
 			// 根据印度产线的要求修改命名格式
 			const string& sNode = "UISetting.i18n.eng.common.label";
 			string sLabel, sCamera, sWorkStation, sCPU, sSurface, sDefect;
+
 			sLabel = CustomizedJsonConfig::instance().get<string>(sNode + ".workstation-" + to_string(boardId+1));
 
 			std::regex pattern(R"(\((.*?)\))");   // 使用正则表达式进行匹配
@@ -92,7 +146,7 @@ std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string&
 			if (std::regex_search(sLabel, match, pattern)) {
 				sSurface = match[1].str();
 			}
-			sWorkStation = to_string(CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_REAL").at(boardId) + 1);
+			sWorkStation = std::to_string(boardId + 1);
 			sLabel = CustomizedJsonConfig::instance().get<string>(sNode + ".workstation-" + to_string(boardId+1) + "-camera-" + to_string(workflowId()+1));
 			sCamera = sLabel.substr(string("Camera").size());
 			sLabel = CustomizedJsonConfig::instance().get<string>("PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG.IPU");
@@ -129,6 +183,15 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 	stParamsA.sProductName = m_sProductName;
 	stParamsA.sProductLot  = m_sProductLot;
 	stParamsA.boardId = boardId();
+	auto &config = CustomizedJsonConfig::instance();
+	const auto defaults = config.getVector<int>("BOARD_APP_TO_LOGIC");
+	const auto multi_surface = config.getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
+	const int first_logic = defaults.at(boardId());
+	// 与 PLC 面类型换算一致，每个多面相机连续负责 A 面、棱边、外短。
+	stParamsA.logicIds = multi_surface.at(boardId()) ?
+		std::vector<int>{first_logic, first_logic + 1, first_logic + 2} : std::vector<int>{first_logic};
+	stParamsA.logicId = m_logicId >= 0 ? m_logicId : first_logic;
+
 	stParamsA.viewId = workflowId();
 	stParamsA.numTargetInView = getView()->targetsSize();
 	stParamsA.runStatus = currentRunStatus;
@@ -159,7 +222,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 	
 	//step3: 初始化瑕疵参数
 	ptree ptCamGroups;
-	string sNodeName = ("UISetting.setup.flawParams-" + to_string(boardId()));
+	string sNodeName = ("UISetting.setup.flawParams-" + to_string(stParamsA.boardId));
 	std::stringstream ss = CustomizedJsonConfig::instance().getJsonStream(sNodeName);
 	read_json(ss, ptCamGroups);
 	for(const auto &group:ptCamGroups)//1)组
@@ -170,12 +233,13 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 		{
 			const int item_index = item.second.get<int>("index");
 			const string sItemId = item.second.get<string>("id");
-			stParamsA.fParams[item_index] = setting.float_settings[item_index];
-			if(item_index >= setting.float_settings.size())
+			if (item_index < 0 || static_cast<std::size_t>(item_index) >= setting.float_settings.size())
 			{
 				LogERROR << "Board[" << boardId() <<  "] Item:" << sItemId << " index:" << item_index << " is out of range of bool_setting size";
 				return false;
 			}
+
+			stParamsA.fParams[item_index] = setting.float_settings[item_index];
 
 			const auto &params = item.second.get_child("paramsList");
 			for(const auto &param:params)//3)参数
@@ -186,7 +250,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 				{
 					if (!param.second.get<bool>("isRecordToDB"))
 					{
-						const string& sJsonNodeName = "flawParams-"+ to_string(boardId()) + "." + sGroupId + "." + sItemId + "." + sParamId;
+						const string& sJsonNodeName = "flawParams-"+ to_string(stParamsA.boardId) + "." + sGroupId + "." + sItemId + "." + sParamId;
 						stParamsA.fParams[param_index] = AppJsonConfig::instance().get<float>(sJsonNodeName);
 						continue;
 					}
@@ -428,121 +492,15 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		}
 	}
 
-	m_mapDefectIndexToType.clear();
-	m_mapDefectIndexToType[0] = (int)ClassifierResultConstant::Classifying;
-	m_mapDefectIndexToType[1] = (int)ClassifierResultConstant::Good;
-// init camera parameters
 	if (!initCameraParams(currentRunStatus))
 	{
-		LogERROR << "Board[" << boardId() <<  "] initial camera parameters failed!";
+		LogERROR << "Board[" << boardId() << "] initial camera parameters failed!";
 		return false;
 	}
 
-	ptree ptDefectConfig;
-	string sNodeName = "UISetting.common.DetectorToCategory";
-	std::stringstream ss = CustomizedJsonConfig::instance().getJsonStream(sNodeName);
-	read_json(ss, ptDefectConfig);
+	const auto logic_ids = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
+	refreshDefectMapping(m_logicId >= 0 ? m_logicId : logic_ids.at(boardId()));
 
-	//每个工位的瑕疵id转换成总瑕疵表里面的瑕疵中文拼音字母。
-	m_mapDefectIndexToPingyin.clear();
-	m_mapDefectIndexToPingyin[0] = "Classifying";
-	m_mapDefectIndexToPingyin[1] = "Good";
-	string sNodeNameChinese = "UISetting.i18n.chn.common.label";
-	std::stringstream ssChinese = CustomizedJsonConfig::instance().getJsonStream(sNodeNameChinese);
-	ptree ptDefectConfigChinese;
-	read_json(ssChinese, ptDefectConfigChinese);
-
-	string sNodeNamePingyin = "CHINESE_TO_PINYING";
-	std::stringstream ssPingyin = CustomizedJsonConfig::instance().getJsonStream(sNodeNamePingyin);
-	ptree ptDefectConfigPingyin;
-	read_json(ssPingyin, ptDefectConfigPingyin);
-
-	int boardIdx = 0;
-	for(const auto &ptBoardDefect:ptDefectConfig)
-	{
-		if(boardIdx == boardId())
-		{
-			int defectIdx = 0;
-			for(const auto &ptDefect:ptBoardDefect.second)
-			{
-				const int defectType = ClassifierResult::getResult(string(ptDefect.second.data()));
-				m_mapDefectIndexToType[defectIdx + 2] = defectType;
-				string defectPingYin=convertToInitials(ptDefectConfigChinese.get<std::string>(ptDefect.second.data()),ptDefectConfigPingyin);
-				m_mapDefectIndexToPingyin[defectIdx + 2] = defectPingYin;
-				defectIdx ++;
-			}
-			break;
-		}
-		boardIdx ++;
-	}
-
-	m_runStatus = currentRunStatus;
-	m_nTotalCaptureTimes = CustomizedJsonConfig::instance().getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES")[boardId()];
-	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
-	{
-		m_sProductName = RunningInfo::instance().GetProductionInfo().GetCurrentProd();
-		m_sProductLot = RunningInfo::instance().GetProductionInfo().GetCurrentLot();
-		if (!RunningInfo::instance().GetProductSetting().UpdateCurrentProductSettingFromDB(m_sProductName))
-		{
-			LogERROR << "Board[" << boardId() <<  "] Read " << m_sProductName << " setting from database failed!";
-			return false;
-		}
-	}
-	else
-    {
-		m_sProductName = RunningInfo::instance().GetTestProductionInfo().GetCurrentProd();
-		m_sProductLot = RunningInfo::instance().GetTestProductionInfo().GetCurrentLot();
-        m_pView->resetResult();
-		//自动更新项目参数
-		m_mapAutoUpdateItem.clear();
-		ptree ptCamGroups;
-		string sNodeName = ("UISetting.setup.flawParams-" + to_string(boardId()));
-		std::stringstream ss1 = CustomizedJsonConfig::instance().getJsonStream(sNodeName);
-		read_json(ss1, ptCamGroups);
-		for(const auto &ptGroup:ptCamGroups)
-		{
-			const string sGroupId = ptGroup.second.get<string>("id");
-			const auto &items = ptGroup.second.get_child("params");
-			for(const auto &item:items)
-			{
-				const int item_index = item.second.get<int>("index");
-				const string sItemId = item.second.get<string>("id");
-				m_mapAutoUpdateItem[item_index] = sItemId;	
-			}	
-		}
-    }
-
-	RunningInfo::instance().GetRunningData().clearCustomerData();
-	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters begin!";
-	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
-	{
-		m_iSaveImageType = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting(int(ProductSettingFloatMapper::SAVE_IMAGE_TYPE));
-		m_purgeMode = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::PURGE_SIGNAL_TYPE);
-		m_runMode = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::RUN_MODE);
-	}
-	else
-	{
-		m_iSaveImageType = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting(int(ProductSettingFloatMapper::SAVE_IMAGE_TYPE));
-		m_purgeMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::PURGE_SIGNAL_TYPE);
-		m_runMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::RUN_MODE);
-	}
-	LogINFO << "Board[" << boardId() <<  "] software status: save image type = " << m_iSaveImageType << ", purge mode = " << m_purgeMode << ", run mode = " << m_runMode;
-
-	stConfigParamsA stParamsA;
-	stConfigParamsB stParamsB;
-	if(!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB, currentRunStatus))
-	{
-		LogERROR << "Board[" << boardId() <<  "] failed to initial app params";
-		return false;
-	}
-	
-	if(!m_pAlgorithm || !m_pAlgorithm->init(stParamsA, stParamsB))
-	{
-		LogERROR << "Board[" << boardId() <<  "] failed to initial agorithm params";
-		return false;
-	}
-
-	m_iQRTotalNums = 0;
 	m_iQROKNums = 0;
 	
 	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters end!";
@@ -613,7 +571,18 @@ bool AppWorkflow::imagePreProcess()
 				cout << "defectInformations size:" << defectInformations.size() << endl;
 				if(defectInformations.size()>0)
 				{
-					postDefectInformations(sIP, iPort, boardId(), defectInformations);
+					// 明细、界面和报表都使用本工控机的统一类别编号。
+					const auto logic_ids = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
+					const int logic_id = m_logicId >= 0 ? m_logicId : logic_ids.at(boardId());
+					for (auto &detail : defectInformations)
+					{
+						detail.at(4) = std::to_string(convertDefectType(std::stoi(detail.at(4))));
+						detail.push_back(std::to_string(logic_id));
+					}
+					if (!postDefectInformations(sIP, iPort, boardId(), defectInformations))
+					{
+						LogERROR << "Board[" << boardId() << "] failed to post defect details";
+					}
 				}	
 			}
 			catch (const std::exception& e) {
@@ -629,6 +598,10 @@ bool AppWorkflow::imagePreProcess()
 			for (int targetIdx = 0; targetIdx != numTargets; targetIdx++)
 			{	
 				vector<int> &vResult = vTotalResultType[targetIdx];
+				for (auto &result : vResult)
+				{
+					result = convertDefectType(result);
+				}
 				if(vResult.size() == 0)
 				{
 					pView->getTarget(targetIdx)->setResult(ClassifierResultConstant::Good);	
@@ -889,52 +862,68 @@ bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vec
 	req.body() = jsonString;
 	req.prepare_payload();
 
-	int timeout = CustomizedJsonConfig::instance().get<int>("POST_DEFECT_INFORMATIONS_TIMEOUT_MS");
-	// 设置超时时间
-	boost::asio::steady_timer timer(ioContext, boost::asio::chrono::milliseconds(timeout));
-	timer.async_wait([&](const boost::system::error_code& ec) {
-		timer.cancel();
-		if (ec != boost::asio::error::operation_aborted) {
-			if(socket.is_open())
-			{
-				socket.cancel();
-				socket.shutdown(tcp::socket::shutdown_both);
-				socket.close();
-			}
-			throw std::runtime_error("extern: CAM["+to_string(camStn)+"] postDefectInformations timer expired!");
-		}
-    });	
-	auto connect_handler = [&](const beast::error_code& ec, boost::asio::ip::tcp::resolver::iterator endpoint_iterator) {
-		// std::cout << "connect success!" << std::endl;
-	};
-	// boost::asio::connect(socket, endpoints);
-	auto write_handler = [&](const beast::error_code& ec, std::size_t) {
-		// std::cout << "write success!" << std::endl;
-	};
-
-	auto read_handler = [&](const beast::error_code& ec, std::size_t) {
-		// std::cout << "read success!" << std::endl;
-		timer.cancel();
-	};
-
-	boost::asio::async_connect(socket,endpoints.begin(),endpoints.end(), connect_handler);
-	// 发送请求
-	boost::beast::http::async_write(socket, req, write_handler);
-	// boost::beast::http::write(socket, req);
-	// 接收响应
+	const int timeout = CustomizedJsonConfig::instance().get<int>("POST_DEFECT_INFORMATIONS_TIMEOUT_MS");
 	boost::beast::flat_buffer buffer;
 	boost::beast::http::response<boost::beast::http::string_body> res;
-	// boost::beast::http::read(socket, buffer, res);
-	boost::beast::http::async_read(socket, buffer, res, read_handler);
-	ioContext.run();
+	boost::system::error_code request_error;
+	boost::asio::steady_timer timer(ioContext, std::chrono::milliseconds(timeout));
+	timer.async_wait([&](const boost::system::error_code &error)
+	{
+		if (!error)
+		{
+			boost::system::error_code close_error;
+			socket.close(close_error);
+			if (close_error)
+			{
+				LogERROR << "Board[" << camStn << "] close defect connection: " << close_error.message();
+			}
+		}
+	});
+	const auto finish = [&](const boost::system::error_code &error)
+	{
+		request_error = error;
+		boost::system::error_code cancel_error;
+		const auto cancelled = timer.cancel(cancel_error);
+		if (cancel_error)
+		{
+			LogERROR << "Board[" << camStn << "] cancel defect request timer: " << cancel_error.message();
+		}
+		if (cancelled == 0 && !request_error && !socket.is_open())
+		{
+			request_error = boost::asio::error::timed_out;
+		}
+	};
+	// 同一个连接完成连接、写请求、读响应，避免明细在连接前被发送。
+	boost::asio::async_connect(socket, endpoints.begin(), endpoints.end(),
+		[&](const beast::error_code &error, boost::asio::ip::tcp::resolver::iterator)
+		{
+			if (error)
+			{
+				finish(error);
+				return;
+			}
+			boost::beast::http::async_write(socket, req, [&](const beast::error_code &write_error, std::size_t)
+			{
+				if (write_error)
+				{
+					finish(write_error);
+					return;
+				}
+				boost::beast::http::async_read(socket, buffer, res,
+					[&](const beast::error_code &read_error, std::size_t) { finish(read_error); });
+			});
+		});
+	const auto completed = ioContext.run();
+	if (completed == 0 || request_error || res.result_int() != 200)
+	{
+		LogERROR << "Board[" << camStn << "] defect request: " << request_error.message()
+		         << ", HTTP " << res.result_int();
+		return false;
+	}
+
 	boost::property_tree::ptree pt;
 	std::istringstream is(res.body());
 	boost::property_tree::read_json(is, pt);
-	if(socket.is_open())
-	{
-		socket.shutdown(tcp::socket::shutdown_both);
-		socket.close();
-	}
 	return pt.get<bool>("data");
 }
 

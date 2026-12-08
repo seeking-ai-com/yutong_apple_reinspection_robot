@@ -60,7 +60,7 @@
         },
         "DetectorToCategory": [
             [
-                "defect19",
+                "defect27",
                 "defect1",
                 "defect2",
                 "defect3",
@@ -73,10 +73,10 @@
                 "defect10",
                 "defect11",
                 "defect12",
-                "defect21"
+                "defect13"
             ],
             [
-                "defect19",
+                "defect27",
                 "defect1",
                 "defect2",
                 "defect3",
@@ -89,10 +89,10 @@
                 "defect10",
                 "defect11",
                 "defect12",
-                "defect21"
+                "defect13"
             ],
             [
-                "defect19",
+                "defect27",
                 "defect1",
                 "defect2",
                 "defect3",
@@ -107,7 +107,7 @@
                 "defect12"
             ],
             [
-                "defect19",
+                "defect27",
                 "defect1",
                 "defect2",
                 "defect3",
@@ -122,44 +122,46 @@
                 "defect12"
             ],
             [
-                "defect19",
+                "defect27",
                 "defect1",
-                "defect22",
-                "defect23",
-                "defect24",
-                "defect25",
-                "defect26",
-                "defect27"
-            ],
-            [
-                "defect19",
-                "defect1",
-                "defect22",
-                "defect23",
-                "defect24",
-                "defect25",
-                "defect26",
-                "defect27"
-            ],
-            [
-                "defect19",
-                "defect1",
-                "defect13",
                 "defect14",
                 "defect15",
                 "defect16",
                 "defect17",
-                "defect18"
+                "defect18",
+                "defect19",
+                "defect20",
+                "defect21",
+                "defect22",
+                "defect23"
             ],
             [
-                "defect19",
+                "defect27",
                 "defect1",
-                "defect13",
                 "defect14",
                 "defect15",
                 "defect16",
                 "defect17",
-                "defect18"
+                "defect18",
+                "defect19",
+                "defect20",
+                "defect21",
+                "defect22",
+                "defect23"
+            ],
+            [
+                "defect27",
+                "defect1",
+                "defect24",
+                "defect25",
+                "defect26"
+            ],
+            [
+                "defect27",
+                "defect1",
+                "defect24",
+                "defect25",
+                "defect26"
             ]
         ]
     }

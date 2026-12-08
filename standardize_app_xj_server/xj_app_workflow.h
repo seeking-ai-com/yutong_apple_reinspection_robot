@@ -38,6 +38,8 @@ public:
 	void setImageSave(const std::shared_ptr<MultiThreadImageSaveBase> &pSave){ m_pSaveImageMultiThread = pSave; }
 
 	void setCaptureImageTimes(const int nTimes){m_nCaptureImageTimes = nTimes;}
+	void setLogicContext(const int logicId);
+	void setTotalCaptureTimes(const int nTimes){ m_nTotalCaptureTimes = nTimes; }
 
 	std::map<int, int>& getDefects(){ return m_mapDefects;}
 
@@ -58,6 +60,7 @@ private:
 
 	int m_nCaptureImageTimes;//拍照次数
 	int m_nTotalCaptureTimes;//总拍照次数
+	int m_logicId = -1;
 
 	//产品
 	int m_iProductNumber;//产品数
@@ -91,6 +94,11 @@ private:
 	bool initCameraParams(const int currentRunStatus);    // 从数据库/配置文件中初始化相机曝光、增益等设置
 	bool initParamsA(stConfigParamsA &stParamsA, const int currentRunStatus);
 	bool initParamsB(stConfigParamsB &stParamsB, const int currentRunStatus);
+	/**
+	 * @brief 读取当前逻辑面的局部类别到工控机类别的映射。
+	 * @param logic_id 当前检测面的逻辑编号。
+	 */
+	void refreshDefectMapping(const int logic_id);
 };
 
 #endif // XJ_APP_WORKFLOW_H

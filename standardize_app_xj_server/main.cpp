@@ -61,10 +61,11 @@ int main(int argc, char const *argv[])
 	string logFile = "C:\\opt\\xj_server.log";
 #endif
 	LogLevel logLevel = LogLevel::logDEBUG;
+	bool bNeedVerify = true;
 	int opt;
 
 #ifdef __linux__
-	while ((opt = getopt(argc, (char **)argv, "a:p:d:c:l:o:f:")) != -1)
+	while ((opt = getopt(argc, (char **)argv, "a:p:d:c:l:o:f:v:")) != -1)
 	{
 #elif _WIN64
 	while ((opt = getopt(argc, (TCHAR **)argv, "a:p:d:c:l:o:f:")) != -1)
@@ -94,6 +95,9 @@ int main(int argc, char const *argv[])
 		case 'l':
 			logLevel = (LogLevel)atoi(optarg);
 			break;
+		case 'v':
+			bNeedVerify = (atoi(optarg) == 1);
+			break;
 		case '?':
 			cout << usage << endl;
 			return 0;
@@ -118,40 +122,43 @@ int main(int argc, char const *argv[])
 	LogDEBUG << "app Version: " << "1.0.0";
 
 	// entry_func
-	DWORD dwRetCode;
-	WORD Index;
-	DWORD dwCount;
-	DWORD dwHID;
-	dwRetCode = VikeyFind(&dwCount);
-	if(dwRetCode)
+	if (bNeedVerify)
 	{
-		LogERROR << "No found program running key in this system!\n";
-	}
-
-	char UserPassWord[] = "xjzk0803";
-	char AdminPassWord[] = "xjzk8889";
-	Index = 0;
-	char szSoftID[9] = {"5C3L8W3Y"};
-	dwRetCode = VikeyAdminLogin(Index, AdminPassWord);
-	if (!dwRetCode) {
-		LogDEBUG << "Program running verify SuperAdminLogin sucess!";
-	} else {
-		dwRetCode = VikeyUserLogin(Index, UserPassWord);
-		if (dwRetCode) {
-			LogERROR << "Program running verify UserLogin Error:" << dwRetCode ;
-			return -1;
+		DWORD dwRetCode;
+		WORD Index;
+		DWORD dwCount;
+		DWORD dwHID;
+		dwRetCode = VikeyFind(&dwCount);
+		if(dwRetCode)
+		{
+			LogERROR << "No found program running key in this system!\n";
 		}
 
-		char correctSoftID[9]={0};
-		dwRetCode = VikeyGetSoftIDString(Index, correctSoftID);
+		char UserPassWord[] = "xjzk0803";
+		char AdminPassWord[] = "xjzk8889";
+		Index = 0;
+		char szSoftID[9] = {"5C3L8W3Y"};
+		dwRetCode = VikeyAdminLogin(Index, AdminPassWord);
+		if (!dwRetCode) {
+			LogDEBUG << "Program running verify SuperAdminLogin sucess!";
+		} else {
+			dwRetCode = VikeyUserLogin(Index, UserPassWord);
+			if (dwRetCode) {
+				LogERROR << "Program running verify UserLogin Error:" << dwRetCode ;
+				return -1;
+			}
 
-		// verify soft ID
-		if (std::strcmp(szSoftID, correctSoftID) != 0) {
-			LogERROR << "Program running verify SoftIDString Error.";
-			return -1;
+			char correctSoftID[9]={0};
+			dwRetCode = VikeyGetSoftIDString(Index, correctSoftID);
+
+			// verify soft ID
+			if (std::strcmp(szSoftID, correctSoftID) != 0) {
+				LogERROR << "Program running verify SoftIDString Error.";
+				return -1;
+			}
+
+			LogDEBUG << "Program running verify sucess!" ;
 		}
-
-		LogDEBUG << "Program running verify sucess!" ;
 	}
 
 	// clearup datebase

@@ -93,23 +93,31 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
 {
     m_stParamsA = stParamsA;
     m_stParamsB = stParamsB;
+    m_logicInferEngines.clear();
+    m_logic_thresholds.clear();
     // if(!(m_stParamsA.boardId==0||m_stParamsA.boardId==1)){return true;}
     ft2->loadFontData("/opt/app/simhei.ttf",0);
-    const int numCategory = m_stParamsB.vecFParams.at("NUM_CATEGORY")[m_stParamsA.boardId];
-    m_vDisableDefectType.clear();
-    for(float i=0;i<numCategory;i++)
+    const int active_logic = stParamsA.logicId;
+    if (stParamsA.logicIds.empty() ||
+        std::find(stParamsA.logicIds.begin(), stParamsA.logicIds.end(), active_logic) == stParamsA.logicIds.end())
     {
-        if(!m_stParamsA.fParams.at(m_stParamsA.boardId+40) || !m_stParamsA.fParams.at(m_stParamsA.boardId*50+300+i))
-        {
-            m_vDisableDefectType.push_back(i);
-        }
-    }
-
-    const string model_path = getLayeredModelPath();
-    if(!reloadDefectThresholds(model_path))
-    {
+        LogERROR << "Board[" << stParamsA.boardId << "] invalid logicId " << active_logic;
         return false;
     }
+    // 每个 workflow 只实例化本相机的模型。所有相机合计覆盖本机逻辑面。
+    for (const int logic_id : stParamsA.logicIds)
+    {
+        m_stParamsA.logicId = logic_id;
+        const std::string model_path = getLayeredModelPath();
+        if (!loadLogicEngine(logic_id, model_path) || !reloadDefectThresholds(model_path))
+        {
+            return false;
+        }
+        m_logic_thresholds.emplace(logic_id,
+            std::make_pair(std::move(m_vMinDefectProb), std::move(m_vMinDefectArea)));
+    }
+    // 机器人相机的首个逻辑面是 A 面，辅助资源初始化总是使用该面。
+    setContext(stParamsA.logicIds.front());
 
     if(!reloadColorSpotDetectors())
     {
@@ -124,44 +132,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
 
     if(productChanged)
     {
-        const int inputWidth = TARGET_SIZE;
-        const int inputHeight = TARGET_SIZE;
         const int inputChannel = 3;
-
-        m_roiOffsetX = m_stParamsB.vecFParams.at("ROI_OFFSET_X")[m_stParamsA.boardId];
-        m_roiOffsetY = m_stParamsB.vecFParams.at("ROI_OFFSET_Y")[m_stParamsA.boardId];
-        m_roiWidth = m_stParamsB.vecFParams.at("ROI_WIDTH")[m_stParamsA.boardId];
-        m_roiHeight = m_stParamsB.vecFParams.at("ROI_HEIGHT")[m_stParamsA.boardId];
-
-        // m_vDisableDefectType = m_stParamsB.vecFParams.at("DISABLE_DEFECT_TYPE_DET_CAM" +  to_string(m_stParamsA.boardId + 1));
-        m_maxBatchSize = m_stParamsB.vecFParams.at("MAX_BATCH_SIZE")[m_stParamsA.boardId];
-        const float NmsThresh = m_stParamsB.vecFParams.at("MNS_THRESHOLD")[m_stParamsA.boardId];
-        const float ConfThresh = m_stParamsB.vecFParams.at("CONF_THRESHOLD")[m_stParamsA.boardId];
-
-        m_tensortRtInfer = make_shared<xj::TensorrtEngineBase>();
-        if(m_stParamsA.boardId==200)
-        {m_tensortRtInfer->setDetParameters(model_path, inputWidth, inputHeight, inputChannel, m_maxBatchSize, NmsThresh, ConfThresh);}
-        else
-        {m_tensortRtInfer->setYolo8Parameters(model_path, inputWidth, inputHeight, inputChannel, numCategory, m_maxBatchSize, NmsThresh, ConfThresh);}
-
-        if(m_stParamsA.boardId==200)
-        {
-            // cout << "cam: " << m_stParamsA.boardId << "\t加载yolo5模型" << endl;
-            if(!m_tensortRtInfer->loadDetModel())
-            {
-                cout << "board[" << m_stParamsA.boardId << "] failed to initial model!!!" << endl;
-                return false;
-            }
-        }
-        else
-        {
-            // cout << "cam: " << m_stParamsA.boardId << "\t加载yolo8模型" << endl;
-            if(!m_tensortRtInfer->loadYolo8Model())
-            {
-                cout << "board[" << m_stParamsA.boardId << "] failed to initial model!!!" << endl;
-                return false;
-            }
-        }
 
         if(m_stParamsB.strParams.at("IPU") == "TIAN2")
         {
@@ -223,26 +194,6 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
             }
         }
 
-        if(m_stParamsB.strParams.at("IPU") == "TIAN3")
-        {
-            if((isSurfaceCamera("WAIDUAN", 0) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_IS_CHECK_TIANGAI_BAOHUMO))) || 
-            (isSurfaceCamera("WAIDUAN", 1) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM1_IS_CHECK_TIANGAI_BAOHUMO))))//相机1、2
-            {
-                const int boHuMoInputWidth = CLASS_WIDTH;
-                const int boHuMoInputHeight = CLASS_HEIGHT;
-                const int numBoHuMoCategory = 2;
-                const string boHuMoModelPath = m_stParamsB.strParams.at("TIANGAI_BAOHUMO_MODEL_PATH");
-                const int boHuMoMaxBatchSize = 1;
-                m_tensortRtInfer_cls = make_shared<xj::TensorrtEngineBase>();
-                m_tensortRtInfer_cls->setClsParameters(boHuMoModelPath, numBoHuMoCategory,boHuMoInputWidth,boHuMoInputHeight,inputChannel,boHuMoMaxBatchSize);
-                if(!m_tensortRtInfer_cls->loadClsModel())
-                {
-                    cout << "board[" << m_stParamsA.boardId << "] failed to initial baohumo model!!!" << endl;
-                    return false;
-                }
-            }
-        }
-
         if(m_stParamsB.strParams.at("IPU") == "TIAN1")
         {
             if((isSurfaceCamera("WAICHANG", 0) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_IS_CHECK_CHARACTER))) || 
@@ -275,24 +226,45 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
             }
         }
 
-        if(m_stParamsB.strParams.at("IPU") == "TIAN3")
-        {
-            if((isSurfaceCamera("WAIDUAN", 0) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_IS_CHECK_LOGO))) ||
-            (isSurfaceCamera("WAIDUAN", 1) &&  bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM1_IS_CHECK_LOGO))))
-            {
-                m_templateLogoImage = imread(m_stParamsB.strParams.at("LOGO_IMAGE_PATH_CAM"+to_string(m_stParamsA.boardId+1)));
-                if(m_templateLogoImage.empty())
-                {
-                    cout << "board[" << m_stParamsA.boardId << "] failed to load logo template image!!!" << endl;
-                    return false;
-                }
-                float scale = m_stParamsB.fParams.at("LOGO_MATCH_RESIZE_SCALE");
-                resize(m_templateLogoImage, m_templateLogoImage, Size(0, 0), scale, scale);
-            }
-        }
-
         cout << "board[" << m_stParamsA.boardId << "] initial model sucessufully" << endl;
         m_sProductName = m_stParamsA.sProductName;
+    }
+
+    // 外短辅助资源按物理相机预载，逻辑面切换时与 A 面资源各自独立。
+    if(m_stParamsB.strParams.at("IPU") == "TIAN2")
+    {
+        const auto film_flag = m_stParamsA.boardId == 0 ?
+            FloatParamIndex::CAM0_IS_CHECK_TIANGAI_BAOHUMO : FloatParamIndex::CAM1_IS_CHECK_TIANGAI_BAOHUMO;
+        if (!m_outer_short_film_engine && m_stParamsA.fParams.at(static_cast<int>(film_flag)))
+        {
+            const int boHuMoInputWidth = CLASS_WIDTH;
+            const int boHuMoInputHeight = CLASS_HEIGHT;
+            const int numBoHuMoCategory = 2;
+            const std::string boHuMoModelPath = m_stParamsB.strParams.at("TIANGAI_BAOHUMO_MODEL_PATH");
+            const int boHuMoMaxBatchSize = 1;
+            auto engine = std::make_shared<xj::TensorrtEngineBase>();
+            engine->setClsParameters(boHuMoModelPath, numBoHuMoCategory,boHuMoInputWidth,boHuMoInputHeight,3,boHuMoMaxBatchSize);
+            if(!engine->loadClsModel())
+            {
+                cout << "board[" << m_stParamsA.boardId << "] failed to initial baohumo model!!!" << endl;
+                return false;
+            }
+            m_outer_short_film_engine = std::move(engine);
+        }
+
+        const auto logo_flag = m_stParamsA.boardId == 0 ?
+            FloatParamIndex::CAM0_IS_CHECK_LOGO : FloatParamIndex::CAM1_IS_CHECK_LOGO;
+        if (m_templateLogoImage.empty() && m_stParamsA.fParams.at(static_cast<int>(logo_flag)))
+        {
+            m_templateLogoImage = imread(m_stParamsB.strParams.at("LOGO_IMAGE_PATH_CAM"+to_string(m_stParamsA.boardId+1)));
+            if(m_templateLogoImage.empty())
+            {
+                cout << "board[" << m_stParamsA.boardId << "] failed to load logo template image!!!" << endl;
+                return false;
+            }
+            float scale = m_stParamsB.fParams.at("LOGO_MATCH_RESIZE_SCALE");
+            resize(m_templateLogoImage, m_templateLogoImage, Size(0, 0), scale, scale);
+        }
     }
 
     if(!reloadAEnhanceModel(productChanged))
@@ -310,8 +282,57 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
             return false;
         }
     }
-    
+
+    if (active_logic != m_stParamsA.logicId)
+    {
+        // 初始化完共用和 A 面资源后恢复当前工作面。
+        setContext(active_logic);
+    }
+
     return true;
+}
+
+void XJAlgorithm::setContext(const int logicId)
+{
+    m_stParamsA.logicId = logicId;
+    const auto iter = m_logicInferEngines.find(logicId);
+    if (iter == m_logicInferEngines.end())
+    {
+        throw std::runtime_error("logicId engine is not loaded: " + std::to_string(logicId));
+    }
+    m_tensortRtInfer = iter->second;
+
+    const auto &categories = m_stParamsB.vecFParams.at("NUM_CATEGORY");
+    const auto &roiX = m_stParamsB.vecFParams.at("ROI_OFFSET_X");
+    const auto &roiY = m_stParamsB.vecFParams.at("ROI_OFFSET_Y");
+    const auto &roiW = m_stParamsB.vecFParams.at("ROI_WIDTH");
+    const auto &roiH = m_stParamsB.vecFParams.at("ROI_HEIGHT");
+    if (logicId < 0 || logicId >= static_cast<int>(categories.size()) ||
+        logicId >= static_cast<int>(roiX.size()) || logicId >= static_cast<int>(roiY.size()) ||
+        logicId >= static_cast<int>(roiW.size()) || logicId >= static_cast<int>(roiH.size()))
+    {
+        throw std::runtime_error("logicId parameters are incomplete: " + std::to_string(logicId));
+    }
+    m_roiOffsetX = roiX[logicId];
+    m_roiOffsetY = roiY[logicId];
+    m_roiWidth = roiW[logicId];
+    m_roiHeight = roiH[logicId];
+    m_maxBatchSize = m_stParamsB.vecFParams.at("MAX_BATCH_SIZE").at(logicId);
+    const auto &thresholds = m_logic_thresholds.at(logicId);
+    m_vMinDefectProb = thresholds.first;
+    m_vMinDefectArea = thresholds.second;
+    m_vDisableDefectType.clear();
+    // 多面相机切换后，沿用初始化时的模型总开关和类别开关。
+    const auto model_enabled = m_stParamsA.fParams.find(logicId + 40);
+    for (int i = 0; i < categories[logicId]; ++i)
+    {
+        const auto enabled = m_stParamsA.fParams.find(logicId * 50 + 300 + i);
+        if ((model_enabled != m_stParamsA.fParams.end() && model_enabled->second <= 0.0f) ||
+            (enabled != m_stParamsA.fParams.end() && enabled->second <= 0.0f))
+        {
+            m_vDisableDefectType.push_back(static_cast<float>(i));
+        }
+    }
 }
 
 bool XJAlgorithm::isAEnhanceCamera()
@@ -491,9 +512,9 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
         }
         else
         {
-            const string cameraSuffix = to_string(m_stParamsA.boardId + 1);
-            const string minProbKey = "DEFECT_MIN_PROB_CAM" + cameraSuffix;
-            const string minAreaKey = "DEFECT_MIN_AREA_CAM" + cameraSuffix;
+            const string cameraSuffix = to_string(m_stParamsA.logicId);
+            const string minProbKey = "DEFECT_MIN_PROB_LOGIC" + cameraSuffix;
+            const string minAreaKey = "DEFECT_MIN_AREA_LOGIC" + cameraSuffix;
             thresholdSource = minProbKey + ", " + minAreaKey;
             minDefectProb = m_stParamsB.vecFParams.at(minProbKey);
             minDefectArea = m_stParamsB.vecFParams.at(minAreaKey);
@@ -504,6 +525,23 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
         LogERROR << "extern lib: Board[" << m_stParamsA.boardId
                  << "] failed to read defect thresholds from " << thresholdSource
                  << ": " << e.what();
+        return false;
+    }
+
+    // 推理后处理按类别直接索引两个阈值表，装载时拒绝错面或缺项配置。
+    const auto &categories = m_stParamsB.vecFParams.at("NUM_CATEGORY");
+    const int logic_id = m_stParamsA.logicId;
+    if (logic_id < 0 || static_cast<std::size_t>(logic_id) >= categories.size())
+    {
+        LogERROR << "extern lib: invalid logicId for defect thresholds: " << logic_id;
+        return false;
+    }
+    const auto class_count = static_cast<std::size_t>(categories.at(logic_id));
+    if (minDefectProb.size() != class_count || minDefectArea.size() != class_count)
+    {
+        LogERROR << "extern lib: logicId " << logic_id << " expects " << class_count
+                 << " defect thresholds, got MIN_PROB=" << minDefectProb.size()
+                 << ", MIN_AREA=" << minDefectArea.size() << " from " << thresholdSource;
         return false;
     }
 
@@ -622,7 +660,7 @@ bool XJAlgorithm::reloadColorSpotDetectors()
 
 std::string XJAlgorithm::getLayeredModelPath()
 {
-    const string sOriginalModelPath = m_stParamsB.strParams.at("MODEL_PATH_CAM" +  to_string(m_stParamsA.boardId + 1));
+    const std::string sOriginalModelPath = getLogicModelPath(m_stParamsA.logicId);
     auto iter = m_stParamsB.fParams.find("IS_LOAD_MODEL_WITH_PROJECT_NAME");
     const bool bIsWithProjectName = (iter != m_stParamsB.fParams.end()) && (iter->second > 0.0f);
 
@@ -653,19 +691,45 @@ std::string XJAlgorithm::getLayeredModelPath()
     return sOriginalModelPath;
 }
 
+std::string XJAlgorithm::getLogicModelPath(const int logicId) const
+{
+    return m_stParamsB.strParams.at("MODEL_PATH_LOGIC" + std::to_string(logicId));
+}
+
+bool XJAlgorithm::loadLogicEngine(const int logicId, const std::string &path)
+{
+    const auto &categories = m_stParamsB.vecFParams.at("NUM_CATEGORY");
+    const auto &batchSizes = m_stParamsB.vecFParams.at("MAX_BATCH_SIZE");
+    const auto &nms = m_stParamsB.vecFParams.at("MNS_THRESHOLD");
+    const auto &conf = m_stParamsB.vecFParams.at("CONF_THRESHOLD");
+    if (logicId < 0 || logicId >= static_cast<int>(categories.size()) ||
+        logicId >= static_cast<int>(batchSizes.size()) || logicId >= static_cast<int>(nms.size()) || logicId >= static_cast<int>(conf.size()))
+    {
+        return false;
+    }
+    auto engine = make_shared<xj::TensorrtEngineBase>();
+    if (m_stParamsA.boardId == 200)
+    {
+        engine->setDetParameters(path, TARGET_SIZE, TARGET_SIZE, 3, batchSizes[logicId], nms[logicId], conf[logicId]);
+        if (!engine->loadDetModel()) return false;
+    }
+    else
+    {
+        engine->setYolo8Parameters(path, TARGET_SIZE, TARGET_SIZE, 3, categories[logicId], batchSizes[logicId], nms[logicId], conf[logicId]);
+        if (!engine->loadYolo8Model()) return false;
+    }
+    m_logicInferEngines.emplace(logicId, std::move(engine));
+    return true;
+}
+
 
 bool XJAlgorithm::isSurfaceCamera(const std::string& sSurface, const int index)
 {
     bool isMatch = false;
     try {
-        const int ipcId = m_stParamsB.strParams.at("IPU").back() - '0';
-        const vector<float> vIpcCameraCounts = m_stParamsB.vecFParams.at("IPC_CAMERA_COUNTS");
         const vector<float> vSurfaceCamera = m_stParamsB.vecFParams.at("SURFACE_CAMERA_INDEX_" + sSurface);
-        int iCameraInc = 0;   // 增量 映射到0～19
-        for (int i = 0; i < ipcId - 1; ++i) {
-            iCameraInc += vIpcCameraCounts.at(i);
-        }
-        const int iCurCameraIdx = m_stParamsA.boardId + iCameraInc;
+        // SURFACE_CAMERA_INDEX_* stores logicId values in the reinspection layout.
+        const int iCurCameraIdx = m_stParamsA.logicId;
         if (index >= 0 && index < vSurfaceCamera.size())
         {
             isMatch = (iCurCameraIdx == vSurfaceCamera.at(index));
@@ -938,8 +1002,8 @@ bool XJAlgorithm::locateBox(const Mat& image, Rect &box)
     //step1: preprocess
     // const int thresholdValue  = m_stParamsB.fParams.at("BOX_BINARY_THRESHOLD");
     // const int areaThreshold  = m_stParamsB.fParams.at("BOX_BINARY_AREA_THRESHOLD");
-    const int thresholdValue  = m_stParamsB.vecFParams.at("CAM_BOX_BINARY_THRESHOLD")[m_stParamsA.boardId];
-    const int areaThreshold  = m_stParamsB.vecFParams.at("CAM_BOX_BINARY_AREA_THRESHOLD")[m_stParamsA.boardId];
+    const int thresholdValue  = m_stParamsB.vecFParams.at("CAM_BOX_BINARY_THRESHOLD")[m_stParamsA.logicId];
+    const int areaThreshold  = m_stParamsB.vecFParams.at("CAM_BOX_BINARY_AREA_THRESHOLD")[m_stParamsA.logicId];
     Mat grayImage, binaryImage;
     toGrayImage(roiImage, grayImage);
     blur(grayImage, grayImage, Size(3, 3));
@@ -1166,7 +1230,7 @@ bool XJAlgorithm::detectTiaoxingma(const cv::Mat &roiImage, const cv::Rect &roiR
 
 bool XJAlgorithm::detectLogo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes)
 {
-    if(m_stParamsB.strParams.at("IPU") == "TIAN3")
+    if(m_stParamsB.strParams.at("IPU") == "TIAN2")
     {
         if((isSurfaceCamera("WAIDUAN", 0) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_IS_CHECK_LOGO))) || 
         (isSurfaceCamera("WAIDUAN", 1) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM1_IS_CHECK_LOGO))))
@@ -1222,8 +1286,9 @@ bool XJAlgorithm::detectByDL(const Mat &roiImage, const Rect &roiRect, Mat &targ
     //step1:pre-process
     int result = (int)DefectType::good;
     targetImage = preprocessImage(roiImage);
-    vector<float> vTotalAre(m_stParamsB.vecFParams.at("NUM_CATEGORY")[m_stParamsA.boardId], 0);
-    vector<vector<Detection>> vTotalDet(m_stParamsB.vecFParams.at("NUM_CATEGORY")[m_stParamsA.boardId], vector<Detection>());
+    const int logicId = m_stParamsA.logicId;
+    vector<float> vTotalAre(m_stParamsB.vecFParams.at("NUM_CATEGORY")[logicId], 0);
+    vector<vector<Detection>> vTotalDet(m_stParamsB.vecFParams.at("NUM_CATEGORY")[logicId], vector<Detection>());
 
     //step2:detect by DL
     vector<vector<Detection>> vResult;
@@ -1717,7 +1782,7 @@ int XJAlgorithm::detectA1PhotometricStereo(const Mat& image, const int nCaptureT
         if (nCaptureTimes == (int)CaptureImageTimes::FIRST_TIMES) {
             m_vPhotometricStereoImages.clear();
         }
-        const int iTotalCaptureNum = m_stParamsB.vecFParams.at("CAMERA_TOTAL_IMAGES").at(m_stParamsA.boardId);
+        const int iTotalCaptureNum = m_stParamsB.vecFParams.at("CAMERA_TOTAL_IMAGES").at(m_stParamsA.logicId);
         if (nCaptureTimes != (m_vPhotometricStereoImages.size() + 1) || iTotalCaptureNum < 3) {
             LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] captureNum: " << nCaptureTimes << ", imageCount:" << m_vPhotometricStereoImages.size();
             return (int)PhotoStereoStatus::Error;
@@ -2004,12 +2069,12 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
 
 bool XJAlgorithm::detectNeiDuanHunliao(const Mat& image, Mat &processedImage)
 {
-    if(m_stParamsB.strParams.at("IPU") != "DI2")
+    if(m_stParamsB.strParams.at("IPU") != "DI1" || !isSurfaceCamera("NEIDUAN"))
     {
         return true;
     }
 
-    if(m_stParamsA.boardId == (int)m_stParamsB.fParams.at("CHECK_NEIDUANHUNLIAO_BOARD") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_NEIDUAN_HUNLIAO)))
+    if(m_stParamsA.logicId == (int)m_stParamsB.fParams.at("CHECK_NEIDUANHUNLIAO_BOARD") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_NEIDUAN_HUNLIAO)))
     {
         bool bIsOK = true;
         Rect globalRC(0, 0, image.cols, image.rows);
@@ -2196,7 +2261,7 @@ bool XJAlgorithm::detectDiGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &ro
 
 bool XJAlgorithm::detectTianGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes)
 {
-    if(m_stParamsB.strParams.at("IPU") == "TIAN3")
+    if(m_stParamsB.strParams.at("IPU") == "TIAN2")
     {
         if((isSurfaceCamera("WAIDUAN", 0) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_IS_CHECK_TIANGAI_BAOHUMO))) || 
             (isSurfaceCamera("WAIDUAN", 1) && bool(m_stParamsA.fParams.at((int)FloatParamIndex::CAM1_IS_CHECK_TIANGAI_BAOHUMO))))//相机1、2
@@ -2209,7 +2274,7 @@ bool XJAlgorithm::detectTianGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &
             float confidenceThresh = isSurfaceCamera("WAIDUAN", 0)?m_stParamsA.fParams.at((int)FloatParamIndex::CAM0_TIANGAI_BAOHUMO_CONFIDENCE_THRESHOLD)\
             :m_stParamsA.fParams.at((int)FloatParamIndex::CAM1_TIANGAI_BAOHUMO_CONFIDENCE_THRESHOLD);
             
-            if(!m_tensortRtInfer_cls->getClassifyResult(vImages, vResults, vResultConfidences, confidenceThresh))
+            if(!m_outer_short_film_engine->getClassifyResult(vImages, vResults, vResultConfidences, confidenceThresh))
             {
                 return false;
             }
@@ -2921,17 +2986,17 @@ bool XJAlgorithm::detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect
 
 bool XJAlgorithm::checkBoundary(const cv::Mat &image, cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes)
 {
-    if(!m_stParamsB.vecFParams.at("CAM_CHECK_BOUNDARY_FLAG")[m_stParamsA.boardId])
+    if(!m_stParamsB.vecFParams.at("CAM_CHECK_BOUNDARY_FLAG")[m_stParamsA.logicId])
     {
         return true;
     }
     Rect globalRC(0, 0, image.cols, image.rows);
-    int width = m_stParamsB.vecFParams.at("CAM_BOUNDARY_ROI_WIDTH")[m_stParamsA.boardId];
-    int height = m_stParamsB.vecFParams.at("CAM_BOUNDARY_ROI_HEIGHT")[m_stParamsA.boardId];
-    int leftGray = m_stParamsB.vecFParams.at("CAM_LEFT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.boardId];
-    int rightGray = m_stParamsB.vecFParams.at("CAM_RIGHT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.boardId];
-    int topGray = m_stParamsB.vecFParams.at("CAM_TOP_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.boardId];
-    int botGray = m_stParamsB.vecFParams.at("CAM_BOT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.boardId];
+    int width = m_stParamsB.vecFParams.at("CAM_BOUNDARY_ROI_WIDTH")[m_stParamsA.logicId];
+    int height = m_stParamsB.vecFParams.at("CAM_BOUNDARY_ROI_HEIGHT")[m_stParamsA.logicId];
+    int leftGray = m_stParamsB.vecFParams.at("CAM_LEFT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.logicId];
+    int rightGray = m_stParamsB.vecFParams.at("CAM_RIGHT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.logicId];
+    int topGray = m_stParamsB.vecFParams.at("CAM_TOP_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.logicId];
+    int botGray = m_stParamsB.vecFParams.at("CAM_BOT_BOUNDARY_BINARY_THRESHOLD")[m_stParamsA.logicId];
     //取4个角的roi区域
     Rect angleTLRoiRC(roiRect.x, roiRect.y, width, height); //左上角ROI
     Rect angleTRRoiRC(roiRect.br().x-width, roiRect.y, width, height);  //右上角ROI
@@ -3039,28 +3104,28 @@ bool XJAlgorithm::checkBoundary(const cv::Mat &image, cv::Rect &roiRect, cv::Mat
     roiRect.width = right1-left1;
 
     //JUDGMENT_CONDITION 0-3 分别代表上、下、左、右，根据配置文件的条件进行选择性判断
-    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.boardId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[0])
+    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.logicId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[0])
     {
         if(top1<=0 || top2<=0)
         {
             return false;
         }
     }
-    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.boardId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[1])
+    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.logicId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[1])
     {
         if(bot1<=0 || bot2<=0 || bot1==image.rows || bot2==image.rows)
         {
             return false;
         }
     }
-    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.boardId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[2])
+    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.logicId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[2])
     {
         if(left1<=0 || left2<=0)
         {
             return false;
         }
     }
-    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.boardId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[3])
+    if(m_stParamsB.vecFParams.at("CAM"+to_string(m_stParamsA.logicId)+"_PIC"+to_string(nCaptureTimes)+"_JUDGMENT_CONDITION")[3])
     {
         if(right1<=0 || right2<=0 || right1==image.cols || right2==image.cols)
         {

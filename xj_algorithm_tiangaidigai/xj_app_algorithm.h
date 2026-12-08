@@ -19,6 +19,8 @@ struct stConfigParamsA
     int saveImageType;
     int viewId;
     int boardId;
+    int logicId;
+    std::vector<int> logicIds; ///< 当前物理相机负责的逻辑面，按协议顺序排列。
     int numTargetInView;
     std::shared_ptr<MultiThreadImageSaveBase> pSaveImageMultiThread;
 
@@ -44,6 +46,7 @@ public:
     XJAppAlgorithm(std::map<int, float> &mapAutoUpdateParams);
     ~XJAppAlgorithm();
     bool init(const stConfigParamsA &stParamsA, const stConfigParamsB &stParamsB);
+    void setContext(const int logicId);
     std::vector<std::vector<int>> detectAnalyze(const cv:: Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations);
 
 private:

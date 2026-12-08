@@ -1,111 +1,100 @@
 {
+    "cameraParams-0": {
+        "exposure": "130",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1",
+        "isRestartCamera": false
+    },
+    "cameraParams-1": {
+        "exposure": "130",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1",
+        "isRestartCamera": false
+    },
     "flawParams-0": {
         "parms_group1": {
-            "parms_item1": {
-                "neiChangHunLei": "1",
-                "neiChangHuaShang": "1",
-                "neiChangAoTuDian": "1",
-                "neiChangYiSeDian": "1",
-                "neiChangCanJiao": "1",
-                "neiChangDaZhou": "1",
-                "neiChangPoSun": "1",
-                "neiChangLouHui": "1",
-                "neiChangDaBian": "0",
-                "neiChangZaHe": "1"
+            "parms_item2": {
+                "A1HunLei": "1",
+                "A1HuaShang": "0",
+                "A1AoTuDian": "0",
+                "A1YiSeDian": "1",
+                "A1CanJiao": "1",
+                "A1RuanBian": "0",
+                "A1ZhuangJiao": "0",
+                "A1PoSun": "1",
+                "A1BaoHuMoYiChang": "0"
+            },
+            "parms_item1_logic1": {
+                "changLengBianHunLei": "1",
+                "changLengBianAoKeng": "1",
+                "changLengBianBoLangBian": "1",
+                "changLengBianYiSeDian": "1",
+                "changLengBianCanJiao": "1",
+                "changLengBianPoSun": "1",
+                "changLengBianBaoHuMoYiChang": "0",
+                "lengJiaoBaoJiao": "1",
+                "lengJiaoZhuangJiao": "1",
+                "lengJiaoLouHui": "1",
+                "lengJiaoDaBian": "1"
+            },
+            "parms_item2_logic2": {
+                "waiDuanHunLei": "1",
+                "waiDuanHuaShang": "1",
+                "waiDuanAoTuDian": "1",
+                "waiDuanYiSeDian": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanDaZhou": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanTangJinBuLiang": "0",
+                "waiDuanPoSun": "1",
+                "waiDuanZaHe": "1",
+                "waiDuanChaoBian": "0",
+                "waiDuanBaoHuMoYiChang": "1"
             }
         }
     },
     "flawParams-1": {
         "parms_group1": {
-            "parms_item1": {
-                "neiChangHunLei": "1",
-                "neiChangHuaShang": "1",
-                "neiChangAoTuDian": "1",
-                "neiChangYiSeDian": "1",
-                "neiChangCanJiao": "1",
-                "neiChangDaZhou": "1",
-                "neiChangPoSun": "1",
-                "neiChangLouHui": "1",
-                "neiChangDaBian": "0",
-                "neiChangZaHe": "1"
-            }
-        }
-    },
-    "flawParams-2": {
-        "parms_group1": {
             "parms_item2": {
                 "A1HunLei": "1",
                 "A1HuaShang": "0",
-                "A1AoTuDian": "1",
+                "A1AoTuDian": "0",
                 "A1YiSeDian": "1",
                 "A1CanJiao": "1",
-                "A1RuanBian": "1",
-                "A1ZhuangJiao": "1",
+                "A1RuanBian": "0",
+                "A1ZhuangJiao": "0",
                 "A1PoSun": "1",
-                "A1BaoHuMoYiChang": "1"
+                "A1BaoHuMoYiChang": "0"
+            },
+            "parms_item1_logic4": {
+                "changLengBianHunLei": "1",
+                "changLengBianAoKeng": "1",
+                "changLengBianBoLangBian": "1",
+                "changLengBianYiSeDian": "1",
+                "changLengBianCanJiao": "1",
+                "changLengBianPoSun": "1",
+                "changLengBianBaoHuMoYiChang": "0",
+                "lengJiaoBaoJiao": "1",
+                "lengJiaoZhuangJiao": "1",
+                "lengJiaoLouHui": "1",
+                "lengJiaoDaBian": "1"
+            },
+            "parms_item2_logic5": {
+                "waiDuanHunLei": "1",
+                "waiDuanHuaShang": "1",
+                "waiDuanAoTuDian": "1",
+                "waiDuanYiSeDian": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanDaZhou": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanTangJinBuLiang": "0",
+                "waiDuanPoSun": "1",
+                "waiDuanZaHe": "1",
+                "waiDuanChaoBian": "0",
+                "waiDuanBaoHuMoYiChang": "1"
             }
         }
-    },
-    "flawParams-3": {
-        "parms_group1": {
-            "parms_item1": {
-                "neiDuanHunLei": "1",
-                "neiDuanHuaShang": "1",
-                "neiDuanAoTuDian": "1",
-                "neiDuanYiSeDian": "1",
-                "neiDuanCanJiao": "1",
-                "neiDuanDaZhou": "1",
-                "neiDuanPoSun": "1",
-                "neiDuanLouHui": "1",
-                "neiDuanDaBian": "0",
-                "neiDuanZaHe": "1"
-            }
-        }
-    },
-    "flawParams-4": {
-        "parms_group1": {
-            "parms_item1": {
-                "neiDuanHunLei": "1",
-                "neiDuanHuaShang": "1",
-                "neiDuanAoTuDian": "1",
-                "neiDuanYiSeDian": "1",
-                "neiDuanCanJiao": "1",
-                "neiDuanDaZhou": "1",
-                "neiDuanPoSun": "1",
-                "neiDuanLouHui": "1",
-                "neiDuanDaBian": "0",
-                "neiDuanZaHe": "1"
-            }
-        }
-    },
-    "cameraParams-0": {
-        "exposure": "110",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1"
-    },
-    "cameraParams-1": {
-        "exposure": "120",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1"
-    },
-    "cameraParams-2": {
-        "exposure": "190",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1"
-    },
-    "cameraParams-3": {
-        "exposure": "150",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1"
-    },
-    "cameraParams-4": {
-        "exposure": "150",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1"
     }
 }

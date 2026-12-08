@@ -33,6 +33,15 @@ bool XJAppAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParams
     return pXJAlgorithm && pXJAlgorithm->init(stParamsA, stParamsB);
 }
 
+void XJAppAlgorithm::setContext(const int logicId)
+{
+    XJAlgorithm *pXJAlgorithm = (XJAlgorithm *)m_pBase;
+    if (pXJAlgorithm)
+    {
+        pXJAlgorithm->setContext(logicId);
+    }
+}
+
 std::vector<std::vector<int>> XJAppAlgorithm::detectAnalyze(const cv::Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations)
 {
     XJAlgorithm *pXJAlgorithm = (XJAlgorithm *)m_pBase;

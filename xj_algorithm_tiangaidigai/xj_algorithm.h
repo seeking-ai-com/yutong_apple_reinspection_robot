@@ -4,6 +4,7 @@
 #include <string>
 #include <map>
 #include <memory>
+#include <unordered_map>
 #include <opencv2/opencv.hpp>
 #include <opencv2/freetype.hpp>
 #include <iostream>
@@ -35,6 +36,7 @@ public:
     ~XJAlgorithm();
 
     bool init(const stConfigParamsA &stParamsA, const stConfigParamsB &stParamsB);
+    void setContext(const int logicId);
     std::vector<std::vector<int>> detectAnalyze(const cv:: Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations);
 
 private:
@@ -50,6 +52,14 @@ private:
     };
 
     std::string getLayeredModelPath();
+    std::string getLogicModelPath(const int logicId) const;
+    /**
+     * @brief 为逻辑面实例化独立的检测模型。
+     * @param logicId 逻辑面编号。
+     * @param path 已解析的模型文件路径。
+     * @return 模型加载成功时返回 true。
+     */
+    bool loadLogicEngine(const int logicId, const std::string &path);
     bool reloadDefectThresholds(const std::string& modelPath);
     bool reloadColorSpotDetectors();
     bool reloadAEnhanceModel(bool productChanged);
@@ -113,7 +123,10 @@ private:
 
     //深度学习tensorrt引擎
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer;
+    std::unordered_map<int, std::shared_ptr<xj::TensorrtEngineBase>> m_logicInferEngines;
+    std::map<int, std::pair<std::vector<float>, std::vector<float>>> m_logic_thresholds; ///< 各逻辑面的置信度和面积阈值。
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_cls;
+    std::shared_ptr<xj::TensorrtEngineBase> m_outer_short_film_engine; ///< 天盖外短保护膜分类模型。
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_emb;
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_fastflow;
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_aEnhance;

@@ -99,7 +99,7 @@ private:
     bool m_bIsValided = false;
 public:
     bool init();
-    bool postResultData(const std::string& sIPC, int iBoardID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults);
+    bool postResultData(const std::string& sIPC, int iBoardID, int iLogicID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults);
     bool isVailded() { return m_bIsValided; };
 };
 

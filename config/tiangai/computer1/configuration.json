@@ -1,1679 +1,2400 @@
 {
-    "UISetting": {
-        "common": {
-            "exportFormat": ["pdf","excel"],
-            "DetectorToCategory": [
-                [
-                    "defect19",
-                    "defect1",
-                    "defect2",
-                    "defect3",
-                    "defect4",
-                    "defect5",
-                    "defect6",
-                    "defect7",
-                    "defect8",
-                    "defect9",
-                    "defect10",
-                    "defect11",
-                    "defect12",
-                    "defect21"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect2",
-                    "defect3",
-                    "defect4",
-                    "defect5",
-                    "defect6",
-                    "defect7",
-                    "defect8",
-                    "defect9",
-                    "defect10",
-                    "defect11",
-                    "defect12",
-                    "defect21"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect2",
-                    "defect3",
-                    "defect4",
-                    "defect5",
-                    "defect6",
-                    "defect7",
-                    "defect8",
-                    "defect9",
-                    "defect10",
-                    "defect11",
-                    "defect12"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect2",
-                    "defect3",
-                    "defect4",
-                    "defect5",
-                    "defect6",
-                    "defect7",
-                    "defect8",
-                    "defect9",
-                    "defect10",
-                    "defect11",
-                    "defect12"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect13",
-                    "defect14",
-                    "defect15",
-                    "defect16",
-                    "defect17",
-                    "defect18"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect13",
-                    "defect14",
-                    "defect15",
-                    "defect16",
-                    "defect17",
-                    "defect18"
-                ],
-                [
-                    "defect19",
-                    "defect1",
-                    "defect22",
-                    "defect23",
-                    "defect24",
-                    "defect25",
-                    "defect26"
-                ]
-            
-            ],
-
-            "logoName":"/opt/seeking.jpg",
-            "projectName": "苹果盒子盖",
-            "defaultLoginAccount": "opr",
-            "defaultLoginRole": "Operator",
-            "passwordExpireInDays": 90,
-            "fullscreenInterval": 1000,
-            "cameraNumber": 7,
-            "defectNumber": 30,
-            "innerOpen": ["plc", "common"],    
-            "autoLoginDefault": true
-        },
-
-        "operation": {
-            "runAfterLogin": true,
-            "runFromSetup": true,
-            "showPurge": true,
-            "checkModeType":[{"title":"检测", "value":0}, {"title":"空跑", "value":1}],
-            "showCheck": true,
-            "showDefectAlways": true,
-            "showAllDefectTotal": true,
-            "hideSpeed": false,
-            "historyNg":
-            {
-                "show": true,
-                "splitToCamera": true,
-                "direction": "y",
-                "num": 5,
-                "size": 50,
-                "imgErrorGap": 500
-            }
-        },
-
-        "report": {
-            "enableExportBatchSummariesToPdf": true,
-            "enableSaveFileDirectly": true,
-            "useTimestampedFilename": true,
-            "includeOkCountInRatioReport": true,
-            "useRealProdFlaw": true,
-            "multiWork":[ { "title": "所有", "value": "-1"} ]
-        },
-
-        "history": {
-            "imgDirs": [ 
-              {
-                "title": "结果图像",
-                "path": "/resultImage/bad",
-                "asDefault": true
-              }
-            ]
-      
-          },
-
-        "setup": 
+  "UISetting": {
+    "common": {
+      "exportFormat": [
+        "pdf",
+        "excel"
+      ],
+      "DetectorToCategory": [
+        [
+          "defect30",
+          "defect1",
+          "defect25",
+          "defect26",
+          "defect27",
+          "defect28",
+          "defect29"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect2",
+          "defect3",
+          "defect4",
+          "defect5",
+          "defect6",
+          "defect7",
+          "defect8",
+          "defect9",
+          "defect10",
+          "defect11",
+          "defect12",
+          "defect24"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect2",
+          "defect3",
+          "defect4",
+          "defect5",
+          "defect6",
+          "defect7",
+          "defect8",
+          "defect9",
+          "defect10",
+          "defect11",
+          "defect12",
+          "defect24"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect13",
+          "defect14",
+          "defect15",
+          "defect16",
+          "defect17",
+          "defect18",
+          "defect19",
+          "defect20",
+          "defect21",
+          "defect22"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect13",
+          "defect14",
+          "defect15",
+          "defect16",
+          "defect17",
+          "defect18",
+          "defect19",
+          "defect20",
+          "defect21",
+          "defect22"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect32",
+          "defect33",
+          "defect34",
+          "defect35",
+          "defect36",
+          "defect37",
+          "defect38",
+          "defect39",
+          "defect40"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect32",
+          "defect33",
+          "defect34",
+          "defect35",
+          "defect36",
+          "defect37",
+          "defect38",
+          "defect39",
+          "defect40"
+        ]
+      ],
+      "logoName": "/opt/seeking.jpg",
+      "projectName": "苹果盒子盖",
+      "defaultLoginAccount": "opr",
+      "defaultLoginRole": "Operator",
+      "passwordExpireInDays": 90,
+      "fullscreenInterval": 1000,
+      "cameraNumber": 7,
+      "defectNumber": 30,
+      "innerOpen": [
+        "plc",
+        "common"
+      ],
+      "autoLoginDefault": true,
+      "LogicToCategory": [
+        [
+          "defect30",
+          "defect1",
+          "defect25",
+          "defect26",
+          "defect27",
+          "defect28",
+          "defect29"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect2",
+          "defect3",
+          "defect4",
+          "defect5",
+          "defect6",
+          "defect7",
+          "defect8",
+          "defect9",
+          "defect10",
+          "defect11",
+          "defect12",
+          "defect24"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect2",
+          "defect3",
+          "defect4",
+          "defect5",
+          "defect6",
+          "defect7",
+          "defect8",
+          "defect9",
+          "defect10",
+          "defect11",
+          "defect12",
+          "defect24"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect13",
+          "defect14",
+          "defect15",
+          "defect16",
+          "defect17",
+          "defect18",
+          "defect19",
+          "defect20",
+          "defect21",
+          "defect22"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect13",
+          "defect14",
+          "defect15",
+          "defect16",
+          "defect17",
+          "defect18",
+          "defect19",
+          "defect20",
+          "defect21",
+          "defect22"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect32",
+          "defect33",
+          "defect34",
+          "defect35",
+          "defect36",
+          "defect37",
+          "defect38",
+          "defect39",
+          "defect40"
+        ],
+        [
+          "defect30",
+          "defect1",
+          "defect32",
+          "defect33",
+          "defect34",
+          "defect35",
+          "defect36",
+          "defect37",
+          "defect38",
+          "defect39",
+          "defect40"
+        ]
+      ]
+    },
+    "operation": {
+      "runAfterLogin": true,
+      "runFromSetup": true,
+      "showPurge": true,
+      "checkModeType": [
         {
-            "cameraParams-0":[
-                {
-                    "index": 10,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 11,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 12,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 13,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }
-
-            ],
-
-            "cameraParams-1":[
-                {
-                    "index": 14,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 15,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 16,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 17,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "cameraParams-2":[
-                {
-                    "index": 18,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 19,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 20,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 21,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "cameraParams-3":[
-                {
-                    "index": 22,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 23,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 24,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 25,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "cameraParams-4":[
-                {
-                    "index": 26,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 27,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 28,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 29,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "cameraParams-5":[
-                {
-                    "index": 30,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 31,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 32,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 33,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "cameraParams-6":[
-                {
-                    "index": 30,
-                    "isRecordToDB": false,
-                    "id": "exposure",
-                    "title": "曝光",
-                    "showType": "slide",
-                    "step": 1,
-                    "range": [
-                        100,
-                        10000
-                    ]
-                },
-                {
-                    "index": 31,
-                    "isRecordToDB": false,
-                    "id": "gain",
-                    "title": "增益",
-                    "showType": "slide",
-                    "type": "int",
-                    "step": 1,
-                    "range": [
-                        0,
-                        40
-                    ]
-                },
-                {
-                    "index": 32,
-                    "isRecordToDB": false,
-                    "id": "gammaEnable",
-                    "title": "伽马使能",
-                    "showType": "switch"
-                },
-                {
-                    "index": 33,
-                    "isRecordToDB": false,
-                    "id": "gammaValue",
-                    "title": "伽马值",
-                    "showType": "slide",
-                    "type": "float",
-                    "precision": 1,
-                    "step": 0.1,
-                    "range": [
-                        0,
-                        10
-                    ]
-                }    
-            ],
-
-            "plcParams":[
-                {
-                    "index": 34,
-                    "id": "board1_triger_dis",
-                    "title": "工位1触发距离mm"
-                },
-                {
-                    "index": 35,
-                    "id": "board2_triger_dis",
-                    "title": "工位2触发距离mm"
-
-                },
-                {
-                    "index": 36,
-                    "id": "board3_triger_dis",
-                    "title": "工位3触发距离mm"
-
-                },
-                {
-                    "index": 37,
-                    "id": "purge_dis",
-                    "title": "PLC剔除距离mm"
-
-                },
-                {
-                    "index": 38,
-                    "id": "purge_delay",
-                    "title": "PLC剔除延时ms"
-
-                },
-                {
-                    "index": 39,
-                    "id": "blow_delay",
-                    "title": "PLC吹气延时ms"
-                }         
-                    
-            ],
-
-            "commonParams":[
-                {
-                    "index": 9,
-                    "id": "num",
-                    "title": "存图数量"
-
-                }
-            ],
-            
-            "draw": { 
-                "startIndex": 150,
-                "maxLimit": [1, 1], 
-                "minLimit": [0, 0],                         
-                "types": ["检测框", "屏蔽框"]
-            },
-            
-            "showPreview": true,
-            "showUpdate": true, 
-            "reloadAfterUpdate":true,
-            "flawParams-0": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 53,
-                            "id":"parms_item1",
-                            "name":"外长耳朵检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 54,
-                                    "id":"waiChangErDuoArea",
-                                    "name":"面积大小",
-                                    "showType": "input",
-                                    "type": "int"
-                                },
-                                {
-                                    "index": 58,
-                                    "id":"waiChangReflectLightArea",
-                                    "name":"反光面积大小",
-                                    "showType": "input",
-                                    "type": "int"
-                                }
-                            ]
-                        },
-                        {
-                            "index": 55,
-                            "id":"parms_item2",
-                            "name":"外长烫金字符检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-
-                            ]
-                        },
-                        {
-                            "index": 56,
-                            "id":"parms_item3",
-                            "name":"外长条形码检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 57,
-                                    "id":"waiChangTiaoXingMaArea",
-                                    "name":"面积大小",
-                                    "showType": "input",
-                                    "type": "int"
-                                }
-                            ]
-                        },
-                        {
-                            "index": 40,
-                            "id":"parms_item4",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 300,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHunLei",
-                                    "name":"外长混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 301,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHuaShang",
-                                    "name":"外长划伤",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 302,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangAoTuDian",
-                                    "name":"外长凹凸点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 303,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangYiSeDian",
-                                    "name":"外长异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 304,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangCanjiao",
-                                    "name":"外长残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 305,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangRuanBian",
-                                    "name":"外长软边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 306,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZhuangJiao",
-                                    "name":"外长撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 307,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangTangJinBuLiang",
-                                    "name":"外长烫金不良",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 308,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangPoSun",
-                                    "name":"外长破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 309,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZaHe",
-                                    "name":"外长砸盒",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 310,
-                                    "isRecordToDB": false,
-                                    "id":"ChaoBian",
-                                    "name":"超边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 311,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangBaoHuMoYiChang",
-                                    "name":"保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-
-            "flawParams-1": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 73,
-                            "id":"parms_item1",
-                            "name":"外长耳朵检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 74,
-                                    "id":"waiChangErDuoArea",
-                                    "name":"面积大小",
-                                    "showType": "input",
-                                    "type": "int"
-                                },
-                                {
-                                    "index": 75,
-                                    "id":"waiChangReflectLightArea",
-                                    "name":"反光面积大小",
-                                    "showType": "input",
-                                    "type": "int"
-                                }
-                            ]
-                        },
-                        {
-                            "index": 76,
-                            "id":"parms_item2",
-                            "name":"外长烫金字符检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-
-                            ]
-                        },
-                        {
-                            "index": 41,
-                            "id":"parms_item3",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 350,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHunLei",
-                                    "name":"外长混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 351,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHuaShang",
-                                    "name":"外长划伤",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 352,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangAoTuDian",
-                                    "name":"外长凹凸点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 353,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangYiSeDian",
-                                    "name":"外长异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 354,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangCanJiao",
-                                    "name":"外长残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 355,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangRuanBian",
-                                    "name":"外长软边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 356,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZhuangJiao",
-                                    "name":"外长撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 357,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangTangJinBuLiang",
-                                    "name":"外长烫金不良",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 358,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangPoSun",
-                                    "name":"外长破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 359,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZaHe",
-                                    "name":"外长砸盒",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 360,
-                                    "isRecordToDB": false,
-                                    "id":"ChaoBian",
-                                    "name":"超边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 361,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangBaoHuMoYiChang",
-                                    "name":"保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-            "flawParams-2": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 42,
-                            "id":"parms_item1",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 400,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHunLei",
-                                    "name":"外长混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 401,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHuaShang",
-                                    "name":"外长划伤",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 402,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangAoTuDian",
-                                    "name":"外长凹凸点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 403,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangYiSeDian",
-                                    "name":"外长异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 404,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangCanjiao",
-                                    "name":"外长残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 405,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangRuanBian",
-                                    "name":"外长软边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 406,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZhuangJiao",
-                                    "name":"外长撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 407,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangTangJinBuLiang",
-                                    "name":"外长烫金不良",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 408,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangPoSun",
-                                    "name":"外长破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 409,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZaHe",
-                                    "name":"外长砸盒",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 410,
-                                    "isRecordToDB": false,
-                                    "id":"ChaoBian",
-                                    "name":"超边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 411,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangBaoHuMoYiChang",
-                                    "name":"保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-            "flawParams-3": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 43,
-                            "id":"parms_item1",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 450,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHunLei",
-                                    "name":"外长混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 451,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangHuaShang",
-                                    "name":"外长划伤",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 452,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangAoTuDian",
-                                    "name":"外长凹凸点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 453,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangYiSeDian",
-                                    "name":"外长异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 454,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangCanjiao",
-                                    "name":"外长残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 455,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangRuanBian",
-                                    "name":"外长软边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 456,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZhuangJiao",
-                                    "name":"外长撞角",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 457,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangTangJinBuLiang",
-                                    "name":"外长烫金不良",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 458,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangPoSun",
-                                    "name":"外长破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 459,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangZaHe",
-                                    "name":"外长砸盒",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 460,
-                                    "isRecordToDB": false,
-                                    "id":"ChaoBian",
-                                    "name":"超边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 461,
-                                    "isRecordToDB": false,
-                                    "id":"waiChangBaoHuMoYiChang",
-                                    "name":"保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-
-            "flawParams-4": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 44,
-                            "id":"parms_item1",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 500,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianHunLei",
-                                    "name":"长棱边混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 501,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianAoKeng",
-                                    "name":"长棱边凹坑",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 502,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianBoLangBian",
-                                    "name":"长棱边波浪边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 503,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianYiSeDian",
-                                    "name":"长棱边异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 504,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianCanJiao",
-                                    "name":"长棱边残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 505,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianPoSun",
-                                    "name":"长棱边破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 506,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianBaoHuMoYiChang",
-                                    "name":"长棱边保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-
-            "flawParams-5": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 45,
-                            "id":"parms_item1",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 550,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianHunLei",
-                                    "name":"长棱边混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 551,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianAoKeng",
-                                    "name":"长棱边凹坑",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 552,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianBoLangBian",
-                                    "name":"长棱边波浪边",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 553,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianYiSeDian",
-                                    "name":"长棱边异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 554,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianCanJiao",
-                                    "name":"长棱边残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 555,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianPoSun",
-                                    "name":"长棱边破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 556,
-                                    "isRecordToDB": false,
-                                    "id":"changLengBianBaoHuMoYiChang",
-                                    "name":"长棱边保护膜异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ],
-
-            "flawParams-6": [
-                {
-                    "id": "parms_group1",
-                    "name":"检测参数",
-                    "params":[
-                        {
-                            "index": 127,
-                            "id":"parms_item1",
-                            "name":"平卡异常检测",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 128,
-                                    "id":"kongMeanGrayThreshold",
-                                    "name":"孔的平均灰度阈值",
-                                    "showType": "input",
-                                    "type": "float"
-                                },
-                                {
-                                    "index": 129,
-                                    "id":"pingMianMeanGrayThreshold",
-                                    "name":"平面的平均灰度阈值",
-                                    "showType": "input",
-                                    "type": "float"
-                                }
-                            ]
-                        },
-                        {
-                            "index": 46,
-                            "id":"parms_item2",
-                            "name":"模型检测参数",
-                            "disabledChecked": false,
-                            "paramsList": [
-                                {
-                                    "index": 600,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaHunLei",
-                                    "name":"平卡混类",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 601,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaYinHen",
-                                    "name":"平卡印痕",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 602,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaYiSeDian",
-                                    "name":"平卡异色点",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 603,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaCanJiao",
-                                    "name":"平卡残胶",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 604,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaPoSun",
-                                    "name":"平卡破损",
-                                    "showType": "switch"
-                                },
-                                {
-                                    "index": 605,
-                                    "isRecordToDB": false,
-                                    "id":"pingKaYiChang",
-                                    "name":"平卡异常",
-                                    "showType": "switch"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+          "title": "检测",
+          "value": 0
         },
-
-        "i18n": {
-            "chn": {
-                "common": {
-                    "label": {
-                        "all": "所有",
-                        "defect1": "混类",
-                        "defect2": "外长划伤",
-						"defect3": "外长凹凸点",
-						"defect4": "外长异色点",
-                        "defect5": "外长残胶",
-                        "defect6": "外长软边",
-						"defect7": "外长撞角",
-                        "defect8": "外长烫金不良",
-                        "defect9": "外长破损",
-						"defect10": "外长砸盒",
-                        "defect11": "超边",
-                        "defect12": "保护膜异常",
-                        "defect13": "棱边凹坑",
-                        "defect14": "波浪边",
-                        "defect15": "棱边异色点",
-                        "defect16": "棱边残胶",
-                        "defect17": "棱边破损",
-                        "defect18": "保护膜异常",
-                        "defect19": "产品越界",
-                        "defect20": "预留2",
-                        "defect21": "烫金/条码缺失",
-                        "defect22": "平卡印痕",
-                        "defect23": "平卡异色点",
-                        "defect24": "平卡残胶",
-                        "defect25": "平卡破损",
-                        "defect26": "平卡异常",
-                        "defect27": "预留3",
-                        "defect28": "预留4",
-                        "defect29": "预留5",
-                        "workStation1": "第1个工位",
-                        "workStation2": "第2个工位",
-                        "workStation3": "第3个工位",
-                        "workStation4": "第4个工位",
-                        "workStation5": "第5个工位",
-                        "workStation6": "第6个工位",
-                        "workStation7": "第7个工位",
-                        "workstation-1": "工位1外部长侧面1",
-                        "workstation-2": "工位1外部长侧面2",
-                        "workstation-3": "工位2外部长侧面1",
-                        "workstation-4": "工位2外部长侧面2",
-                        "workstation-5": "工位3长棱边1",
-                        "workstation-6": "工位3长棱边2",
-                        "workstation-7": "工位4内托/内卡",
-                        "workstation-1-camera-1": "相机1",
-                        "workstation-2-camera-1": "相机2",
-                        "workstation-3-camera-1": "相机3",
-                        "workstation-4-camera-1": "相机4",
-                        "workstation-5-camera-1": "相机5",
-                        "workstation-6-camera-1": "相机6",
-                        "workstation-7-camera-1": "相机7"
-                    }
-                },
-                "operation": {
-                    "label": {
-                        "production": "总产量:"
-                    }
-                }
-            },
-            "eng": {
-                "common": {
-                    "label": {
-                        "all": "All",
-                        "defect1": "logo deficiency",
-                        "defect2": "logo missing",
-                        "defect3": "scratch",
-                        "defect4": "edge crushed",
-                        "defect5": "wavy edge",
-                        "defect6": "fold",
-                        "defect7": "worn",
-                        "defect8": "shooting angle",
-                        "defect9": "ash leakage",
-                        "defect10": "pit",
-                        "defect11": "salient point",
-                        "defect12": "rubber residue",
-                        "defect13": "heterochroma",
-                        "defect14": "bilateral",
-                        "defect15": "hyperedge",
-                        "defect16": "soft selvedge",
-                        "defect17": "facial paper mix",
-                        "defect18": "flat card mix",
-                        "defect19": "bubble",
-                        "defect20": "vertical stripe",
-                        "defect21": "missing bulge",
-                        "defect22": "other",
-                        "workStation1": "1st Station",
-                        "workStation2": "2st Station",
-                        "workStation3": "3st Station",
-                        "workStation4": "4st Station",
-                        "workStation5": "5st Station"
-                    }
-                },
-                "operation": {
-                    "label": {
-                        "production": "Production:"
-                    }
-                }
-            }
-        }   
+        {
+          "title": "空跑",
+          "value": 1
+        }
+      ],
+      "showCheck": true,
+      "showDefectAlways": true,
+      "showAllDefectTotal": true,
+      "hideSpeed": false,
+      "historyNg": {
+        "show": true,
+        "splitToCamera": true,
+        "direction": "y",
+        "num": 5,
+        "size": 50,
+        "imgErrorGap": 500
+      }
     },
-
-    "CAMERA_IMAGE_DRAW_SCALE": [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.25],
-    "CAMERA_IMAGE_DRAW_THICKNESS":  [2, 2, 2, 2, 1, 1, 2],
-    "CAMERA_IMAGE_DRAW_TEXT_POS_X": [30, 30, 30, 30, 10, 10, 30],
-    "CAMERA_IMAGE_DRAW_TEXT_POS_Y": [100, 100, 100, 100, 30, 30, 100],
-    "CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE": [4, 4, 4, 4, 1, 1, 4],
-
-    "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
-    "IS_SAVE_RESIZE_RESULT_IMAGE": false,
-    "IS_NEED_SAVE_OK_RESULT_IMAGE": false,
-    "IS_USE_MULTI_THREAD_PER_CAMERA": true,
-    "IS_NEED_HANGUP_IMAGE_SAVE_THREAD_BEFORE_IMAGE_PROCESS": false,
-    "MAX_BUFFER_IMAGE_SAVE_NUM": 50,
-    
-    "IS_USE_BOARDID_KEY": true,
-    "USE_BOARDID_KEY": 6,
-    "IS_COUNT_MULTI_DEFECTS_PER_TARGET": true,
-    
-    "IS_ENABLE_HEART_BEAT_SIGNAL_CHECK": true,
-    "IS_ENABLE_SEND_SIGNAL_IN_MOCK_VIDEO": false,
-    "HEART_BEAT_SIGNAL_TIME_INTERVAL_MS": 500,
-    "IS_USE_UPS": false,
-    "SHUT_DOWN_SIGNAL_TIME_INTERVAL_MS": 15000,
-
-    "IS_USE_MES_SYSTEM": false,
-    "IS_USE_IO_CARD": false,
-    "IO_CARD_DEVICE_NAME": "PCI-1730",
-    "IO_CARD_SIGNAL_TIME_MS": 20,
-    "IO_CARD_HEART_BEAT_BIT_ADDRESS": 2,
-    "IO_CARD_CAMERA_RESULT_BIT_ADDRESS": [0, 1, 2, 3, 4, 5, 6],
-
-    "PLC_MODBUS_TCP_IP": "192.168.1.195",
-    "PLC_MODBUS_TCP_PORT": 502,
-    "PLC_MODBUS_TCP_TIMEOUT": 20000,
-    "PLC_MODBUS_TCP_OK_RESULT_VALUE": 1,
-    "PLC_MODBUS_TCP_NG_RESULT_VALUE": 2,
-    "PLC_MODBUS_TCP_HEART_BEAT_ADDRESS": 2010,
-    "IS_PLC_RECORD_BOARD_PROD_COUNT": true,
-    "RECENT_RESULT_NUMBER": 0,
-    "CUSTOM_WEB_SERVER_IP": "192.168.66.102",
-    "CUSTOM_WEB_SERVER_PORT": 9009,
-    "IS_UI_COMBINE_RESULT_SIGNAL": true,
-    "IS_SEND_PROD_NO": true,
-    "IS_USE_MERGE_SERVER": true,
-    "PLC_MODBUS_TCP_PROD_NO_REGISTER_ADDRESS":  [3000, 3002, 3004, 3006, 3008, 3010, 3012],
-    "PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS": [1201, 1202, 1203, 1204, 1205, 1206, 1207],
-    "PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS": [1002, 1007, 1012, 1017, 1022, 1027, 1032],
-
-    "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 2000,
-    "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 2004,
-    "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS_LIST": [1502, 1504, 1506, 1508, 1510, 1512, 1514, 1516, 1518, 1520, 1522],
-    "BOARD_APP_TO_REAL": [0, 0, 1, 1, 2, 2, 3],
- 
-
-    "MOCK_VIDEO_PATH": "/opt/video/tiangai/",
-    "MOCK_VIDEO_FILES": ["board1/cam1.avi", "board1/cam2.avi", "board2/cam3.avi", "board2/cam4.avi", "board3/cam5.avi", "board3/cam6.avi", "board4/cam7.avi"],
-    "MOCK_VIDEO_FRAME_TIME_INTERVAL_MS": 1000,
-
-    "PARAMS_CONFIG_PATH": "/opt/config/params_configuration.json",
-
-    "CAMERA_NAME":["B2W", "B4W", "B2W2", "B4W2", "B6LB", "B6LB", "C1"],
-    "CAMERA_IP": ["192.168.10.10", "192.168.20.20", "192.168.30.30", "192.168.40.40", "192.168.50.50", "192.168.60.60", "192.168.70.70"],
-    "CAMERA_TYPE": ["AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray", "AreaArray"],
-    "CAMERA_TOTAL_IMAGES": [3, 3, 1, 1, 3, 3, 2],
-    "CAMERA_TIMEOUT": [8000, 8000, 8000, 8000, 8000, 8000, 8000],
-    "CAMERA_IMAGE_WIDTH":  [3356, 3108, 4312, 4312, 2448, 2448, 2376],
-    "CAMERA_IMAGE_HEIGHT": [1500, 1400, 760, 772, 480, 480, 2400],
-    "CAMERA_OFFSET_X": [736, 0, 184, 184, 0, 0, 660],
-    "CAMERA_OFFSET_Y": [448, 400, 1396, 1288, 900, 720, 592],
-    "CAMERA_FPS": [10, 10, 10, 10, 10, 10, 10],
-    "CAMERA_EXPOSURE": [120, 120, 150, 160, 60, 50, 450],
-    "CAMERA_GAMMA": [1, 1, 1, 1, 1, 1, 1],
-    "CAMERA_GAIN":  [0, 0, 0, 0, 0, 0, 0],        
-
-    "CAMERA_TRIGGER_MODE": [1, 1, 1, 1, 1, 1, 1],
-    "CAMERA_LINE_DEBOUNCER_TIME": [50, 50, 50, 50, 50, 50, 50],
-    "CAMERA_PIXEL_FORMAT": ["BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8", "BayerRG8"],
-    "CAMERA_SOFT_TRIGGER_ENABLE": [false, false, false, false, false, false, false],
-
-    "PRODUCT_LINE_CONFIG":{
-        "BOARD_TO_VIEW":[
-            [
-                0
-            ],
-            [
-                1
-            ],
-            [
-                2
-            ],
-            [
-                3
-            ],
-            [
-                4
-            ],
-            [
-                5
-            ],
-            [
-                6
-            ]                 
-        ],
-        "VIEW_TO_BOARD":[
+    "report": {
+      "enableExportBatchSummariesToPdf": true,
+      "enableSaveFileDirectly": true,
+      "useTimestampedFilename": true,
+      "includeOkCountInRatioReport": true,
+      "useRealProdFlaw": true,
+      "defaultToday": true,
+      "multiWork": [
+        {
+          "title": "所有",
+          "value": "-1"
+        }
+      ]
+    },
+    "history": {
+      "imgDirs": [
+        {
+          "title": "结果图像",
+          "path": "/resultImage/bad",
+          "asDefault": true
+        }
+      ]
+    },
+    "setup": {
+      "cameraParams-0": [
+        {
+          "index": 10,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 11,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
             0,
-            1,
-            2,
-            3,  
-            4,
-            5,
-            6
+            40
+          ]
+        },
+        {
+          "index": 12,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 13,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-1": [
+        {
+          "index": 14,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 15,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 16,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 17,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-2": [
+        {
+          "index": 18,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 19,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 20,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 21,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-3": [
+        {
+          "index": 22,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 23,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 24,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 25,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-4": [
+        {
+          "index": 26,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 27,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 28,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 29,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-5": [
+        {
+          "index": 30,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 31,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 32,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 33,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "cameraParams-6": [
+        {
+          "index": 30,
+          "isRecordToDB": false,
+          "id": "exposure",
+          "title": "曝光",
+          "showType": "slide",
+          "step": 1,
+          "range": [
+            100,
+            10000
+          ]
+        },
+        {
+          "index": 31,
+          "isRecordToDB": false,
+          "id": "gain",
+          "title": "增益",
+          "showType": "slide",
+          "type": "int",
+          "step": 1,
+          "range": [
+            0,
+            40
+          ]
+        },
+        {
+          "index": 32,
+          "isRecordToDB": false,
+          "id": "gammaEnable",
+          "title": "伽马使能",
+          "showType": "switch"
+        },
+        {
+          "index": 33,
+          "isRecordToDB": false,
+          "id": "gammaValue",
+          "title": "伽马值",
+          "showType": "slide",
+          "type": "float",
+          "precision": 1,
+          "step": 0.1,
+          "range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "plcParams": [
+        {
+          "index": 34,
+          "id": "board1_triger_dis",
+          "title": "工位1触发距离mm"
+        },
+        {
+          "index": 35,
+          "id": "board2_triger_dis",
+          "title": "工位2触发距离mm"
+        },
+        {
+          "index": 36,
+          "id": "board3_triger_dis",
+          "title": "工位3触发距离mm"
+        },
+        {
+          "index": 37,
+          "id": "purge_dis",
+          "title": "PLC剔除距离mm"
+        },
+        {
+          "index": 38,
+          "id": "purge_delay",
+          "title": "PLC剔除延时ms"
+        },
+        {
+          "index": 39,
+          "id": "blow_delay",
+          "title": "PLC吹气延时ms"
+        }
+      ],
+      "commonParams": [
+        {
+          "index": 9,
+          "id": "num",
+          "title": "存图数量"
+        }
+      ],
+      "draw": {
+        "startIndex": 150,
+        "maxLimit": [
+          1,
+          1
         ],
-        "TAERGET_IN_VIEW":[1, 1, 1, 1, 1, 1, 1]
+        "minLimit": [
+          0,
+          0
+        ],
+        "types": [
+          "检测框",
+          "屏蔽框"
+        ]
+      },
+      "showPreview": true,
+      "showUpdate": true,
+      "reloadAfterUpdate": true,
+      "flawParams-0": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 127,
+              "id": "parms_item1",
+              "name": "平卡异常检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 128,
+                  "id": "kongMeanGrayThreshold",
+                  "name": "孔的平均灰度阈值",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 129,
+                  "id": "pingMianMeanGrayThreshold",
+                  "name": "平面的平均灰度阈值",
+                  "showType": "input",
+                  "type": "float"
+                }
+              ]
+            },
+            {
+              "index": 40,
+              "id": "parms_item2",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 300,
+                  "isRecordToDB": false,
+                  "id": "pingKaHunLei",
+                  "name": "平卡混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 301,
+                  "isRecordToDB": false,
+                  "id": "pingKaYinHen",
+                  "name": "平卡印痕",
+                  "showType": "switch"
+                },
+                {
+                  "index": 302,
+                  "isRecordToDB": false,
+                  "id": "pingKaYiSeDian",
+                  "name": "平卡异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 303,
+                  "isRecordToDB": false,
+                  "id": "pingKaCanJiao",
+                  "name": "平卡残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 304,
+                  "isRecordToDB": false,
+                  "id": "pingKaPoSun",
+                  "name": "平卡破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 305,
+                  "isRecordToDB": false,
+                  "id": "pingKaYiChang",
+                  "name": "平卡异常",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-1": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 53,
+              "id": "parms_item1",
+              "name": "外长耳朵检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 54,
+                  "id": "waiChangErDuoArea",
+                  "name": "面积大小",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 58,
+                  "id": "waiChangReflectLightArea",
+                  "name": "反光面积大小",
+                  "showType": "input",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "index": 55,
+              "id": "parms_item2",
+              "name": "外长烫金字符检测",
+              "disabledChecked": false,
+              "paramsList": []
+            },
+            {
+              "index": 56,
+              "id": "parms_item3",
+              "name": "外长条形码检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 57,
+                  "id": "waiChangTiaoXingMaArea",
+                  "name": "面积大小",
+                  "showType": "input",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "index": 41,
+              "id": "parms_item4",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 350,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLei",
+                  "name": "外长混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 351,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShang",
+                  "name": "外长划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 352,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoTuDian",
+                  "name": "外长凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 353,
+                  "isRecordToDB": false,
+                  "id": "waiChangYiSeDian",
+                  "name": "外长异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 354,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanjiao",
+                  "name": "外长残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 355,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBian",
+                  "name": "外长软边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 356,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiao",
+                  "name": "外长撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 357,
+                  "isRecordToDB": false,
+                  "id": "waiChangTangJinBuLiang",
+                  "name": "外长烫金不良",
+                  "showType": "switch"
+                },
+                {
+                  "index": 358,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSun",
+                  "name": "外长破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 359,
+                  "isRecordToDB": false,
+                  "id": "waiChangZaHe",
+                  "name": "外长砸盒",
+                  "showType": "switch"
+                },
+                {
+                  "index": 360,
+                  "isRecordToDB": false,
+                  "id": "ChaoBian",
+                  "name": "超边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 361,
+                  "isRecordToDB": false,
+                  "id": "waiChangBaoHuMoYiChang",
+                  "name": "保护膜异常",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-2": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 73,
+              "id": "parms_item1",
+              "name": "外长耳朵检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 74,
+                  "id": "waiChangErDuoArea",
+                  "name": "面积大小",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 75,
+                  "id": "waiChangReflectLightArea",
+                  "name": "反光面积大小",
+                  "showType": "input",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "index": 76,
+              "id": "parms_item2",
+              "name": "外长烫金字符检测",
+              "disabledChecked": false,
+              "paramsList": []
+            },
+            {
+              "index": 42,
+              "id": "parms_item3",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 400,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLei",
+                  "name": "外长混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 401,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShang",
+                  "name": "外长划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 402,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoTuDian",
+                  "name": "外长凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 403,
+                  "isRecordToDB": false,
+                  "id": "waiChangYiSeDian",
+                  "name": "外长异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 404,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanJiao",
+                  "name": "外长残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 405,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBian",
+                  "name": "外长软边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 406,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiao",
+                  "name": "外长撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 407,
+                  "isRecordToDB": false,
+                  "id": "waiChangTangJinBuLiang",
+                  "name": "外长烫金不良",
+                  "showType": "switch"
+                },
+                {
+                  "index": 408,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSun",
+                  "name": "外长破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 409,
+                  "isRecordToDB": false,
+                  "id": "waiChangZaHe",
+                  "name": "外长砸盒",
+                  "showType": "switch"
+                },
+                {
+                  "index": 410,
+                  "isRecordToDB": false,
+                  "id": "ChaoBian",
+                  "name": "超边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 411,
+                  "isRecordToDB": false,
+                  "id": "waiChangBaoHuMoYiChang",
+                  "name": "保护膜异常",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-3": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 51,
+              "id": "parms_item2",
+              "name": "平卡嵌入高度检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 52,
+                  "id": "neiTuoHeightMinThreshold",
+                  "name": "最小高度阈值",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 53,
+                  "id": "neiTuoHeightMaxThreshold",
+                  "name": "最大高度阈值",
+                  "showType": "input",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "index": 43,
+              "id": "parms_item1",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 450,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLei",
+                  "name": "内长混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 451,
+                  "isRecordToDB": false,
+                  "id": "neiChangHuaShang",
+                  "name": "内长划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 452,
+                  "isRecordToDB": false,
+                  "id": "neiChangAoTuDian",
+                  "name": "内长凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 453,
+                  "isRecordToDB": false,
+                  "id": "neiChangYiSeDian",
+                  "name": "内长异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 454,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiao",
+                  "name": "内长残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 455,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhou",
+                  "name": "内长打皱",
+                  "showType": "switch"
+                },
+                {
+                  "index": 456,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSun",
+                  "name": "内长破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 457,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHui",
+                  "name": "内长漏灰",
+                  "showType": "switch"
+                },
+                {
+                  "index": 458,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBian",
+                  "name": "内长搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 459,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHe",
+                  "name": "内长砸盒",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-4": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 71,
+              "id": "parms_item2",
+              "name": "平卡嵌入高度检测",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 72,
+                  "id": "neiTuoHeightMinThreshold",
+                  "name": "最小高度阈值",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 73,
+                  "id": "neiTuoHeightMaxThreshold",
+                  "name": "最大高度阈值",
+                  "showType": "input",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "index": 44,
+              "id": "parms_item1",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 500,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLei",
+                  "name": "内长混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 501,
+                  "isRecordToDB": false,
+                  "id": "neiChangHuaShang",
+                  "name": "内长划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 502,
+                  "isRecordToDB": false,
+                  "id": "neiChangAoTuDian",
+                  "name": "内长凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 503,
+                  "isRecordToDB": false,
+                  "id": "neiChangYiSeDian",
+                  "name": "内长异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 504,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiao",
+                  "name": "内长残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 505,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhou",
+                  "name": "内长打皱",
+                  "showType": "switch"
+                },
+                {
+                  "index": 506,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSun",
+                  "name": "内长破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 507,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHui",
+                  "name": "内长漏灰",
+                  "showType": "switch"
+                },
+                {
+                  "index": 508,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBian",
+                  "name": "内长搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 509,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHe",
+                  "name": "内长砸盒",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-5": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 45,
+              "id": "parms_item1",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 550,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLei",
+                  "name": "内短混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 551,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHuaShang",
+                  "name": "内短划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 552,
+                  "isRecordToDB": false,
+                  "id": "neiDuanAoTuDian",
+                  "name": "内短凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 553,
+                  "isRecordToDB": false,
+                  "id": "neiDuanYiSeDian",
+                  "name": "内短异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 554,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiao",
+                  "name": "内短残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 555,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhou",
+                  "name": "内短打皱",
+                  "showType": "switch"
+                },
+                {
+                  "index": 556,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSun",
+                  "name": "内短破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 557,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHui",
+                  "name": "内短漏灰",
+                  "showType": "switch"
+                },
+                {
+                  "index": 558,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBian",
+                  "name": "内短搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 559,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHe",
+                  "name": "内短砸盒",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flawParams-6": [
+        {
+          "id": "parms_group1",
+          "name": "检测参数",
+          "params": [
+            {
+              "index": 46,
+              "id": "parms_item1",
+              "name": "模型检测参数",
+              "disabledChecked": false,
+              "paramsList": [
+                {
+                  "index": 600,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLei",
+                  "name": "内短混类",
+                  "showType": "switch"
+                },
+                {
+                  "index": 601,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHuaShang",
+                  "name": "内短划伤",
+                  "showType": "switch"
+                },
+                {
+                  "index": 602,
+                  "isRecordToDB": false,
+                  "id": "neiDuanAoTuDian",
+                  "name": "内短凹凸点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 603,
+                  "isRecordToDB": false,
+                  "id": "neiDuanYiSeDian",
+                  "name": "内短异色点",
+                  "showType": "switch"
+                },
+                {
+                  "index": 604,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiao",
+                  "name": "内短残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 605,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhou",
+                  "name": "内短打皱",
+                  "showType": "switch"
+                },
+                {
+                  "index": 606,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSun",
+                  "name": "内短破损",
+                  "showType": "switch"
+                },
+                {
+                  "index": 607,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHui",
+                  "name": "内短漏灰",
+                  "showType": "switch"
+                },
+                {
+                  "index": 608,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBian",
+                  "name": "内短搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 609,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHe",
+                  "name": "内短砸盒",
+                  "showType": "switch"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
-
-    "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG":{
-        "IS_DEBUG": 1,
-        "IS_SAVE_PROCESS_IMAGE": 1,
-        "IS_USE_MODEL_CONFIG": 1,
-        "IS_ENABLE_PINGKA_COLOR_SPOT_CV": 1,
-	    "BOX_BINARY_THRESHOLD": 30,
-        "BOX_BINARY_AREA_THRESHOLD": 40000,
-
-        "IS_CHECK_NEIDUAN_HUNLIAO": 1,
-        "HUNLIAO_ROI_OFFSET_X": 200,
-        "HUNLIAO_ROI_OFFSET_Y": 400,
-        "HUNLIAO_ROI_OFFSET_WIDTH": 100,
-        "HUNLIAO_OFFSET_Y": 30,
-        "HUNLIAO_NEITUO_HEIGTH_DIFF_MAX": 200,
-        "HUNLIAO_NEITUO_HEIGTH_DIFF_MIN": 20,
-        "HUNLIAO_NEITUO_GRAY_DOWN_THRESHOLD": 200,
-        "HUNLIAO_NEITUO_GRAY_UP_THRESHOLD": 220,
-
-        "IS_CHECK_BAOHUMO": 0,
-        "BAOHUMO_EDGE_AREA": 100,
-
-        "IS_CHECK_NEITUO_GAP": 0,
-        "NEITUO_ROI_OFFSET_X": 400,
-        "NEITUO_ROI_OFFSET_Y": 50,
-        "NEITUO_ROI_OFFSET_HEIGHT": 200,
-        "NEITUO_ROI_OFFSET_WIDTH": 50,
-        "NEITUO_ROI_OFFSET_UP_THRESHOLD": 50,
-        "NEITUO_ROI_OFFSET_DOWN_THRESHOLD": 30,
-        "NEITUO_GAP_UP_THRESHOLD": 70,
-        "NEITUO_GAP_DOWN_THRESHOLD": 30,
-        "NEITUO_GAP_ASPECT_RATIO_THRESHOLD": 0.2,
-        "NEITUO_GAP_WIDTH": 20,
-        
-        "IS_CHECK_DIGAIERDUO":0,
-        "ERDUO1_ROI_OFFSET_X_SCALE_CAM1_PIC1": 650,
-        "ERDUO1_ROI_OFFSET_W_SCALE_CAM1_PIC1": 360,
-        "ERDUO1_ROI_OFFSET_Y_SCALE_CAM1_PIC1": 1000,
-        "ERDUO1_ROI_OFFSET_X_SCALE_CAM1_PIC3": 1800,
-        "ERDUO1_ROI_OFFSET_W_SCALE_CAM1_PIC3": 360,
-        "ERDUO1_ROI_OFFSET_Y_SCALE_CAM1_PIC3": 1000,
-        "ERDUO1_ROI_OFFSET_X_SCALE_CAM2_PIC1": 1800,
-        "ERDUO1_ROI_OFFSET_W_SCALE_CAM2_PIC1": 360,
-        "ERDUO1_ROI_OFFSET_Y_SCALE_CAM2_PIC1": 1000,
-        "ERDUO1_ROI_OFFSET_X_SCALE_CAM2_PIC3": 800,
-        "ERDUO1_ROI_OFFSET_W_SCALE_CAM2_PIC3": 360,
-        "ERDUO1_ROI_OFFSET_Y_SCALE_CAM2_PIC3": 1000,
-        "ERDUO2_ROI_OFFSET_X_SCALE_CAM1_PIC1": 1400,
-        "ERDUO2_ROI_OFFSET_W_SCALE_CAM1_PIC1": 360,
-        "ERDUO2_ROI_OFFSET_Y_SCALE_CAM1_PIC1": 1000,
-        "ERDUO2_ROI_OFFSET_X_SCALE_CAM1_PIC3": 1073,
-        "ERDUO2_ROI_OFFSET_W_SCALE_CAM1_PIC3": 360,
-        "ERDUO2_ROI_OFFSET_Y_SCALE_CAM1_PIC3": 1000,
-        "ERDUO2_ROI_OFFSET_X_SCALE_CAM2_PIC1": 1073,
-        "ERDUO2_ROI_OFFSET_W_SCALE_CAM2_PIC1": 360,
-        "ERDUO2_ROI_OFFSET_Y_SCALE_CAM2_PIC1": 1000,
-        "ERDUO2_ROI_OFFSET_X_SCALE_CAM2_PIC3": 1500,
-        "ERDUO2_ROI_OFFSET_W_SCALE_CAM2_PIC3": 360,
-        "ERDUO2_ROI_OFFSET_Y_SCALE_CAM2_PIC3": 1000,
-        "DIGAI_ERDUO_IS_USE_DIFF": 1,
-        "DIGAI_ERDUO_FIRST_CHANNEL": 0,
-        "DIGAI_ERDUO_SECOND_CHANNEL": 2,
-        "DIGAI_ERDUO_DIFF": 10,
-        "DIGAI_ERDUO_REFLECT_LIGHT_AREA_THRESHOLD": 500,
-        "DIGAI_ERDUO_GRAY_THRESHOLD": 40,
-        "DIGAI_ERDUO_AREA_THRESHOLD": 4000,
-
-        "IS_CHECK_DIGAINEICHANGHEIGHT": 1,
-        "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC1": 520,
-        "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC2": 530,
-        "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC1": 550,
-        "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC2": 440,
-        "NEICHANGHEIGHT_BOX_OFFSET_Y": 200,
-        "NEICHANGHEIGHT_BOX_WIDTH": 100,
-        "HEIGHT_ROI_UP_THRESHOLD": 160,
-        "HEIGHT_ROI_DOWN_THRESHOLD": 220,
-
-        "IS_CHECK_CHARACTER": 0,
-        "CHARACTER_MATCH_RESIZE_SCALE":0.1,
-        "CHARACTER_MATCH_SCORE": 0.5,
-
-        "IS_CHECK_TIAOXINGMA": 0,
-        "TIAOXINGMA_MATCH_RESIZE_SCALE":0.4,
-        "TIAOXINGMA_MATCH_SCORE": 0.2,
-
-        "IS_CHECK_LOGO": 0,
-        "LOGO_MATCH_RESIZE_SCALE":0.2,
-        "LOGO_MATCH_SCORE": 0.5,
-
-        "IS_CHECK_MIANZHIHUNLIAO": 0,
-        "MIANZHI_MAX_BATCH_SIZE":1,
-        
-        "IS_CHECK_TIANGAIERDUO": 0,
-        "ERDUO_ROI_OFFSET_X_SCALE": 0.65,
-        "ERDUO_ROI_OFFSET_W_SCALE": 0.35,
-        "ERDUO_ROI_OFFSET_Y_SCALE": 0,
-        "ERDUO_ROI_OFFSET_H_SCALE": 0.2,
-        "TIANGAI_ERDUO_IS_USE_DIFF": 1,
-        "TIANGAI_ERDUO_FIRST_CHANNEL": 0,
-        "TIANGAI_ERDUO_SECOND_CHANNEL": 2,
-        "TIANGAI_ERDUO_REFLECT_LIGHT_AREA_THRESHOLD": 500,
-        "TIANGAI_ERDUO_GRAY_THRESHOLD": 40,
-        "TIANGAI_ERDUO_DIFF": 10,
-        "ERDUO_AREA_THRESHOLD": 20000,
-
-        "IS_CHECK_PINGKAYICHANG": 0,
-        "KONG_ROI_OFFSET_X_SCALE": 0.23,
-        "KONG_ROI_OFFSET_W_SCALE": 0.25,
-        "KONG_ROI_OFFSET_Y_SCALE": 0.25,
-        "KONG_ROI_OFFSET_H_SCALE": 0.25,
-        "KONG_GRAY_THRESHOLD": 190,
-        "PINGMIAN_ROI_OFFSET_X_SCALE": 0.59,
-        "PINGMIAN_ROI_OFFSET_W_SCALE": 0.25,
-        "PINGMIAN_ROI_OFFSET_Y_SCALE": 0.25,
-        "PINGMIAN_ROI_OFFSET_H_SCALE": 0.25,
-        "PINGMIAN_GRAY_THRESHOLD": 145,
-
-        "IS_CHECK_WUTIAOXINGMA": 1,
-        "TIAOXINGMA_ROI_OFFSET_X_SCALE": 1170,
-        "TIAOXINGMA_ROI_OFFSET_W_SCALE": 1800,
-        "TIAOXINGMA_ROI_OFFSET_Y_SCALE": 460,
-        "TIAOXINGMA_ROI_OFFSET_H_SCALE": 700,
-        "TIAOXINGMA_BOX_OFFSET_X_SCALE": 115,
-        "TIAOXINGMA_BOX_OFFSET_Y_SCALE": 145,
-        "TIAOXINGMA_BOX_OFFSET_H_SCALE": 210,
-        "TIAOXINGMA_GRAY_THRESHOLD": 60,
-        "TIAOXINGMA_BOX_OFFSET_X": 350,
-        "TIAOXINGMA_BOX_KERNEL_SIZE": 70,
-        "TIAOXINGMA_AREA_THRESHOLD": 70000
-    },
-
-    "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG":{
-        "NUM_CATEGORY": [12, 12, 12, 12, 7, 7, 6],
-        "MAX_BATCH_SIZE": [1, 1, 1, 1, 1, 1, 1],
-        "MNS_THRESHOLD": [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
-        "CONF_THRESHOLD": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
-
-        "DEFECT_MIN_AREA_CAM1": [1600,1600,3000,3200,1600,5200,1600,1600,1600,1600,1600,5000],
-        "DEFECT_MIN_PROB_CAM1": [0.45,0.55,0.45,0.45,0.45, 0.3,0.6,0.5,0.35,0.45, 0.25,0.6],
-
-        "DEFECT_MIN_AREA_CAM2": [1600,1600,3000,3200,1600,5200,1600,1600,1600,1600,1600,5000],
-        "DEFECT_MIN_PROB_CAM2": [0.65,0.55,0.45,0.45,0.45, 0.3,0.6,0.5,0.35,0.45, 0.25,0.6],
-
-        "DEFECT_MIN_AREA_CAM3": [1600,6000,1600,1600,1600,1600,1600],
-        "DEFECT_MIN_PROB_CAM3": [0.6,0.75,0.45,0.25,0.25, 0.25,0.25],
-
-        "DEFECT_MIN_AREA_CAM4": [1600,6000,1600,1600,1600,1600,1600],
-        "DEFECT_MIN_PROB_CAM4": [0.6,0.65,0.45,0.25,0.25, 0.25,0.25],
-
-        "DEFECT_MIN_AREA_CAM5": [1600,3200,1100,1600,1600,1600],
-        "DEFECT_MIN_PROB_CAM5": [0.25,0.5,0.25,0.55,0.25, 0.25],
-
-        "ROI_OFFSET_X": [0, 0, 0, 0, 0, 0, 0],
-        "ROI_OFFSET_Y": [0, 0, 0, 0, 0, 0, 0],
-        "ROI_WIDTH":  [3356, 3108, 4312, 4312, 2448, 2448, 2376],
-        "ROI_HEIGHT": [1500, 1400, 760, 772, 480, 480, 2400],
-
-        "DISABLE_DEFECT_TYPE_DET_CAM1": [10],
-        "DISABLE_DEFECT_TYPE_DET_CAM2": [10],
-        "DISABLE_DEFECT_TYPE_DET_CAM3": [6],
-        "DISABLE_DEFECT_TYPE_DET_CAM4": [6],
-        "DISABLE_DEFECT_TYPE_DET_CAM5": [-1],
-
-        "MIANZHI_CATEGORY": [5565,5566,5567,5568,5569,6088],
-
-        "CAM_BOX_BINARY_THRESHOLD": [60,60,30,30,30,30,120],
-        "CAM_BOX_BINARY_AREA_THRESHOLD": [40000,40000,40000,40000,40000,40000,40000],
-
-        "CAM_CHECK_BOUNDARY_FLAG": [0,0,0,0,0,0,0],
-        "CAM_LEFT_BOUNDARY_BINARY_THRESHOLD": [40,40,20,20,10,10,110],
-        "CAM_RIGHT_BOUNDARY_BINARY_THRESHOLD": [40,40,20,20,10,10,110],
-        "CAM_TOP_BOUNDARY_BINARY_THRESHOLD": [20,20,30,30,10,10,80],
-        "CAM_BOT_BOUNDARY_BINARY_THRESHOLD": [60,60,30,30,10,10,120],
-        "CAM_BOUNDARY_ROI_WIDTH":[300,300,300,300,200,200,400],
-        "CAM_BOUNDARY_ROI_HEIGHT":[300,300,300,300,300,300,400],
-        "CAM0_PIC1_JUDGMENT_CONDITION":[1,0,1,0],
-        "CAM0_PIC2_JUDGMENT_CONDITION":[1,0,0,0],
-        "CAM0_PIC3_JUDGMENT_CONDITION":[1,0,0,1],
-        "CAM1_PIC1_JUDGMENT_CONDITION":[1,0,0,1],
-        "CAM1_PIC2_JUDGMENT_CONDITION":[1,0,0,0],
-        "CAM1_PIC3_JUDGMENT_CONDITION":[1,0,1,0],
-        "CAM2_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM3_PIC1_JUDGMENT_CONDITION":[1,0,1,1],
-        "CAM4_PIC1_JUDGMENT_CONDITION":[0,1,0,1],
-        "CAM4_PIC2_JUDGMENT_CONDITION":[0,1,0,0],
-        "CAM4_PIC3_JUDGMENT_CONDITION":[0,1,1,0],
-        "CAM5_PIC1_JUDGMENT_CONDITION":[0,1,1,0],
-        "CAM5_PIC2_JUDGMENT_CONDITION":[0,1,0,0],
-        "CAM5_PIC3_JUDGMENT_CONDITION":[0,1,0,1],
-        "CAM6_PIC1_JUDGMENT_CONDITION":[0,1,1,1],
-        "CAM6_PIC2_JUDGMENT_CONDITION":[1,0,1,1]
-    },
-
-    "PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG":{
-        "MODEL_PATH_CAM1":"./models/tiangai/waichangwaiduan.engine",
-        "MODEL_PATH_CAM2":"./models/tiangai/waichangwaiduan.engine",
-        "MODEL_PATH_CAM3":"./models/tiangai/waichang.engine",
-        "MODEL_PATH_CAM4":"./models/tiangai/waichang.engine",
-        "MODEL_PATH_CAM5":"./models/tiangai/lengbian.engine",
-        "MODEL_PATH_CAM6":"./models/tiangai/lengbian.engine",
-        "MODEL_PATH_CAM7":"./models/tiangai/pingka.engine",
-        "MIANZHI_HUNLIAO_MODEL_PATH": "./models/tiangai/mianzhihuanliao.engine",
-
-        "COLOR_SPOT_CONFIG_ROOT": "/opt/config/color_spot",
-
-        "IPU": "TIAN1",
-
-        "CHARACTER_IMAGE_PATH_CAM1": "./template/tiangai/1.png",
-        "TIAOXINGMA_IMAGE_PATH": "./template/tiangai/2.png",
-        "CHARACTER_IMAGE_PATH_CAM2": "./template/tiangai/1.png",
-        "LOGO_IMAGE_PATH_CAM1": "./template/tiangai/3.png",
-        "LOGO_IMAGE_PATH_CAM2": "./template/tiangai/3.png"
+    "i18n": {
+      "chn": {
+        "common": {
+          "label": {
+            "all": "所有",
+            "defect1": "混类",
+            "defect2": "外长划伤",
+            "defect3": "外长凹凸点",
+            "defect4": "外长异色点",
+            "defect5": "外长残胶",
+            "defect6": "外长软边",
+            "defect7": "外长撞角",
+            "defect8": "外长烫金不良",
+            "defect9": "外长破损",
+            "defect10": "外长砸盒",
+            "defect11": "外长超边",
+            "defect12": "外长保护膜异常",
+            "defect13": "内长划伤",
+            "defect14": "内长凹凸点",
+            "defect15": "内长异色点",
+            "defect16": "内长残胶",
+            "defect17": "内长打皱",
+            "defect18": "内长破损",
+            "defect19": "内长漏灰",
+            "defect20": "内长搭边",
+            "defect21": "内长砸盒",
+            "defect22": "平卡嵌入异常",
+            "defect23": "预留2",
+            "defect24": "烫金或条码缺失",
+            "defect25": "平卡印痕",
+            "defect26": "平卡异色点",
+            "defect27": "平卡残胶",
+            "defect28": "平卡破损",
+            "defect29": "平卡异常",
+            "defect30": "产品越界",
+            "workStation1": "第1个工位",
+            "workStation2": "第2个工位",
+            "workStation3": "第3个工位",
+            "workStation4": "第4个工位",
+            "workStation5": "第5个工位",
+            "workStation6": "第6个工位",
+            "workStation7": "第7个工位",
+            "workstation-1": "工位1平卡/天盖",
+            "workstation-2": "工位2外部长侧面1",
+            "workstation-3": "工位2外部长侧面2",
+            "workstation-4": "工位3内部长侧面1",
+            "workstation-5": "工位3内部长侧面2",
+            "workstation-6": "工位4内部短侧面1",
+            "workstation-7": "工位4内部短侧面2",
+            "workstation-1-camera-1": "相机1",
+            "workstation-2-camera-1": "相机2",
+            "workstation-3-camera-1": "相机3",
+            "workstation-4-camera-1": "相机4",
+            "workstation-5-camera-1": "相机5",
+            "workstation-6-camera-1": "相机6",
+            "workstation-7-camera-1": "相机7",
+            "defect31": "超边",
+            "defect32": "内短划伤",
+            "defect33": "内短凹凸点",
+            "defect34": "内短异色点",
+            "defect35": "内短残胶",
+            "defect36": "内短打皱",
+            "defect37": "内短破损",
+            "defect38": "内短漏灰",
+            "defect39": "内短搭边",
+            "defect40": "内短砸盒"
+          }
+        },
+        "operation": {
+          "label": {
+            "production": "总产量:"
+          }
+        }
+      },
+      "eng": {
+        "common": {
+          "label": {
+            "all": "All",
+            "defect1": "Mixed class",
+            "defect2": "Outer long side scratch",
+            "defect3": "Outer long side dent or bump",
+            "defect4": "Outer long side discoloration",
+            "defect5": "Outer long side adhesive residue",
+            "defect6": "Outer long side soft edge",
+            "defect7": "Outer long side crushed corner",
+            "defect8": "Outer long side foil stamping defect",
+            "defect9": "Outer long side damage",
+            "defect10": "Outer long side box deformation",
+            "defect11": "Outer long side overhang",
+            "defect12": "Outer long side protective film defect",
+            "defect13": "Inner long side scratch",
+            "defect14": "Inner long side dent or bump",
+            "defect15": "Inner long side discoloration",
+            "defect16": "Inner long side adhesive residue",
+            "defect17": "Inner long side wrinkle",
+            "defect18": "Inner long side damage",
+            "defect19": "Inner long side exposed greyboard",
+            "defect20": "Inner long side overlap",
+            "defect21": "Inner long side box deformation",
+            "defect22": "Abnormal flat card insertion",
+            "workStation1": "1st Station",
+            "workStation2": "2st Station",
+            "workStation3": "3st Station",
+            "workStation4": "4st Station",
+            "workStation5": "5st Station",
+            "defect23": "Reserved 23",
+            "defect24": "Missing foil marking or barcode",
+            "defect25": "Flat card indentation",
+            "defect26": "Flat card discoloration",
+            "defect27": "Flat card adhesive residue",
+            "defect28": "Flat card damage",
+            "defect29": "Flat card abnormality",
+            "defect30": "Product out of bounds",
+            "defect31": "Overhang",
+            "defect32": "Inner short side scratch",
+            "defect33": "Inner short side dent or bump",
+            "defect34": "Inner short side discoloration",
+            "defect35": "Inner short side adhesive residue",
+            "defect36": "Inner short side wrinkle",
+            "defect37": "Inner short side damage",
+            "defect38": "Inner short side exposed greyboard",
+            "defect39": "Inner short side overlap",
+            "defect40": "Inner short side box deformation"
+          }
+        },
+        "operation": {
+          "label": {
+            "production": "Production:"
+          }
+        }
+      }
     }
+  },
+  "CAMERA_IMAGE_DRAW_SCALE": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "CAMERA_IMAGE_DRAW_THICKNESS": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "CAMERA_IMAGE_DRAW_TEXT_POS_X": [
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30
+  ],
+  "CAMERA_IMAGE_DRAW_TEXT_POS_Y": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "CHINESE_TO_PINYING": {
+    "A": "A",
+    "烫": "T",
+    "金": "J",
+    "或": "H",
+    "条": "T",
+    "码": "M",
+    "楞": "L",
+    "爆": "B",
+    "漏": "L",
+    "灰": "H",
+    "嵌": "Q",
+    "入": "R",
+    "搭": "D",
+    "产": "C",
+    "品": "P",
+    "越": "Y",
+    "界": "J",
+    "常": "C",
+    "混": "H",
+    "类": "L",
+    "外": "W",
+    "长": "C",
+    "短": "D",
+    "划": "H",
+    "伤": "S",
+    "凹": "A",
+    "凸": "T",
+    "点": "D",
+    "异": "Y",
+    "色": "S",
+    "残": "C",
+    "胶": "J",
+    "软": "R",
+    "边": "B",
+    "撞": "Z",
+    "角": "J",
+    "破": "P",
+    "损": "S",
+    "砸": "Z",
+    "盒": "H",
+    "保": "B",
+    "护": "H",
+    "膜": "M",
+    "耳": "E",
+    "朵": "D",
+    "缺": "Q",
+    "失": "S",
+    "内": "N",
+    "托": "T",
+    "印": "Y",
+    "痕": "H",
+    "打": "D",
+    "皱": "Z",
+    "拉": "L",
+    "毛": "M",
+    "间": "J",
+    "隙": "X",
+    "棱": "L",
+    "坑": "K",
+    "波": "B",
+    "浪": "L",
+    "超": "C",
+    "版": "B",
+    "面": "M",
+    "纸": "Z",
+    "料": "L"
+  },
+  "SAVE_IMAGE_PATH": "/media/seeking/Data/",
+  "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
+  "IS_SAVE_RESIZE_RESULT_IMAGE": false,
+  "IS_NEED_SAVE_OK_RESULT_IMAGE": false,
+  "IS_USE_MULTI_THREAD_PER_CAMERA": true,
+  "IS_NEED_HANGUP_IMAGE_SAVE_THREAD_BEFORE_IMAGE_PROCESS": false,
+  "MAX_BUFFER_IMAGE_SAVE_NUM": 50,
+  "IS_USE_BOARDID_KEY": true,
+  "USE_BOARDID_KEY": -1,
+  "IS_COUNT_MULTI_DEFECTS_PER_TARGET": true,
+  "IS_ENABLE_HEART_BEAT_SIGNAL_CHECK": true,
+  "IS_ENABLE_SEND_SIGNAL_IN_MOCK_VIDEO": false,
+  "HEART_BEAT_SIGNAL_TIME_INTERVAL_MS": 500,
+  "IS_USE_UPS": false,
+  "SHUT_DOWN_SIGNAL_TIME_INTERVAL_MS": 15000,
+  "IS_USE_MERGE_SERVER": true,
+  "MAIN_LANGUAGE": "CHINESE",
+  "IS_USE_MES_SYSTEM": true,
+  "MES_PLC_CODE": "F208-T",
+  "IS_USE_IO_CARD": false,
+  "IO_CARD_DEVICE_NAME": "PCI-1730",
+  "IO_CARD_SIGNAL_TIME_MS": 20,
+  "IO_CARD_HEART_BEAT_BIT_ADDRESS": 2,
+  "IO_CARD_CAMERA_RESULT_BIT_ADDRESS": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "PLC_MODBUS_TCP_IP": "192.168.3.1",
+  "PLC_MODBUS_TCP_PORT": 502,
+  "PLC_MODBUS_TCP_TIMEOUT": 20000,
+  "PLC_MODBUS_TCP_OK_RESULT_VALUE": 1,
+  "PLC_MODBUS_TCP_NG_RESULT_VALUE": 2,
+  "PLC_MODBUS_TCP_HEART_BEAT_ADDRESS": 2010,
+  "IS_PLC_RECORD_BOARD_PROD_COUNT": true,
+  "RECENT_RESULT_NUMBER": 0,
+  "CUSTOM_WEB_SERVER_IP": "192.168.2.102",
+  "CUSTOM_WEB_SERVER_PORT": 9009,
+  "IS_UI_COMBINE_RESULT_SIGNAL": true,
+  "IS_SEND_PROD_NO": true,
+  "PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS": [
+    313,
+    314,
+    314,
+    315,
+    315,
+    316,
+    316
+  ],
+  "PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS": [
+    301,
+    302,
+    302,
+    303,
+    303,
+    304,
+    304
+  ],
+  "PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 334,
+  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 336,
+  "BOARD_APP_TO_LOGIC": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "IS_BOARD_SUPPORTS_SURFACE_LOGIC": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "MOCK_VIDEO_PATH": "/opt/video/tiangai/",
+  "MOCK_VIDEO_FILES": [
+    "board4/cam7.avi",
+    "board1/cam1.avi",
+    "board1/cam2.avi",
+    "board5/cam8.avi",
+    "board5/cam9.avi",
+    "board7/cam11.avi",
+    "board7/cam12.avi"
+  ],
+  "MOCK_VIDEO_FRAME_TIME_INTERVAL_MS": 1000,
+  "PARAMS_CONFIG_PATH": "/opt/config/params_configuration.json",
+  "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": true,
+  "DATABASE_ELAPSE_MINUTE": 30,
+  "DATABASE_DELETE_DAYS_AGO": 10,
+  "CAMERA_NAME": [
+    "B2W",
+    "B4W",
+    "B2W2",
+    "B4W2",
+    "C1",
+    "C2N",
+    "C4N"
+  ],
+  "CAMERA_IP": [
+    "192.168.10.10",
+    "192.168.20.20",
+    "192.168.30.30",
+    "192.168.40.40",
+    "192.168.50.50",
+    "192.168.60.60",
+    "192.168.70.70"
+  ],
+  "CAMERA_TYPE": [
+    "AreaArray",
+    "AreaArray",
+    "AreaArray",
+    "AreaArray",
+    "AreaArray",
+    "AreaArray",
+    "AreaArray"
+  ],
+  "CAMERA_TIMEOUT": [
+    8000,
+    8000,
+    8000,
+    8000,
+    8000,
+    8000,
+    8000
+  ],
+  "CAMERA_IMAGE_WIDTH": [
+    3400,
+    3444,
+    4708,
+    4708,
+    2828,
+    3628,
+    3772
+  ],
+  "CAMERA_IMAGE_HEIGHT": [
+    1280,
+    1292,
+    1024,
+    1036,
+    2556,
+    1144,
+    1168
+  ],
+  "CAMERA_OFFSET_X": [
+    360,
+    240,
+    0,
+    0,
+    704,
+    464,
+    0
+  ],
+  "CAMERA_OFFSET_Y": [
+    460,
+    492,
+    920,
+    892,
+    436,
+    680,
+    728
+  ],
+  "CAMERA_FPS": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+  ],
+  "CAMERA_EXPOSURE": [
+    100,
+    95,
+    300,
+    330,
+    60,
+    55,
+    500
+  ],
+  "CAMERA_GAMMA": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "CAMERA_GAIN": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "CAMERA_TRIGGER_MODE": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "CAMERA_LINE_DEBOUNCER_TIME": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+  ],
+  "CAMERA_PIXEL_FORMAT": [
+    "BayerRG8",
+    "BayerRG8",
+    "BayerRG8",
+    "BayerRG8",
+    "Mono8",
+    "Mono8",
+    "Mono8"
+  ],
+  "CAMERA_SOFT_TRIGGER_ENABLE": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "PRODUCT_LINE_CONFIG": {
+    "BOARD_TO_VIEW": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "VIEW_TO_BOARD": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "TAERGET_IN_VIEW": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG": {
+    "IS_DEBUG": 1,
+    "FASTFLOW_DEBUG": 1,
+    "IS_SAVE_PROCESS_IMAGE": 1,
+    "IS_USE_MODEL_CONFIG": 1,
+    "BOX_BINARY_THRESHOLD": 30,
+    "BOX_BINARY_AREA_THRESHOLD": 40000,
+    "IS_CHECK_NEIDUAN_HUNLIAO": 0,
+    "HUNLIAO_ROI_OFFSET_X": 200,
+    "HUNLIAO_ROI_OFFSET_Y": 400,
+    "HUNLIAO_ROI_OFFSET_WIDTH": 100,
+    "HUNLIAO_OFFSET_Y": 30,
+    "HUNLIAO_NEITUO_HEIGTH_DIFF_MAX": 200,
+    "HUNLIAO_NEITUO_HEIGTH_DIFF_MIN": 20,
+    "HUNLIAO_NEITUO_GRAY_DOWN_THRESHOLD": 200,
+    "HUNLIAO_NEITUO_GRAY_UP_THRESHOLD": 220,
+    "IS_CHECK_BAOHUMO": 0,
+    "BAOHUMO_EDGE_AREA": 100,
+    "IS_CHECK_NEITUO_GAP": 0,
+    "NEITUO_ROI_OFFSET_X": 400,
+    "NEITUO_ROI_OFFSET_Y": 50,
+    "NEITUO_ROI_OFFSET_HEIGHT": 200,
+    "NEITUO_ROI_OFFSET_WIDTH": 50,
+    "NEITUO_ROI_OFFSET_UP_THRESHOLD": 50,
+    "NEITUO_ROI_OFFSET_DOWN_THRESHOLD": 30,
+    "NEITUO_GAP_UP_THRESHOLD": 70,
+    "NEITUO_GAP_DOWN_THRESHOLD": 30,
+    "NEITUO_GAP_ASPECT_RATIO_THRESHOLD": 0.2,
+    "NEITUO_GAP_WIDTH": 20,
+    "IS_CHECK_DIGAIERDUO": 0,
+    "DIGAI_ERDUO_IS_USE_DIFF": 1,
+    "DIGAI_ERDUO_FIRST_CHANNEL": 0,
+    "DIGAI_ERDUO_SECOND_CHANNEL": 2,
+    "DIGAI_ERDUO_DIFF": 10,
+    "DIGAI_ERDUO_REFLECT_LIGHT_AREA_THRESHOLD": 500,
+    "DIGAI_ERDUO_GRAY_THRESHOLD": 40,
+    "DIGAI_ERDUO_AREA_THRESHOLD": 4000,
+    "IS_CHECK_DIGAINEICHANGHEIGHT": 1,
+    "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC1": 520,
+    "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC2": 530,
+    "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC1": 550,
+    "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC2": 440,
+    "NEICHANGHEIGHT_BOX_OFFSET_Y": 200,
+    "NEICHANGHEIGHT_BOX_WIDTH": 100,
+    "HEIGHT_ROI_UP_THRESHOLD": 160,
+    "HEIGHT_ROI_DOWN_THRESHOLD": 220,
+    "IS_CHECK_CHARACTER": 0,
+    "CHARACTER_MATCH_RESIZE_SCALE": 0.1,
+    "CHARACTER_MATCH_SCORE": 0.5,
+    "IS_CHECK_TIAOXINGMA": 0,
+    "TIAOXINGMA_MATCH_RESIZE_SCALE": 0.4,
+    "TIAOXINGMA_MATCH_SCORE": 0.2,
+    "IS_CHECK_LOGO": 0,
+    "LOGO_MATCH_RESIZE_SCALE": 0.2,
+    "LOGO_MATCH_SCORE": 0.5,
+    "IS_CHECK_MIANZHIHUNLIAO": 0,
+    "MIANZHI_MAX_BATCH_SIZE": 1,
+    "IS_CHECK_TIANGAIERDUO": 0,
+    "ERDUO_ROI_OFFSET_X_SCALE": 0.65,
+    "ERDUO_ROI_OFFSET_W_SCALE": 0.35,
+    "ERDUO_ROI_OFFSET_Y_SCALE": 0,
+    "ERDUO_ROI_OFFSET_H_SCALE": 0.2,
+    "TIANGAI_ERDUO_IS_USE_DIFF": 1,
+    "TIANGAI_ERDUO_FIRST_CHANNEL": 0,
+    "TIANGAI_ERDUO_SECOND_CHANNEL": 2,
+    "TIANGAI_ERDUO_REFLECT_LIGHT_AREA_THRESHOLD": 500,
+    "TIANGAI_ERDUO_GRAY_THRESHOLD": 40,
+    "TIANGAI_ERDUO_DIFF": 10,
+    "ERDUO_AREA_THRESHOLD": 20000,
+    "IS_CHECK_PINGKAYICHANG": 0,
+    "KONG_ROI_OFFSET_X_SCALE": 0.59,
+    "KONG_ROI_OFFSET_W_SCALE": 0.25,
+    "KONG_ROI_OFFSET_Y_SCALE": 0.17,
+    "KONG_ROI_OFFSET_H_SCALE": 0.21,
+    "KONG_GRAY_THRESHOLD": 190,
+    "PINGMIAN_ROI_OFFSET_X_SCALE": 0.23,
+    "PINGMIAN_ROI_OFFSET_W_SCALE": 0.22,
+    "PINGMIAN_ROI_OFFSET_Y_SCALE": 0.17,
+    "PINGMIAN_ROI_OFFSET_H_SCALE": 0.2,
+    "PINGMIAN_GRAY_THRESHOLD": 145,
+    "IS_CHECK_WUTIAOXINGMA": 0,
+    "TIAOXINGMA_ROI_OFFSET_X_SCALE": 1170,
+    "TIAOXINGMA_ROI_OFFSET_W_SCALE": 1800,
+    "TIAOXINGMA_ROI_OFFSET_Y_SCALE": 460,
+    "TIAOXINGMA_ROI_OFFSET_H_SCALE": 700,
+    "TIAOXINGMA_BOX_OFFSET_X_SCALE": 115,
+    "TIAOXINGMA_BOX_OFFSET_Y_SCALE": 145,
+    "TIAOXINGMA_BOX_OFFSET_H_SCALE": 210,
+    "TIAOXINGMA_GRAY_THRESHOLD": 60,
+    "TIAOXINGMA_BOX_OFFSET_X": 350,
+    "TIAOXINGMA_BOX_KERNEL_SIZE": 70,
+    "TIAOXINGMA_AREA_THRESHOLD": 70000,
+    "IS_CHECK_QR": 0,
+    "CHECK_NEIDUANQR_BOARD": 3,
+    "QR_BINARY_THRESHOLD": 130,
+    "QR_AREA_THRESHOLD": 10000,
+    "ERDUO1_ROI_OFFSET_X_SCALE_CAM2_PIC1": 650,
+    "ERDUO1_ROI_OFFSET_W_SCALE_CAM2_PIC1": 360,
+    "ERDUO1_ROI_OFFSET_Y_SCALE_CAM2_PIC1": 1000,
+    "ERDUO1_ROI_OFFSET_X_SCALE_CAM2_PIC3": 1800,
+    "ERDUO1_ROI_OFFSET_W_SCALE_CAM2_PIC3": 360,
+    "ERDUO1_ROI_OFFSET_Y_SCALE_CAM2_PIC3": 1000,
+    "ERDUO1_ROI_OFFSET_X_SCALE_CAM3_PIC1": 1800,
+    "ERDUO1_ROI_OFFSET_W_SCALE_CAM3_PIC1": 360,
+    "ERDUO1_ROI_OFFSET_Y_SCALE_CAM3_PIC1": 1000,
+    "ERDUO1_ROI_OFFSET_X_SCALE_CAM3_PIC3": 800,
+    "ERDUO1_ROI_OFFSET_W_SCALE_CAM3_PIC3": 360,
+    "ERDUO1_ROI_OFFSET_Y_SCALE_CAM3_PIC3": 1000,
+    "ERDUO2_ROI_OFFSET_X_SCALE_CAM2_PIC1": 1400,
+    "ERDUO2_ROI_OFFSET_W_SCALE_CAM2_PIC1": 360,
+    "ERDUO2_ROI_OFFSET_Y_SCALE_CAM2_PIC1": 1000,
+    "ERDUO2_ROI_OFFSET_X_SCALE_CAM2_PIC3": 1073,
+    "ERDUO2_ROI_OFFSET_W_SCALE_CAM2_PIC3": 360,
+    "ERDUO2_ROI_OFFSET_Y_SCALE_CAM2_PIC3": 1000,
+    "ERDUO2_ROI_OFFSET_X_SCALE_CAM3_PIC1": 1073,
+    "ERDUO2_ROI_OFFSET_W_SCALE_CAM3_PIC1": 360,
+    "ERDUO2_ROI_OFFSET_Y_SCALE_CAM3_PIC1": 1000,
+    "ERDUO2_ROI_OFFSET_X_SCALE_CAM3_PIC3": 1500,
+    "ERDUO2_ROI_OFFSET_W_SCALE_CAM3_PIC3": 360,
+    "ERDUO2_ROI_OFFSET_Y_SCALE_CAM3_PIC3": 1000,
+    "IS_ENABLE_PINGKA_COLOR_SPOT_CV": 0
+  },
+  "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
+    "CAMERA_TOTAL_IMAGES": [
+      2,
+      3,
+      3,
+      2,
+      2,
+      1,
+      1
+    ],
+    "NUM_CATEGORY": [
+      6,
+      12,
+      12,
+      10,
+      10,
+      10,
+      10
+    ],
+    "MAX_BATCH_SIZE": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "MNS_THRESHOLD": [
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15
+    ],
+    "CONF_THRESHOLD": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "ROI_OFFSET_X": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "ROI_OFFSET_Y": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "ROI_WIDTH": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "ROI_HEIGHT": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "CAM_BOX_BINARY_THRESHOLD": [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60
+    ],
+    "CAM_BOX_BINARY_AREA_THRESHOLD": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ],
+    "CAM_CHECK_BOUNDARY_FLAG": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "MIANZHI_CATEGORY": [
+      5565,
+      5566,
+      5567,
+      5568,
+      5569,
+      6088
+    ],
+    "SURFACE_CAMERA_INDEX_WAICHANG": [
+      1,
+      2
+    ],
+    "SURFACE_CAMERA_INDEX_NEITUO": [
+      0
+    ],
+    "SURFACE_CAMERA_INDEX_NEICHANG": [
+      3,
+      4
+    ],
+    "SURFACE_CAMERA_INDEX_NEIDUAN": [
+      5,
+      6
+    ],
+    "DEFECT_MIN_AREA_LOGIC0": [
+      1600,
+      3200,
+      1100,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC0": [
+      0.25,
+      0.5,
+      0.25,
+      0.55,
+      0.25,
+      0.25
+    ],
+    "DEFECT_MIN_AREA_LOGIC1": [
+      1600,
+      1600,
+      3000,
+      3200,
+      1600,
+      5200,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      5000
+    ],
+    "DEFECT_MIN_PROB_LOGIC1": [
+      0.45,
+      0.55,
+      0.45,
+      0.45,
+      0.45,
+      0.3,
+      0.6,
+      0.5,
+      0.35,
+      0.45,
+      0.25,
+      0.6
+    ],
+    "DEFECT_MIN_AREA_LOGIC2": [
+      1600,
+      1600,
+      3000,
+      3200,
+      1600,
+      5200,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      5000
+    ],
+    "DEFECT_MIN_PROB_LOGIC2": [
+      0.65,
+      0.55,
+      0.45,
+      0.45,
+      0.45,
+      0.3,
+      0.6,
+      0.5,
+      0.35,
+      0.45,
+      0.25,
+      0.6
+    ],
+    "DEFECT_MIN_AREA_LOGIC3": [
+      1600,
+      1600,
+      4000,
+      1500,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC3": [
+      0.5,
+      0.4,
+      0.55,
+      0.4,
+      0.45,
+      0.4,
+      0.5,
+      0.4,
+      0.4,
+      0.4
+    ],
+    "DEFECT_MIN_AREA_LOGIC4": [
+      1600,
+      1600,
+      4000,
+      1500,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC4": [
+      0.5,
+      0.4,
+      0.55,
+      0.4,
+      0.45,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.55
+    ],
+    "DEFECT_MIN_AREA_LOGIC5": [
+      1600,
+      3200,
+      1600,
+      1500,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC5": [
+      0.5,
+      0.5,
+      0.35,
+      0.4,
+      0.45,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+    ],
+    "DEFECT_MIN_AREA_LOGIC6": [
+      1600,
+      3200,
+      1600,
+      1500,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC6": [
+      0.5,
+      0.5,
+      0.35,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+    ]
+  },
+  "PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG": {
+    "MIANZHI_HUNLIAO_MODEL_PATH": "./models/tiangai/mianzhihuanliao.engine",
+    "IPU": "TIAN1",
+    "TIAOXINGMA_IMAGE_PATH": "./template/tiangai/2.png",
+    "LOGO_IMAGE_PATH_CAM1": "./template/tiangai/3.png",
+    "LOGO_IMAGE_PATH_CAM2": "./template/tiangai/3.png",
+    "MODEL_PATH_LOGIC0": "./models/tiangai/pingka_3.engine",
+    "MODEL_PATH_LOGIC1": "./models/tiangai/waichang_1.engine",
+    "MODEL_PATH_LOGIC2": "./models/tiangai/waichang_1.engine",
+    "MODEL_PATH_LOGIC3": "./models/tiangai/neichang_4.engine",
+    "MODEL_PATH_LOGIC4": "./models/tiangai/neichang_4.engine",
+    "MODEL_PATH_LOGIC5": "./models/tiangai/neiduan_7.engine",
+    "MODEL_PATH_LOGIC6": "./models/tiangai/neiduan_7.engine",
+    "CHARACTER_IMAGE_PATH_CAM2": "./template/tiangai/1.png",
+    "CHARACTER_IMAGE_PATH_CAM3": "./template/tiangai/1.png",
+    "COLOR_SPOT_CONFIG_ROOT": "/opt/config/color_spot"
+  },
+  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100
 }

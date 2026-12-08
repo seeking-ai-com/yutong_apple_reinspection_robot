@@ -1,6 +1,7 @@
 #include "xj_app_server.h"
 #include "xj_app_tracker.h"
 #include "xj_app_data.h"
+#include "xj_app_database.h"
 #include "xj_app_io_manager.h"
 #include "xj_app_running_result.h"
 
@@ -82,6 +83,12 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 #else
 	ClassifierResult appDefects("standardize_app", "C:\\opt\\config\\standardize_app_config.json");
 #endif
+
+	AppDatabase database;
+	if (!database.EnsureDefectColumns())
+	{
+		return false;
+	}
 
 	// initial product line
 	if (!initProductLine())
@@ -465,8 +472,8 @@ bool XJAppServer::runDetector(const int boardId)
 
 	const vector<double> vScale = CustomizedJsonConfig::instance().getVector<double>("CAMERA_IMAGE_DRAW_SCALE");
 	const vector<int> vThickness = CustomizedJsonConfig::instance().getVector<int>("CAMERA_IMAGE_DRAW_THICKNESS");
-	const vector<int> boardCountAddressVec = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS_LIST");
-	const vector<int> boardAppToReal = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_REAL");
+	const vector<int> boardAppToLogic = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
+
 	const bool bPlcRecordProdCount = CustomizedJsonConfig::instance().get<bool>("IS_PLC_RECORD_BOARD_PROD_COUNT");
 
 	if(vScale.size() <= boardId)
@@ -538,22 +545,51 @@ bool XJAppServer::runDetector(const int boardId)
 	//////////////////////////// STEP2: update productioncount ////////////////////////////	
 	m_vTimer[boardId]->reset();
 	LogDEBUG << "extern: Board[" << boardId << "] process image started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
+	const auto supportsSurfaceLogic = CustomizedJsonConfig::instance().getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
+	const bool multiSurface = supportsSurfaceLogic.at(boardId);
 	if (nullptr != m_pIoManager && bPlcRecordProdCount && m_sCameraType != "mock")
 	{
-		const int boardCountAddress = boardCountAddressVec.at(boardAppToReal.at(boardId));
-		int boardProductCount = 0;
-		if (dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->readRegister(boardCountAddress, boardProductCount))
+		const auto detector = m_pDetectors[boardId].m_pDetector;
+		if (multiSurface && !detector->updateSurfaceContext())
 		{
-			//set capture image times in detector
-			LogDEBUG << "extern: Board[" << boardId << "] read product count from plc, address : " << boardCountAddress << ", value: " << boardProductCount;
-			m_pDetectors[boardId].m_pDetector->updateProductCountofWorkflow(boardProductCount);
-			m_pDetectors[boardId].m_pDetector->setCaptueImageTimesBySignal();	
-			LogDEBUG << "extern: Board[" << boardId << "] current capture image Times: " << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes();
-			m_pDetectors[boardId].m_pDetector->sendProductCountToMergeServer(boardProductCount);
+			LogERROR << "Board[" << boardId << "] failed to read surface context";
+			return false;
+		}
+		const int logicId = multiSurface ? detector->logicId() : boardAppToLogic.at(boardId);
+		auto plc = dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager);
+		const auto productAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
+		int boardProductCount = 0;
+		if (!plc || !plc->readRegister(productAddresses.at(logicId), boardProductCount) || boardProductCount <= 0)
+		{
+			LogERROR << "Board[" << boardId << "] failed to read product count";
+			return false;
+		}
+		detector->updateProductCountofWorkflow(boardProductCount);
+		if (multiSurface)
+		{
+			const auto captureAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
+			const int address = captureAddresses.at(logicId);
+			int captureTimes = 0;
+			const int total = detector->getCaptureImageTotalTimes();
+			if (!plc->readRegister(address, captureTimes) || captureTimes < 1 || captureTimes > total ||
+				!detector->setCaptureSequence(captureTimes))
+			{
+				detector->setCaptureImageTimes((int)CaptureImageTimes::UNKNOWN_TIMES);
+				LogERROR << "Board[" << boardId << "] invalid capture count for logicId " << logicId;
+				return false;
+			}
+			// 取齐本面的图像后确认 PLC。应检面由 merge 在扫码工位提前登记。
+			if (captureTimes == total && !plc->writeRegister(address, 0))
+			{
+				detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+				LogERROR << "Board[" << boardId << "] failed to acknowledge robot capture";
+				return false;
+			}
 		}
 		else
 		{
-			LogERROR << "extern: Board[" << boardId << "] read product count from plc failed! ";
+			detector->setCaptueImageTimesBySignal();
+			detector->sendProductCountToMergeServer(boardProductCount);
 		}
 	}
 	else
@@ -581,7 +617,7 @@ bool XJAppServer::runDetector(const int boardId)
 	LogDEBUG << "step2 Signal Board[" << boardId << "] iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC << ", iSequence: " << (int)iSequence;  // wuboshun
 
 	// 判断当前产品计数和上次产品计数是否跳码，若是则剔除
-	if ((int)ProdCountSequence::JUMP == iSequence)
+	if (!multiSurface && (int)ProdCountSequence::JUMP == iSequence)
 	{
 		LogERROR << "extern: Board[" << boardId << "] productcount error, pre_productcount: " << iPreProdCount
 				<< ", current productcount: " << m_pDetectors[boardId].m_pDetector->getRealProductCount();
@@ -678,9 +714,9 @@ bool XJAppServer::parametersTest(const int boardId)
 		const bool bPlcRecordProdCount = CustomizedJsonConfig::instance().get<bool>("IS_PLC_RECORD_BOARD_PROD_COUNT");
 		if (nullptr != m_pIoManager && bPlcRecordProdCount)
 		{
-			const vector<int> boardCountAddressVec = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS_LIST");
-			const vector<int> boardAppToReal = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_REAL");
-			const int boardCountAddress = boardCountAddressVec.at(boardAppToReal.at(boardId));
+			const vector<int> boardAppToLogic = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
+			const auto productAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
+			const int boardCountAddress = productAddresses.at(boardAppToLogic.at(boardId));
 			int boardProductCount = 0;
 			dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->readRegister(boardCountAddress, boardProductCount);
 			m_pDetectors[boardId].m_pDetector->updateProductCountofWorkflow(boardProductCount);
