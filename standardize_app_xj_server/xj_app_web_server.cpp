@@ -22,6 +22,8 @@
 #include <algorithm>
 #include <numeric>
 #include <boost/foreach.hpp>
+#include <boost/asio/thread_pool.hpp>
+#include <atomic>
 
 using namespace std;
 using namespace boost::property_tree;
@@ -2859,100 +2861,117 @@ int AppWebServer::GetMesData()
 }
 
 
-AppCustomizedWebServer::AppCustomizedWebServer(std::string sIP, int iPort):m_sIP(sIP),m_iPort(iPort)
+bool AppCustomizedWebServer::PostFrameResult(const std::string &ipc, const int board_id,
+                                              const int logic_id, const int product_number,
+                                              const int capture, const int result)
 {
-	if (!init())
+	auto &config = CustomizedJsonConfig::instance();
+	const auto host = config.get<std::string>("CUSTOM_WEB_SERVER_IP");
+	const auto port = config.get<int>("CUSTOM_WEB_SERVER_PORT");
+	const auto timeout = config.get<int>("POST_FRAME_RESULT_TIMEOUT_MS");
+	boost::system::error_code address_error;
+	const auto address = asio::ip::make_address(host, address_error);
+	if (address_error || port <= 0 || port > 65535 || timeout <= 0 || product_number <= 0)
 	{
-		LogERROR << "extern: init customized web server failed! ip: " << m_sIP << ", port: " << m_iPort;
-	}
-}
-
-bool AppCustomizedWebServer::init()
-{
-	m_bIsValided = false;
-	try
-	{ 
-		// 解析主机名和端口号并连接
-		m_ioContext = std::make_shared<boost::asio::io_context>();
-        m_resolver = std::make_shared<boost::asio::ip::tcp::resolver>(*m_ioContext);
-		m_socket = std::make_shared<boost::asio::ip::tcp::socket>(*m_ioContext);
-		auto const results = m_resolver->resolve(m_sIP, to_string(m_iPort));
-		asio::connect(*m_socket, results.begin(), results.end());
-	}
-	catch (std::exception const& e)
-	{
-		LogERROR << "extern: " << e.what();
 		return false;
 	}
-	m_bIsValided = true;
-	return true;
-}
 
-bool AppCustomizedWebServer::postResultData(const std::string& sIPC, int iBoardID, int iLogicID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults)
-{
-	try
-	{	
-		if (!m_bIsValided)
+	boost::property_tree::ptree data;
+	data.put("ipc", ipc);
+	data.put("boardId", board_id);
+	data.put("logicId", logic_id);
+	data.put("productcount", product_number);
+	data.put("captureImageTime", capture);
+	data.put("result", result);
+	std::ostringstream body;
+	boost::property_tree::write_json(body, data);
+
+	// 队列满时记录失败，避免 merge 断开期间持续累积任务。
+	static std::atomic<unsigned> pending{0};
+	static asio::thread_pool sender(2);
+	constexpr unsigned max_pending = 256;
+	if (pending.fetch_add(1) >= max_pending)
+	{
+		--pending;
+		return false;
+	}
+	asio::post(sender, [host, address, port, timeout, payload = body.str(),
+	                    board_id, logic_id, product_number, capture]()
+	{
+		unsigned status = 0;
+		bool accepted = false;
+		// 没有 HTTP 响应时可重发同一帧，merge 按帧去重。
+		for (int attempt = 0; attempt < 2 && status == 0; ++attempt)
 		{
-			return false;
-		}
-		int iTotalNumber = 0, iTotalDefect = 0;
-		std::vector<int> vTotalDefectIndices;
-		AppRunningResult::instance().getNGProductCountList(vTotalDefectIndices, iTotalNumber, iTotalDefect);
-		boost::property_tree::ptree root;
-		root.put("mes", to_string(bIsMesSendData));
-		root.put("productcount", to_string(iProdNo));
-		root.put("result", to_string(iResult));
-		root.put("boardId", to_string(iBoardID));
-		root.put("logicId", to_string(iLogicID));
-		root.put("ipc", sIPC);
-		root.put("totalNums", to_string(iTotalNumber));
-		root.put("NGNums", to_string(iTotalDefect));
-		string sDefectMsg = "";
-		if (0 != vDefectResults.size() && bIsMesSendData)
-		{
-			for (auto iDefect : vDefectResults)
+			asio::io_context context;
+			tcp::socket socket(context);
+			asio::steady_timer deadline(context, std::chrono::milliseconds(timeout));
+			http::request<http::string_body> request{http::verb::post, "/colect_signals", 11};
+			request.set(http::field::host, host);
+			request.set(http::field::content_type, "application/json");
+			request.body() = payload;
+			request.prepare_payload();
+			beast::flat_buffer buffer;
+			http::response<http::string_body> response;
+			deadline.async_wait([&](const boost::system::error_code &error)
 			{
-				if ((int)iDefect >= ClassifierResult::getNameSize() - 1 || (int)iDefect <= (int)ClassifierResultConstant::Good)
+				if (!error)
 				{
-					continue;
+					boost::system::error_code close_error;
+					socket.close(close_error);
+					if (close_error)
+					{
+						LogDEBUG << "关闭逐帧结果连接失败: " << close_error.message();
+					}
 				}
-				sDefectMsg += (ClassifierResult::getName(iDefect) + ",");	
+			});
+			const auto finish = [&]()
+			{
+				boost::system::error_code cancel_error;
+				const auto cancelled = deadline.cancel(cancel_error);
+				if (cancel_error || cancelled == 0)
+				{
+					LogDEBUG << "逐帧结果连接计时器已结束";
+				}
+			};
+			socket.async_connect(tcp::endpoint(address, static_cast<unsigned short>(port)),
+				[&](const boost::system::error_code &error)
+				{
+					if (error)
+					{
+						finish();
+						return;
+					}
+					http::async_write(socket, request, [&](const boost::system::error_code &write_error, std::size_t)
+					{
+						if (write_error)
+						{
+							finish();
+							return;
+						}
+						http::async_read(socket, buffer, response,
+							[&](const boost::system::error_code &read_error, std::size_t)
+							{
+								if (!read_error)
+								{
+									status = response.result_int();
+									accepted = status == 200 && response.body() == "0";
+								}
+								finish();
+							});
+					});
+				});
+			if (context.run() == 0)
+			{
+				break;
 			}
-			sDefectMsg = sDefectMsg.empty() ? sDefectMsg : sDefectMsg.erase(sDefectMsg.size() - 1, 1);
-		}		
-		root.put("defects", sDefectMsg);
-
-		std::stringstream ss;
-		boost::property_tree::json_parser::write_json(ss, root);
-		std::string jsonString = ss.str();
-		LogDEBUG << "extern: Board[" << iBoardID << "] custom webserver post json data: " << jsonString;
-		// 构建HTTP POST请求
-		http::request<http::string_body> req{http::verb::post, "/colect_signals", 11};
-		req.set(http::field::host, m_sIP);
-		req.set(http::field::content_type, "application/json");
-		req.body() = jsonString;
-		req.prepare_payload();
-		// 发送请求
-		http::write(*m_socket, req);
-		// 接收响应
-		beast::flat_buffer buffer;
-		http::response<http::dynamic_body> res;
-		http::read(*m_socket, buffer, res);
-		string sResponse = beast::buffers_to_string(res.body().data());
-		if (res.result_int() != 200 || "0" != sResponse)
-		{
-			LogERROR << "extern: Board[" << iBoardID << "] custom webserver Response: " << sResponse;
-			return false;
 		}
-		// 关闭连接
-		m_socket->shutdown(tcp::socket::shutdown_both);
-		m_socket->close();
-	}
-	catch (std::exception const& e)
-	{
-		LogERROR << "extern: Board[" << iBoardID << "] custom webserver error, return: " << e.what();
-		return false;
-	}
+		if (!accepted)
+		{
+			LogERROR << "逐帧结果发送失败，board=" << board_id << ", logic=" << logic_id
+			         << ", product=" << product_number << ", capture=" << capture << ", HTTP=" << status;
+		}
+		--pending;
+	});
 	return true;
 }

@@ -183,14 +183,8 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 	stParamsA.sProductName = m_sProductName;
 	stParamsA.sProductLot  = m_sProductLot;
 	stParamsA.boardId = boardId();
-	auto &config = CustomizedJsonConfig::instance();
-	const auto defaults = config.getVector<int>("BOARD_APP_TO_LOGIC");
-	const auto multi_surface = config.getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
-	const int first_logic = defaults.at(boardId());
-	// 与 PLC 面类型换算一致，每个多面相机连续负责 A 面、棱边、外短。
-	stParamsA.logicIds = multi_surface.at(boardId()) ?
-		std::vector<int>{first_logic, first_logic + 1, first_logic + 2} : std::vector<int>{first_logic};
-	stParamsA.logicId = m_logicId >= 0 ? m_logicId : first_logic;
+	stParamsA.logicIds = m_logic_ids;
+	stParamsA.logicId = m_logicId;
 
 	stParamsA.viewId = workflowId();
 	stParamsA.numTargetInView = getView()->targetsSize();
@@ -347,6 +341,13 @@ bool AppWorkflow::initParamsB(stConfigParamsB &stParamsB, const int currentRunSt
 		stParamsB.vecFParams[sKey] = vecFloat;
 	}
 
+	const auto camera = getView()->getCamera();
+	if (camera && camera->deviceName().compare(0, 4, "Mock") == 0)
+	{
+		// 视频测试使用随工位配置提供的像素面积及置信度阈值。
+		stParamsB.fParams["IS_USE_MODEL_CONFIG"] = 0;
+	}
+
 	stParamsB.vCameraNames = CustomizedJsonConfig::instance().getVector<string>("CAMERA_NAME");
 	LogINFO << "Board[" << boardId() <<  "] initial parmsB successfully";
 	return true;
@@ -498,9 +499,74 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		return false;
 	}
 
-	const auto logic_ids = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
-	refreshDefectMapping(m_logicId >= 0 ? m_logicId : logic_ids.at(boardId()));
+	refreshDefectMapping(m_logicId);
 
+	m_runStatus = currentRunStatus;
+	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
+	{
+		m_sProductName = RunningInfo::instance().GetProductionInfo().GetCurrentProd();
+		m_sProductLot = RunningInfo::instance().GetProductionInfo().GetCurrentLot();
+		if (!RunningInfo::instance().GetProductSetting().UpdateCurrentProductSettingFromDB(m_sProductName))
+		{
+			LogERROR << "Board[" << boardId() <<  "] Read " << m_sProductName << " setting from database failed!";
+			return false;
+		}
+	}
+	else
+    {
+		m_sProductName = RunningInfo::instance().GetTestProductionInfo().GetCurrentProd();
+		m_sProductLot = RunningInfo::instance().GetTestProductionInfo().GetCurrentLot();
+        m_pView->resetResult();
+		//自动更新项目参数
+		m_mapAutoUpdateItem.clear();
+		ptree ptCamGroups;
+		string sNodeName = ("UISetting.setup.flawParams-" + to_string(boardId()));
+		std::stringstream ss1 = CustomizedJsonConfig::instance().getJsonStream(sNodeName);
+		read_json(ss1, ptCamGroups);
+		for(const auto &ptGroup:ptCamGroups)
+		{
+			const string sGroupId = ptGroup.second.get<string>("id");
+			const auto &items = ptGroup.second.get_child("params");
+			for(const auto &item:items)
+			{
+				const int item_index = item.second.get<int>("index");
+				const string sItemId = item.second.get<string>("id");
+				m_mapAutoUpdateItem[item_index] = sItemId;
+			}
+		}
+    }
+
+	RunningInfo::instance().GetRunningData().clearCustomerData();
+	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters begin!";
+	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
+	{
+		m_iSaveImageType = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting(int(ProductSettingFloatMapper::SAVE_IMAGE_TYPE));
+		m_purgeMode = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::PURGE_SIGNAL_TYPE);
+		m_runMode = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::RUN_MODE);
+	}
+	else
+	{
+		m_iSaveImageType = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting(int(ProductSettingFloatMapper::SAVE_IMAGE_TYPE));
+		m_purgeMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::PURGE_SIGNAL_TYPE);
+		m_runMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::RUN_MODE);
+	}
+	LogINFO << "Board[" << boardId() <<  "] software status: save image type = " << m_iSaveImageType << ", purge mode = " << m_purgeMode << ", run mode = " << m_runMode;
+
+	stConfigParamsA stParamsA{};
+	stConfigParamsB stParamsB{};
+	if(!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB, currentRunStatus))
+	{
+		LogERROR << "Board[" << boardId() <<  "] failed to initial app params";
+		return false;
+	}
+
+	if(!m_pAlgorithm || !m_pAlgorithm->init(stParamsA, stParamsB))
+	{
+		LogERROR << "Board[" << boardId() <<  "] failed to initial agorithm params";
+		return false;
+	}
+
+	m_iQRTotalNums = 0;
 	m_iQROKNums = 0;
 	
 	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters end!";
@@ -572,12 +638,10 @@ bool AppWorkflow::imagePreProcess()
 				if(defectInformations.size()>0)
 				{
 					// 明细、界面和报表都使用本工控机的统一类别编号。
-					const auto logic_ids = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
-					const int logic_id = m_logicId >= 0 ? m_logicId : logic_ids.at(boardId());
 					for (auto &detail : defectInformations)
 					{
 						detail.at(4) = std::to_string(convertDefectType(std::stoi(detail.at(4))));
-						detail.push_back(std::to_string(logic_id));
+						detail.push_back(std::to_string(m_logicId));
 					}
 					if (!postDefectInformations(sIP, iPort, boardId(), defectInformations))
 					{

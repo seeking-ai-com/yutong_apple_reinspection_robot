@@ -95,12 +95,14 @@ PLC_IO_LOCK = threading.Lock()
 lock=threading.RLock()
 
 def plc_read_register(address: int):
+    """在 PLC 连接锁内读取单个保持寄存器。"""
     with PLC_IO_LOCK:
         if not ClientPlc.connect():
             raise RuntimeError("PLC connect failed")
         return ClientPlc.read_holding_registers(int(address), 1)
 
 def plc_write_register(address: int, value: int):
+    """在 PLC 连接锁内写入单个保持寄存器。"""
     with PLC_IO_LOCK:
         if not ClientPlc.connect():
             raise RuntimeError("PLC connect failed")
@@ -111,14 +113,36 @@ QRcodeDict = OrderedDict()
 QRcodeHandDict = OrderedDict()
 MESProductData = OrderedDict()
 defectInformationsDict = OrderedDict()
-PRECHECK_LOGIC_IDS = tuple(range(7))
+BOARD_APP_TO_LOGIC = CONFIGURATION['BOARD_APP_TO_LOGIC']
+LOGIC_CAPTURE_COUNTS = CONFIGURATION['LOGIC_CAPTURE_COUNTS']
+# 前置 IPC 提供必检面，机器人 IPC 按物理相机顺序对应左右手。
+PRECHECK_IPC, ROBOT_IPC = range(len(ipc_conf))
+ROBOT_HANDS = ('left', 'right')
+ROBOT_OPTIONAL_SURFACES = ('edge', 'short')
+camera_layout = CONFIGURATION['UISetting']['common']['computerToCamera']
+if not len(BOARD_APP_TO_LOGIC) == len(LOGIC_CAPTURE_COUNTS) == len(camera_layout) == len(ipc_conf):
+    raise ValueError("BOARD_APP_TO_LOGIC and LOGIC_CAPTURE_COUNTS must match the IPC layout")
+for ipc_index, (boards, counts, cameras) in enumerate(zip(BOARD_APP_TO_LOGIC, LOGIC_CAPTURE_COUNTS, camera_layout)):
+    if not boards or len(boards) != len(cameras) or any(not isinstance(ids, list) or not ids for ids in boards):
+        raise ValueError(f"Invalid BOARD_APP_TO_LOGIC for IPC {ipc_index + 1}")
+    logic_ids = [logic_id for ids in boards for logic_id in ids]
+    if (any(type(logic_id) is not int for logic_id in logic_ids) or sorted(logic_ids) != list(range(len(counts))) or
+            any(type(count) is not int or count < 1 for count in counts)):
+        raise ValueError(f"Invalid logic IDs or capture counts for IPC {ipc_index + 1}")
+robot_boards = BOARD_APP_TO_LOGIC[ROBOT_IPC]
+if (len(robot_boards) != len(ROBOT_HANDS) or
+        any(len(ids) > 1 + len(ROBOT_OPTIONAL_SURFACES) for ids in robot_boards) or
+        len(CONFIGURATION['ROBOT_LOGIC_TO_SURFACE']) != len(LOGIC_CAPTURE_COUNTS[ROBOT_IPC])):
+    raise ValueError("Robot layout must match the PLC hand and face protocol")
+PRECHECK_SOURCES = {(PRECHECK_IPC, logic_id) for ids in BOARD_APP_TO_LOGIC[PRECHECK_IPC] for logic_id in ids}
 product_result_states = OrderedDict()
 pending_hand_requests = {}
 CUR_PRODUCTCOUNT_ID = -1
 # 每侧的 Modbus 地址和扫码配置集中声明，缺失时启动报错。
 HAND_CONFIG = {
     hand: {
-        'logic_base': logic_base,
+        'required_source': (ROBOT_IPC, logic_ids[0]),
+        'optional_sources': dict(zip(ROBOT_OPTIONAL_SURFACES, ((ROBOT_IPC, logic_id) for logic_id in logic_ids[1:]))),
         'scan_enabled': CONFIGURATION[f'IS_{side}_NEED_QR_SCAN'],
         'scan_host': CONFIGURATION[f'QR_{side}_HOST'],
         'scan_port': CONFIGURATION[f'QR_{side}_PORT'],
@@ -129,7 +153,8 @@ HAND_CONFIG = {
         'edge_addr': CONFIGURATION[f'{side}_EDGE_ENABLE_ADDRESS'],
         'short_addr': CONFIGURATION[f'{side}_SHORT_ENABLE_ADDRESS'],
     }
-    for hand, side, logic_base in (('left', 'LEFT', 0), ('right', 'RIGHT', 3))
+    for hand, logic_ids in zip(ROBOT_HANDS, robot_boards)
+    for side in (hand.upper(),)
 }
 QR_PLC_READ_MAX_RETRIES = max(
     int(CONFIGURATION.get("QR_PLC_READ_MAX_RETRIES", 5)),
@@ -146,14 +171,16 @@ QR_SOCKET_RECV_TIMEOUT_SECONDS = max(
 
 
 def result_source(ipc_index: int, board_id: int, logic_id: int) -> tuple:
-    if ipc_index == 0 and 0 <= logic_id < 7 and board_id == logic_id:
-        return ipc_index, logic_id
-    if ipc_index == 1 and 0 <= logic_id < 6 and board_id == logic_id // 3:
-        return ipc_index, logic_id
+    """校验 IPC、物理相机和逻辑面归属，返回结果键的 IPC 与逻辑面部分。"""
+    if 0 <= ipc_index < len(BOARD_APP_TO_LOGIC):
+        boards = BOARD_APP_TO_LOGIC[ipc_index]
+        if 0 <= board_id < len(boards) and logic_id in boards[board_id]:
+            return ipc_index, logic_id
     raise ValueError(f"Invalid source: IPC {ipc_index + 1}, board {board_id}, logicId {logic_id}")
 
 
 def product_key(value: str) -> str:
+    """校验 PLC 产品号，并把数字和带前导零的字符串统一成同一个键。"""
     number = int(value)
     if number <= 0:
         raise ValueError(f"Invalid product count: {value}")
@@ -161,8 +188,9 @@ def product_key(value: str) -> str:
 
 
 def get_product_result_state(productcount: str) -> dict:
+    """在结果锁内取得或创建产品状态，初始计划包含 IPC1 的必检面。"""
     return product_result_states.setdefault(productcount, {
-        'expected': {(0, logic_id) for logic_id in PRECHECK_LOGIC_IDS},
+        'expected': PRECHECK_SOURCES.copy(),
         'final': {},
         'written': False,
         'surface_writes': None,
@@ -189,6 +217,7 @@ def read_scan_product(hand: str) -> Optional[str]:
 
 def poll_scan_station(hand: str) -> None:
     """在扫码工位建立产品计划，下发两项可选面决策，再确认该工位触发。"""
+    hand_config = HAND_CONFIG[hand]
     productcount = read_scan_product(hand)
     if productcount is None:
         return
@@ -198,32 +227,32 @@ def poll_scan_station(hand: str) -> None:
         if state['scan_acknowledged']:
             return
         if state['surface_writes'] is None:
-            if HAND_CONFIG[hand]['scan_enabled']:
+            if hand_config['scan_enabled']:
                 mes_data = MESProductData.get(productcount, {})
                 requirements = mes_data.get('required_surfaces', {})
                 if (mes_data.get('hand') != hand or not isinstance(requirements, dict) or not all(
-                    isinstance(requirements.get(surface), bool) for surface in ('edge', 'short')
+                    isinstance(requirements.get(surface), bool) for surface in hand_config['optional_sources']
                 )):
                     return
             else:
-                requirements = {'edge': True, 'short': True}
+                requirements = dict.fromkeys(ROBOT_OPTIONAL_SURFACES, True)
 
-            first_logic = HAND_CONFIG[hand]['logic_base']
-            robot_sources = {(1, first_logic)}
+            robot_sources = {hand_config['required_source']}
             surface_writes = {}
-            for offset, surface in enumerate(('edge', 'short'), start=1):
-                enabled = requirements[surface]
-                surface_writes[HAND_CONFIG[hand][f'{surface}_addr']] = int(enabled)
+            for surface in ROBOT_OPTIONAL_SURFACES:
+                source = hand_config['optional_sources'].get(surface)
+                enabled = source is not None and requirements[surface]
+                surface_writes[hand_config[f'{surface}_addr']] = int(enabled)
                 if enabled:
-                    robot_sources.add((1, first_logic + offset))
+                    robot_sources.add(source)
 
             # PLC 可能在写入后立即触发。先登记完整计划，供最终结果线程校验。
-            unexpected = {(ipc, logic) for ipc, logic in state['final'] if ipc == 1} - robot_sources
+            unexpected = {frame[:2] for frame in state['final'] if frame[0] == ROBOT_IPC} - robot_sources
             if unexpected:
                 raise ValueError(f"Product {productcount} has results outside scan plan: {unexpected}")
             state['expected'].update(robot_sources)
             state['surface_writes'] = surface_writes
-        elif (1, HAND_CONFIG[hand]['logic_base']) not in state['expected']:
+        elif HAND_CONFIG[hand]['required_source'] not in state['expected']:
             raise ValueError(f"Product {productcount} scan plan belongs to another robot module")
 
         # 单个轮询线程下发指令。只重试尚未确认的写入，防止重新置位 PLC 已消费的指令。
@@ -245,6 +274,7 @@ def poll_scan_station(hand: str) -> None:
 
 
 def accept_hand_request(hand: str) -> None:
+    """读取并确认一只手的 PLC 合并请求，把产品号交给后续回写处理。"""
     address = HAND_CONFIG[hand]['request_addr']
     response = plc_read_register(address)
     if response.isError():
@@ -262,6 +292,7 @@ def accept_hand_request(hand: str) -> None:
 
 
 def write_ready_hand_result(hand: str) -> None:
+    """按请求的产品号收齐应检帧后回写 PLC，并保存一次结果追踪记录。"""
     global CUR_PRODUCTCOUNT_ID
     with lock:
         productcount = pending_hand_requests.get(hand)
@@ -271,13 +302,19 @@ def write_ready_hand_result(hand: str) -> None:
         # PLC 请求可能早于算法结果。计划和扫码工位握手都完成后才能合并。
         if state is None or not state['scan_acknowledged']:
             return
-        if (1, HAND_CONFIG[hand]['logic_base']) not in state['expected']:
+        if HAND_CONFIG[hand]['required_source'] not in state['expected']:
             logger.error("PLC %s requested product %s from another robot module", hand, productcount)
             del pending_hand_requests[hand]
             return
-        if not state['expected'].issubset(state['final']):
+        # 每个应检面按配置展开为帧，选拍面未启用时不会产生应收帧。
+        expected_frames = {
+            (ipc, logic_id, capture)
+            for ipc, logic_id in state['expected']
+            for capture in range(1, LOGIC_CAPTURE_COUNTS[ipc][logic_id] + 1)
+        }
+        if not expected_frames.issubset(state['final']):
             return
-        ok_bool = all(state['final'][source] == 1 for source in state['expected'])
+        ok_bool = all(state['final'][frame] == 1 for frame in expected_frames)
 
     result_value = 1 if ok_bool else 2
     message = (int(productcount) << 2) | result_value
@@ -320,6 +357,7 @@ def write_ready_hand_result(hand: str) -> None:
 
 
 def plc_result_request_worker() -> None:
+    """轮询扫码和左右合并请求，将每次 PLC 交换的异常记录到日志。"""
     while True:
         for hand in HAND_CONFIG:
             try:
@@ -1069,11 +1107,16 @@ async def post_set_current_prod(
 
 @app.post('/colect_signals')
 async def post_colect_signals(SignalMsg: schemas.SignalMsg):
+    """接收一帧检测结果。同一产品同一逻辑帧的重复提交必须给出相同结果。"""
     try:
         ipc_index = int(SignalMsg.ipc) - 1
         board_id = int(SignalMsg.boardId)
         source = result_source(ipc_index, board_id, int(SignalMsg.logicId))
         productcount = product_key(SignalMsg.productcount)
+        capture = int(SignalMsg.captureImageTime)
+        if not 1 <= capture <= LOGIC_CAPTURE_COUNTS[source[0]][source[1]]:
+            raise ValueError(f"Invalid frame {capture} for source {source}")
+        frame = (*source, capture)
         result_value = int(SignalMsg.result)
         if result_value not in (1, 2):
             raise ValueError(f"Invalid detector result: {result_value}")
@@ -1083,12 +1126,12 @@ async def post_colect_signals(SignalMsg: schemas.SignalMsg):
             # 扫码工位计划是应检面的来源。先到的结果可暂存，计划建立时再核对。
             if state['surface_writes'] is not None and source not in state['expected']:
                 raise ValueError(f"Unexpected result for product {productcount}, source {source}")
-            previous = state['final'].get(source)
+            previous = state['final'].get(frame)
             if previous is not None:
                 if previous != result_value:
-                    raise ValueError(f"Conflicting result for product {productcount}, source {source}")
+                    raise ValueError(f"Conflicting result for product {productcount}, frame {frame}")
                 return 0
-            state['final'][source] = result_value
+            state['final'][frame] = result_value
         return 0
     except Exception as error:
         logger.exception("Failed to accept detector result")
@@ -1362,9 +1405,9 @@ async def post_colect_productcount(
     try:
         ipc = int(ProductCountMsg.IPC) - 1
         physical_board = int(ProductCountMsg.board)
-        result_source(ipc, physical_board, int(ProductCountMsg.logicId))
+        source = result_source(ipc, physical_board, int(ProductCountMsg.logicId))
         # 旧前置计时清机是独立功能。关闭时不读取旧工位拓扑和计时配置。
-        if ipc == 1 or not IS_ENABLE_TIMING_CLEAR:
+        if ipc != PRECHECK_IPC or not IS_ENABLE_TIMING_CLEAR:
             return {'data': True}
         productcount = product_key(ProductCountMsg.productCount)
         captureImageTime = int(ProductCountMsg.captureImageTime)
@@ -1378,7 +1421,7 @@ async def post_colect_productcount(
     lock.acquire()
     logger.info("IPC:{}, Time:{}, Board:{}, CamID:{}, Productcount:{}, CaptureImageTime:{}".format(ipc+1, curtime, boardId, camId, productcount, captureImageTime))
     try:
-        if captureImageTime==int(CONFIGURATION['UISetting']['operation']['cameraCaptureTimes']['CAM'+str(camId-1)]):
+        if captureImageTime == LOGIC_CAPTURE_COUNTS[source[0]][source[1]]:
             if saveLastTimeData.get(str(productcount), -1) == -1:
                 saveLastTimeData[str(productcount)] = [0 for _ in range(len(boarddict))]
             if saveLastTimeData[str(productcount)][boardId-1]==0:
@@ -1435,7 +1478,7 @@ async def post_colect_defects_informations(
         logic_id = int(information[10])
         defect_no = ipc * PC_DEFECT_NUM + int(information[4]) - 1
         defect_information["type"] = label_dict.get(f'defect{defect_no}')
-        defect_information["region"] = robot_surfaces[logic_id] if ipc == 1 else suface_dict.get(str(camId))
+        defect_information["region"] = robot_surfaces[logic_id] if ipc == ROBOT_IPC else suface_dict.get(str(camId))
         defect_information['coordinate'] = dict()
         defect_information['coordinate']['x'] = information[5]
         defect_information['coordinate']['y'] = information[6]

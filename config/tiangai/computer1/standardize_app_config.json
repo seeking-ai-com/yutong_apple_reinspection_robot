@@ -43,7 +43,17 @@
       "defect37": "38",
       "defect38": "39",
       "defect39": "40",
-      "defect40": "41"
+      "defect40": "41",
+      "defect41": "42",
+      "defect42": "43",
+      "defect43": "44",
+      "defect44": "45",
+      "defect45": "46",
+      "defect46": "47",
+      "defect47": "48",
+      "defect48": "49",
+      "defect49": "50",
+      "defect50": "51"
     },
     "Comments": {
       "defect1": "Mixed class",
@@ -85,7 +95,17 @@
       "defect37": "Inner short side damage",
       "defect38": "Inner short side exposed greyboard",
       "defect39": "Inner short side overlap",
-      "defect40": "Inner short side box deformation"
+      "defect40": "Inner short side box deformation",
+      "defect41": "Reserved 41",
+      "defect42": "Reserved 42",
+      "defect43": "Reserved 43",
+      "defect44": "Reserved 44",
+      "defect45": "Reserved 45",
+      "defect46": "Reserved 46",
+      "defect47": "Reserved 47",
+      "defect48": "Reserved 48",
+      "defect49": "Reserved 49",
+      "defect50": "Reserved 50"
     },
     "DetectorToCategory": [
       [

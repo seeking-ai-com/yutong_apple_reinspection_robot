@@ -89,18 +89,18 @@ using tcp = asio::ip::tcp;
 class AppCustomizedWebServer
 {
 public:
-    AppCustomizedWebServer(std::string sIP, int iPort);
-private:
-    std::shared_ptr<boost::asio::io_context> m_ioContext;
-    std::shared_ptr<boost::asio::ip::tcp::resolver> m_resolver;
-    std::shared_ptr<boost::asio::ip::tcp::socket> m_socket;
-    std::string m_sIP;
-    int m_iPort;
-    bool m_bIsValided = false;
-public:
-    bool init();
-    bool postResultData(const std::string& sIPC, int iBoardID, int iLogicID, int iProdNo, int iResult, const bool bIsMesSendData, const std::vector<ClassificationResult>& vDefectResults);
-    bool isVailded() { return m_bIsValided; };
+    /**
+     * @brief 将一帧检测结果交给后台线程发送。
+     * @param ipc 工控机编号。
+     * @param board_id 物理相机编号。
+     * @param logic_id 检测逻辑面编号。
+     * @param product_number PLC 产品号。
+     * @param capture 拍照序号，从 1 开始。
+     * @param result 该帧的 OK/NG 值。
+     * @return 放入发送队列时返回 true。
+     */
+    static bool PostFrameResult(const std::string &ipc, int board_id, int logic_id,
+                                int product_number, int capture, int result);
 };
 
 #endif //APP_WEB_SERVER_H

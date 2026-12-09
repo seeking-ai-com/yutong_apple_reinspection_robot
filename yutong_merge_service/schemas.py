@@ -14,10 +14,7 @@ class SignalMsg(BaseModel):
     logicId: str
     result: str
     productcount: str
-    mes: str
-    totalNums: str
-    NGNums: str
-    defects: str
+    captureImageTime: str
 
 class SetCurrentLotData(BaseModel):
     lot: str

@@ -25,6 +25,7 @@
 #include "xj_app_json_config.h"
 
 #include <boost/foreach.hpp>
+#include <algorithm>
 #include <thread>
 #include <chrono>
 
@@ -130,7 +131,7 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 		shared_ptr<AppDetectorConfig> pDetectorConfig = make_shared<AppDetectorConfig>(pProdlineConfig->viewsPerBoard(boardIdx));
 
 		// initial detector
-		shared_ptr<AppDetector> pDetector = make_shared<AppDetector>(pDetectorConfig, pTracker, pBoard);
+		shared_ptr<AppDetector> pDetector = make_shared<AppDetector>(pDetectorConfig, pTracker, pBoard, m_board_logic_ids.at(boardIdx));
 		if (!pDetector->createBoardTrackingHistory(m_iPlcDistance))
 		{
 			LogERROR << "Create board tracking history failed";
@@ -214,6 +215,11 @@ bool XJAppServer::initProductLine()
 			return false;
 		}
 
+		if (!LoadBoardLogicIds(boardToView.size()))
+		{
+			return false;
+		}
+
 		// save camera to board mapping in running data for trace back board id from camera index
 		RunningInfo::instance().GetRunningData().setCameraToBoard(viewToBoard);
 
@@ -227,6 +233,68 @@ bool XJAppServer::initProductLine()
 		return false;
 	}
 	return m_pProductLine != nullptr;
+}
+
+bool XJAppServer::LoadBoardLogicIds(const std::size_t board_count)
+{
+	auto &config = CustomizedJsonConfig::instance();
+	auto stream = config.getJsonStream("BOARD_APP_TO_LOGIC");
+	boost::property_tree::ptree mapping;
+	boost::property_tree::read_json(stream, mapping);
+	const auto multi_surface = config.getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
+	const auto counts = config.getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES");
+	const auto surface_addresses = config.getVector<int>("PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS");
+	const auto capture_addresses = config.getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
+	const auto product_addresses = config.getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
+	if (mapping.size() != board_count || multi_surface.size() != board_count ||
+	    counts.empty() || surface_addresses.size() != counts.size() ||
+	    capture_addresses.size() != counts.size() || product_addresses.size() != counts.size())
+	{
+		LogERROR << "Invalid BOARD_APP_TO_LOGIC or PLC/capture array dimensions";
+		return false;
+	}
+
+	std::vector<std::vector<int>> boards;
+	std::vector<bool> seen(counts.size(), false);
+	for (const auto &board : mapping)
+	{
+		const auto board_id = boards.size();
+		if (!board.first.empty() || board.second.empty() ||
+		    (!multi_surface.at(board_id) && board.second.size() != 1))
+		{
+			LogERROR << "Invalid logical face list for board " << board_id;
+			return false;
+		}
+		boards.emplace_back();
+		auto &logic_ids = boards.back();
+		for (const auto &entry : board.second)
+		{
+			const auto logic_id = entry.second.get_value_optional<int>();
+			if (!entry.first.empty() || !entry.second.empty() || !logic_id || *logic_id < 0 ||
+			    static_cast<std::size_t>(*logic_id) >= seen.size() || seen.at(*logic_id) ||
+			    counts.at(*logic_id) <= 0 || capture_addresses.at(*logic_id) < 0 ||
+			    product_addresses.at(*logic_id) < 0)
+			{
+				LogERROR << "Invalid or repeated logicId for board " << board_id;
+				return false;
+			}
+			seen.at(*logic_id) = true;
+			logic_ids.push_back(*logic_id);
+		}
+		if (multi_surface.at(board_id) && surface_addresses.at(logic_ids.front()) < 0)
+		{
+			LogERROR << "Missing PLC face register for board " << board_id;
+			return false;
+		}
+	}
+	if (std::find(seen.begin(), seen.end(), false) != seen.end())
+	{
+		LogERROR << "BOARD_APP_TO_LOGIC does not cover all configured logicIds";
+		return false;
+	}
+
+	m_board_logic_ids = std::move(boards);
+	return true;
 }
 
 bool XJAppServer::initTargetMarginInBoard(const int boardId)
@@ -472,7 +540,6 @@ bool XJAppServer::runDetector(const int boardId)
 
 	const vector<double> vScale = CustomizedJsonConfig::instance().getVector<double>("CAMERA_IMAGE_DRAW_SCALE");
 	const vector<int> vThickness = CustomizedJsonConfig::instance().getVector<int>("CAMERA_IMAGE_DRAW_THICKNESS");
-	const vector<int> boardAppToLogic = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
 
 	const bool bPlcRecordProdCount = CustomizedJsonConfig::instance().get<bool>("IS_PLC_RECORD_BOARD_PROD_COUNT");
 
@@ -555,7 +622,7 @@ bool XJAppServer::runDetector(const int boardId)
 			LogERROR << "Board[" << boardId << "] failed to read surface context";
 			return false;
 		}
-		const int logicId = multiSurface ? detector->logicId() : boardAppToLogic.at(boardId);
+		const int logicId = detector->logicId();
 		auto plc = dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager);
 		const auto productAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
 		int boardProductCount = 0;
@@ -565,31 +632,29 @@ bool XJAppServer::runDetector(const int boardId)
 			return false;
 		}
 		detector->updateProductCountofWorkflow(boardProductCount);
-		if (multiSurface)
+		const auto capture_addresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
+		const int address = capture_addresses.at(logicId);
+		int capture_times = 0;
+		const int total = detector->getCaptureImageTotalTimes();
+		if (address < 0 || !plc->readRegister(address, capture_times) ||
+		    capture_times < 1 || capture_times > total || !detector->setCaptureSequence(capture_times))
 		{
-			const auto captureAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
-			const int address = captureAddresses.at(logicId);
-			int captureTimes = 0;
-			const int total = detector->getCaptureImageTotalTimes();
-			if (!plc->readRegister(address, captureTimes) || captureTimes < 1 || captureTimes > total ||
-				!detector->setCaptureSequence(captureTimes))
-			{
-				detector->setCaptureImageTimes((int)CaptureImageTimes::UNKNOWN_TIMES);
-				LogERROR << "Board[" << boardId << "] invalid capture count for logicId " << logicId;
-				return false;
-			}
-			// 取齐本面的图像后确认 PLC。应检面由 merge 在扫码工位提前登记。
-			if (captureTimes == total && !plc->writeRegister(address, 0))
-			{
-				detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
-				LogERROR << "Board[" << boardId << "] failed to acknowledge robot capture";
-				return false;
-			}
+			detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+			LogERROR << "Board[" << boardId << "] invalid capture count for logicId " << logicId
+			         << " at register " << address << ", value " << capture_times;
+			return false;
 		}
-		else
+
+		// 每个相机使用自己的计数寄存器，最后一帧取到后单独确认。
+		if (capture_times == total && !plc->writeRegister(address, 0))
 		{
-			detector->setCaptueImageTimesBySignal();
-			detector->sendProductCountToMergeServer(boardProductCount);
+			detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+			LogERROR << "Board[" << boardId << "] failed to clear capture register " << address;
+			return false;
+		}
+		if (!multiSurface && !detector->sendProductCountToMergeServer(boardProductCount))
+		{
+			LogDEBUG << "Board[" << boardId << "] capture notification was not accepted";
 		}
 	}
 	else
@@ -616,13 +681,22 @@ bool XJAppServer::runDetector(const int boardId)
     m_pDetectors[boardId].m_pDetector->autoUpdatePreProductCount();
 	LogDEBUG << "step2 Signal Board[" << boardId << "] iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC << ", iSequence: " << (int)iSequence;  // wuboshun
 
-	// 判断当前产品计数和上次产品计数是否跳码，若是则剔除
-	if (!multiSurface && (int)ProdCountSequence::JUMP == iSequence)
+	const bool reject_jump = m_pDetectors[boardId].m_pDetector->markProductCountJump(iSequence);
+	if (iSequence == static_cast<int>(ProdCountSequence::JUMP))
 	{
-		LogERROR << "extern: Board[" << boardId << "] productcount error, pre_productcount: " << iPreProdCount
-				<< ", current productcount: " << m_pDetectors[boardId].m_pDetector->getRealProductCount();
-		runFailedCleanup(boardId);
-		return false;
+		LogWARNING << "Board[" << boardId << "] product count gap: "
+		           << iPreProdCount << " -> " << iPC << ", reject=" << reject_jump;
+		if (reject_jump)
+		{
+			auto &config = CustomizedJsonConfig::instance();
+			const bool merge_enabled = config.get<bool>("IS_USE_MERGE_SERVER") &&
+				config.get<bool>("IS_UI_COMBINE_RESULT_SIGNAL");
+			if (!merge_enabled)
+			{
+				runFailedCleanup(boardId);
+				return false;
+			}
+		}
 	}
 
 	//////////////////////////// STEP2: pre-process next image ////////////////////////////	
@@ -714,9 +788,8 @@ bool XJAppServer::parametersTest(const int boardId)
 		const bool bPlcRecordProdCount = CustomizedJsonConfig::instance().get<bool>("IS_PLC_RECORD_BOARD_PROD_COUNT");
 		if (nullptr != m_pIoManager && bPlcRecordProdCount)
 		{
-			const vector<int> boardAppToLogic = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
 			const auto productAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
-			const int boardCountAddress = productAddresses.at(boardAppToLogic.at(boardId));
+			const int boardCountAddress = productAddresses.at(m_pDetectors.at(boardId).m_pDetector->defaultLogicId());
 			int boardProductCount = 0;
 			dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->readRegister(boardCountAddress, boardProductCount);
 			m_pDetectors[boardId].m_pDetector->updateProductCountofWorkflow(boardProductCount);

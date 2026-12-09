@@ -74,7 +74,7 @@
       "passwordExpireInDays": 90,
       "fullscreenInterval": 1000,
       "cameraNumber": 2,
-      "defectNumber": 30,
+      "defectNumber": 50,
       "innerOpen": [
         "plc",
         "common"
@@ -618,19 +618,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "parms_group0",
-          "name": "兜底模型",
-          "params": [
-            {
-              "index": 133,
-              "id": "useBackupModel",
-              "name": "开启兜底模型",
-              "showType": "switch",
-              "paramsList": []
-            }
-          ]
         }
       ],
       "flawParams-1": [
@@ -639,12 +626,12 @@
           "name": "检测参数",
           "params": [
             {
-              "index": 128,
+              "index": 106,
               "id": "parms_item1",
               "name": "保护膜检测",
               "paramsList": [
                 {
-                  "index": 130,
+                  "index": 107,
                   "id": "baohumoConfidence",
                   "name": "保护膜置信度",
                   "showType": "input",
@@ -880,19 +867,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "parms_group0",
-          "name": "兜底模型",
-          "params": [
-            {
-              "index": 133,
-              "id": "useBackupModel",
-              "name": "开启兜底模型",
-              "showType": "switch",
-              "paramsList": []
-            }
-          ]
         }
       ]
     },
@@ -957,7 +931,12 @@
             "defect42": "长棱边残胶",
             "defect43": "长棱边破损",
             "defect44": "外短软边",
-            "defect45": "外短超边"
+            "defect45": "外短超边",
+            "defect46": "预留 46",
+            "defect47": "预留 47",
+            "defect48": "预留 48",
+            "defect49": "预留 49",
+            "defect50": "预留 50"
           }
         },
         "operation": {
@@ -1019,7 +998,12 @@
             "defect42": "Long edge adhesive residue",
             "defect43": "Long edge damage",
             "defect44": "Outer short side soft edge",
-            "defect45": "Outer short side overhang"
+            "defect45": "Outer short side overhang",
+            "defect46": "Reserved 46",
+            "defect47": "Reserved 47",
+            "defect48": "Reserved 48",
+            "defect49": "Reserved 49",
+            "defect50": "Reserved 50"
           }
         },
         "operation": {
@@ -1153,42 +1137,50 @@
   "IS_UI_COMBINE_RESULT_SIGNAL": true,
   "IS_SEND_PROD_NO": true,
   "PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS": [
-    318,
-    319,
-    320,
-    322,
-    323,
-    324
+    324,
+    325,
+    326,
+    328,
+    329,
+    330
   ],
   "PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS": [
-    306,
-    307,
-    308,
+    309,
     310,
     311,
-    312
+    313,
+    314,
+    315
   ],
   "PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS": [
     -1,
     -1
   ],
-  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 334,
-  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 336,
+  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
+  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
   "BOARD_APP_TO_LOGIC": [
-    0,
-    3
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      3,
+      4,
+      5
+    ]
   ],
   "IS_BOARD_SUPPORTS_SURFACE_LOGIC": [
     true,
     true
   ],
   "PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS": [
-    358,
-    358,
-    358,
-    359,
-    359,
-    359
+    364,
+    364,
+    364,
+    365,
+    365,
+    365
   ],
   "MOCK_VIDEO_PATH": "/opt/video/digai/",
   "MOCK_VIDEO_FILES": [
@@ -1280,7 +1272,9 @@
     "TAERGET_IN_VIEW": [
       1,
       1
-    ]
+    ],
+    "MAX_PRODUCT_COUNT_STEP": 2,
+    "IS_ENABLE_PRODUCT_COUNT_JUMP_REJECT": true
   },
   "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG": {
     "IS_DEBUG": 1,
@@ -1289,7 +1283,7 @@
     "IS_LOAD_MODEL_WITH_PROJECT_NAME": 0,
     "BOX_BINARY_THRESHOLD": 30,
     "BOX_BINARY_AREA_THRESHOLD": 40000,
-    "IS_CHECK_NEIDUAN_HUNLIAO": 1,
+    "IS_CHECK_NEIDUAN_HUNLIAO": 0,
     "CHECK_NEIDUANHUNLIAO_BOARD": 3,
     "HUNLIAO_ROI_OFFSET_X": 50,
     "HUNLIAO_ROI_OFFSET_Y": 400,
@@ -1339,7 +1333,7 @@
     "ERDUO2_ROI_OFFSET_Y_SCALE_CAM2_PIC3": 1000,
     "DIGAI_ERDUO_DIFF": 10,
     "DIGAI_ERDUO_AREA_THRESHOLD": 4000,
-    "IS_CHECK_DIGAINEICHANGHEIGHT": 1,
+    "IS_CHECK_DIGAINEICHANGHEIGHT": 0,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC1": 520,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC2": 530,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC1": 550,
@@ -1377,7 +1371,7 @@
     "PINGMIAN_ROI_OFFSET_Y_SCALE": 0.15,
     "PINGMIAN_ROI_OFFSET_H_SCALE": 0.25,
     "PINGMIAN_GRAY_THRESHOLD": 145,
-    "IS_CHECK_WUTIAOXINGMA": 1,
+    "IS_CHECK_WUTIAOXINGMA": 0,
     "TIAOXINGMA_ROI_OFFSET_X_SCALE": 1170,
     "TIAOXINGMA_ROI_OFFSET_W_SCALE": 1300,
     "TIAOXINGMA_ROI_OFFSET_Y_SCALE": 380,
@@ -1393,17 +1387,18 @@
     "CHECK_NEIDUANQR_BOARD": 3,
     "QR_BINARY_THRESHOLD": 130,
     "QR_AREA_THRESHOLD": 10000,
-    "IS_ENABLE_A_PHOTOMETRIC_STEREO": 1,
-    "IS_CHECK_A_ENHANCE_DETECT": 0
+    "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
+    "IS_CHECK_A_ENHANCE_DETECT": 0,
+    "IS_ENABLE_TRADITIONAL_DETECTION": 0
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
-      3,
-      3,
       1,
-      3,
-      3,
-      1
+      2,
+      2,
+      1,
+      2,
+      2
     ],
     "NUM_CATEGORY": [
       9,
@@ -1562,6 +1557,98 @@
       0.5,
       0.3,
       0.45
+    ],
+    "DEFECT_MIN_AREA_LOGIC0": [
+      600,
+      700,
+      700,
+      600,
+      600,
+      800,
+      600,
+      600,
+      600
+    ],
+    "DEFECT_MIN_PROB_LOGIC0": [
+      0.25,
+      0.5,
+      0.5,
+      0.25,
+      0.65,
+      0.55,
+      0.55,
+      0.25,
+      0.25
+    ],
+    "DEFECT_MIN_AREA_LOGIC2": [
+      1600,
+      3200,
+      2700,
+      2200,
+      3200,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC2": [
+      0.4,
+      0.4,
+      0.3,
+      0.4,
+      0.4,
+      0.4,
+      0.3,
+      0.25,
+      0.35,
+      0.4
+    ],
+    "DEFECT_MIN_AREA_LOGIC3": [
+      600,
+      700,
+      700,
+      600,
+      600,
+      800,
+      600,
+      600,
+      600
+    ],
+    "DEFECT_MIN_PROB_LOGIC3": [
+      0.25,
+      0.5,
+      0.5,
+      0.25,
+      0.65,
+      0.55,
+      0.55,
+      0.25,
+      0.25
+    ],
+    "DEFECT_MIN_AREA_LOGIC5": [
+      1600,
+      3200,
+      2700,
+      2200,
+      3200,
+      1600,
+      1600,
+      1600,
+      1600,
+      1600
+    ],
+    "DEFECT_MIN_PROB_LOGIC5": [
+      0.4,
+      0.4,
+      0.3,
+      0.5,
+      0.4,
+      0.4,
+      0.3,
+      0.25,
+      0.35,
+      0.4
     ]
   },
   "PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG": {
@@ -1584,5 +1671,6 @@
     -1,
     -1
   ],
-  "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100
+  "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
+  "POST_FRAME_RESULT_TIMEOUT_MS": 500
 }

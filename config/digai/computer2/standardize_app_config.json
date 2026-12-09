@@ -48,7 +48,12 @@
       "defect42": "43",
       "defect43": "44",
       "defect44": "45",
-      "defect45": "46"
+      "defect45": "46",
+      "defect46": "47",
+      "defect47": "48",
+      "defect48": "49",
+      "defect49": "50",
+      "defect50": "51"
     },
     "Comments": {
       "defect1": "Mixed class",
@@ -95,7 +100,12 @@
       "defect42": "Long edge adhesive residue",
       "defect43": "Long edge damage",
       "defect44": "Outer short side soft edge",
-      "defect45": "Outer short side overhang"
+      "defect45": "Outer short side overhang",
+      "defect46": "Reserved 46",
+      "defect47": "Reserved 47",
+      "defect48": "Reserved 48",
+      "defect49": "Reserved 49",
+      "defect50": "Reserved 50"
     },
     "DetectorToCategory": [
       [

@@ -9,12 +9,13 @@
 class AppDetector : public BaseDetector
 {
 public:
-	AppDetector(const std::shared_ptr<AppDetectorConfig> &pConfig, const std::shared_ptr<BaseTracker> &pTracker,const std::shared_ptr<Board> &pBoard);
+	AppDetector(const std::shared_ptr<AppDetectorConfig> &pConfig, const std::shared_ptr<BaseTracker> &pTracker,const std::shared_ptr<Board> &pBoard,
+	            const std::vector<int> &logic_ids);
 	virtual ~AppDetector() {};
 	virtual bool createBoardTrackingHistory(const int plcDistance);
 
 	bool reconfigParameters(const int currentRunStatus);
-	bool sendResultSignalToPLC(const bool bIsResultOK, const std::vector<ClassificationResult>& vDefectResults = {});
+	bool sendResultSignalToPLC(const bool bIsResultOK);
 
 	void updateProductCountofWorkflow();
 	void updateProductCountofWorkflow(const int iProductCount);
@@ -22,12 +23,17 @@ public:
 	int preProductCount() { return m_iPreProductCount; };
 	void resetPreProductCount() { m_iPreProductCount = -1; };
 	void autoUpdatePreProductCount();
-	/*
-	@brief: 判断上一次和本次的产品计数是否连续
-	@param[in]: 两次计数允许相差的值
-	@return: 返回是否连续 false表示异常
-	*/
-    int getProductCountSequence();
+	/**
+	 * @brief 按本机允许的最大产品号间隔判断当前工位的编号连续性。
+	 * @return 产品号序列状态，同产品及清机重新编号单独处理。
+	 */
+	int getProductCountSequence();
+	/**
+	 * @brief 按配置标记当前帧是否因产品号跳码判 NG。
+	 * @param sequence 当前工位的产品号序列状态。
+	 * @return 开启跳码剔除且本帧发生跳码时返回 true。
+	 */
+	bool markProductCountJump(int sequence);
 	int getRealProductCount();
 
 	void setImageSave(const std::shared_ptr<MultiThreadImageSaveBase> &pSave);
@@ -36,8 +42,8 @@ public:
 	int getCaptureImageTimes(){return m_iCaptureTimes;}
 	int getCaptureImageTotalTimes(){return m_iTotalCaptureTimes;}
 	int logicId() const { return m_iLogicId; }
+	int defaultLogicId() const { return m_logic_ids.front(); }
 
-	void setCaptueImageTimesBySignal();
 	bool updateSurfaceContext();
 	bool setCaptureSequence(const int captureTimes);
 	void setCaptueImageTimesByProductCount();
@@ -65,6 +71,7 @@ private:
 	int m_purgeMode;//0-正常剔除， 1-全部OK， 2-全部NG, 3-OK-NG交替
 	int m_iCaptureTimes;//当前拍照次数
 	int m_iTotalCaptureTimes;//总拍照次数
+	std::vector<int> m_logic_ids; ///< 按 PLC 面类型顺序列出本相机的逻辑面。
 	int m_iLogicId = 0;
 	bool m_hasSurfaceContext = false;
 	int m_captureProductNumber = 0;
@@ -72,9 +79,11 @@ private:
 	int m_iPlcProductNumber = 0;   //每个工位上PLC寄存器的计数值
 	int m_runMode = 0;
 	bool m_bIsMesSendData = false;
+	bool m_reject_product_count_jump = true; ///< 是否把超限跳码判为 NG。
+	bool m_frame_product_count_jump = false; ///< 当前帧是否须因跳码判 NG。
+	int m_max_product_count_step = 1; ///< 本机允许的最大正向产品号间隔。
 	int m_iPreProductCount = -1;   // 工位计数器上一次的数值
 	std::vector<std::vector<ClassificationResult>> m_vRecentResults;  // ；记录最近的运行结果，用来判断最近是否有连续相同的瑕疵等等
-    std::shared_ptr<AppCustomizedWebServer> m_pCustomWebServer;
 };
 
 #endif // XJ_APP_DETECTOR_H

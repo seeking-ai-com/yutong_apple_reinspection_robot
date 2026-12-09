@@ -109,7 +109,7 @@
       "passwordExpireInDays": 90,
       "fullscreenInterval": 1000,
       "cameraNumber": 7,
-      "defectNumber": 30,
+      "defectNumber": 50,
       "innerOpen": [
         "plc",
         "common"
@@ -554,7 +554,7 @@
       ],
       "cameraParams-6": [
         {
-          "index": 30,
+          "index": 109,
           "isRecordToDB": false,
           "id": "exposure",
           "title": "曝光",
@@ -566,7 +566,7 @@
           ]
         },
         {
-          "index": 31,
+          "index": 110,
           "isRecordToDB": false,
           "id": "gain",
           "title": "增益",
@@ -579,14 +579,14 @@
           ]
         },
         {
-          "index": 32,
+          "index": 111,
           "isRecordToDB": false,
           "id": "gammaEnable",
           "title": "伽马使能",
           "showType": "switch"
         },
         {
-          "index": 33,
+          "index": 112,
           "isRecordToDB": false,
           "id": "gammaValue",
           "title": "伽马值",
@@ -1016,20 +1016,20 @@
           "name": "检测参数",
           "params": [
             {
-              "index": 51,
+              "index": 100,
               "id": "parms_item2",
               "name": "平卡嵌入高度检测",
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 52,
+                  "index": 101,
                   "id": "neiTuoHeightMinThreshold",
                   "name": "最小高度阈值",
                   "showType": "input",
                   "type": "int"
                 },
                 {
-                  "index": 53,
+                  "index": 102,
                   "id": "neiTuoHeightMaxThreshold",
                   "name": "最大高度阈值",
                   "showType": "input",
@@ -1124,20 +1124,20 @@
           "name": "检测参数",
           "params": [
             {
-              "index": 71,
+              "index": 103,
               "id": "parms_item2",
               "name": "平卡嵌入高度检测",
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 72,
+                  "index": 104,
                   "id": "neiTuoHeightMinThreshold",
                   "name": "最小高度阈值",
                   "showType": "input",
                   "type": "int"
                 },
                 {
-                  "index": 73,
+                  "index": 105,
                   "id": "neiTuoHeightMaxThreshold",
                   "name": "最大高度阈值",
                   "showType": "input",
@@ -1464,7 +1464,17 @@
             "defect37": "内短破损",
             "defect38": "内短漏灰",
             "defect39": "内短搭边",
-            "defect40": "内短砸盒"
+            "defect40": "内短砸盒",
+            "defect41": "预留 41",
+            "defect42": "预留 42",
+            "defect43": "预留 43",
+            "defect44": "预留 44",
+            "defect45": "预留 45",
+            "defect46": "预留 46",
+            "defect47": "预留 47",
+            "defect48": "预留 48",
+            "defect49": "预留 49",
+            "defect50": "预留 50"
           }
         },
         "operation": {
@@ -1521,7 +1531,17 @@
             "defect37": "Inner short side damage",
             "defect38": "Inner short side exposed greyboard",
             "defect39": "Inner short side overlap",
-            "defect40": "Inner short side box deformation"
+            "defect40": "Inner short side box deformation",
+            "defect41": "Reserved 41",
+            "defect42": "Reserved 42",
+            "defect43": "Reserved 43",
+            "defect44": "Reserved 44",
+            "defect45": "Reserved 45",
+            "defect46": "Reserved 46",
+            "defect47": "Reserved 47",
+            "defect48": "Reserved 48",
+            "defect49": "Reserved 49",
+            "defect50": "Reserved 50"
           }
         },
         "operation": {
@@ -1690,22 +1710,22 @@
   "IS_UI_COMBINE_RESULT_SIGNAL": true,
   "IS_SEND_PROD_NO": true,
   "PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS": [
-    313,
-    314,
-    314,
-    315,
-    315,
     316,
-    316
+    317,
+    318,
+    319,
+    320,
+    321,
+    322
   ],
   "PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS": [
     301,
     302,
-    302,
-    303,
     303,
     304,
-    304
+    305,
+    306,
+    307
   ],
   "PLC_MODBUS_TCP_CAMERA_RESULT_REGISTER_ADDRESS": [
     -1,
@@ -1716,16 +1736,30 @@
     -1,
     -1
   ],
-  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 334,
-  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 336,
+  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
+  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
   "BOARD_APP_TO_LOGIC": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      5
+    ],
+    [
+      6
+    ]
   ],
   "IS_BOARD_SUPPORTS_SURFACE_LOGIC": [
     false,
@@ -1945,7 +1979,9 @@
       1,
       1,
       1
-    ]
+    ],
+    "MAX_PRODUCT_COUNT_STEP": 1,
+    "IS_ENABLE_PRODUCT_COUNT_JUMP_REJECT": true
   },
   "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG": {
     "IS_DEBUG": 1,
@@ -1984,7 +2020,7 @@
     "DIGAI_ERDUO_REFLECT_LIGHT_AREA_THRESHOLD": 500,
     "DIGAI_ERDUO_GRAY_THRESHOLD": 40,
     "DIGAI_ERDUO_AREA_THRESHOLD": 4000,
-    "IS_CHECK_DIGAINEICHANGHEIGHT": 1,
+    "IS_CHECK_DIGAINEICHANGHEIGHT": 0,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC1": 520,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM1_PIC2": 530,
     "HEIGHT_ROI_OFFSET_X_SCALE_CAM2_PIC1": 550,
@@ -2067,7 +2103,8 @@
     "ERDUO2_ROI_OFFSET_X_SCALE_CAM3_PIC3": 1500,
     "ERDUO2_ROI_OFFSET_W_SCALE_CAM3_PIC3": 360,
     "ERDUO2_ROI_OFFSET_Y_SCALE_CAM3_PIC3": 1000,
-    "IS_ENABLE_PINGKA_COLOR_SPOT_CV": 0
+    "IS_ENABLE_PINGKA_COLOR_SPOT_CV": 0,
+    "IS_ENABLE_TRADITIONAL_DETECTION": 0
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
@@ -2396,5 +2433,6 @@
     -1,
     -1
   ],
-  "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100
+  "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
+  "POST_FRAME_RESULT_TIMEOUT_MS": 500
 }

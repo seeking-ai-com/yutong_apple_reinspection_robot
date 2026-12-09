@@ -72,6 +72,7 @@ enum DefectType:int
 namespace {
 constexpr int kAColorSpotResult = 6;
 constexpr int kInnerColorSpotResult = 5;
+constexpr int kInnerTrayGapResult = 11;  // 内托间隙在逻辑面类别表中的局部编号。
 }
 
 
@@ -124,13 +125,15 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
         return false;
     }
 
+    // 工艺确认前只执行主检测模型，产品库中的旧传统检测开关仍保留。
+    const bool traditional_enabled = m_stParamsB.fParams.at("IS_ENABLE_TRADITIONAL_DETECTION") > 0;
     const bool productChanged = m_sProductName != m_stParamsA.sProductName;
-    const bool useMianZhiEmbedding = m_stParamsB.strParams.at("IPU") == "TIAN2"
+    const bool useMianZhiEmbedding = traditional_enabled && m_stParamsB.strParams.at("IPU") == "TIAN2"
         && !m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO")
         && isSurfaceCamera("A")
-        && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO));
+        && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO)));
 
-    if(productChanged)
+    if (traditional_enabled && productChanged)
     {
         const int inputChannel = 3;
 
@@ -138,7 +141,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
         {
             if(m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO"))
             {
-                if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO)))//相机1
+                if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO))))//相机1
                 {
                     const int mianZhiInputWidth = CLASS_WIDTH;
                     const int mianZhiInputHeight = CLASS_HEIGHT;
@@ -177,7 +180,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
 
         if(m_stParamsB.strParams.at("IPU") == "DI2")
         {
-            if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_BAOHUMO)))//相机1
+            if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_BAOHUMO : FloatParamIndex::RIGHT_IS_CHECK_BAOHUMO))))//相机1
             {
                 const int boHuMoInputWidth = CLASS_WIDTH;
                 const int boHuMoInputHeight = CLASS_HEIGHT;
@@ -231,7 +234,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
     }
 
     // 外短辅助资源按物理相机预载，逻辑面切换时与 A 面资源各自独立。
-    if(m_stParamsB.strParams.at("IPU") == "TIAN2")
+    if (traditional_enabled && m_stParamsB.strParams.at("IPU") == "TIAN2")
     {
         const auto film_flag = m_stParamsA.boardId == 0 ?
             FloatParamIndex::CAM0_IS_CHECK_TIANGAI_BAOHUMO : FloatParamIndex::CAM1_IS_CHECK_TIANGAI_BAOHUMO;
@@ -830,112 +833,115 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
     }
     Mat roiImage = srcImage(roiRect);
 
-    // step2: detect defect by cv
-    // step2-1:字符检测、条形码检测、LOGO检测
-    if(!detectCharacter(roiImage, roiRect, processedImage, nCaptureTimes) ||
-        !detectTiaoxingma(roiImage, roiRect, processedImage, nCaptureTimes) ||
-        !detectLogo(roiImage, roiRect, processedImage, nCaptureTimes) ||
-        !detectWuTiaoXingMa(roiImage, roiRect, processedImage, nCaptureTimes))
+    if (m_stParamsB.fParams.at("IS_ENABLE_TRADITIONAL_DETECTION") > 0)
     {
-        result = 15;
-        defectResult.at(0).emplace_back(result);
-        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
-        m_defectInformations.push_back(defectInfor);
-    }
-
-    //step2-2:混料
-    if(!detectNeiDuanHunliao(srcImage, processedImage))
-    {
-        result = 13;
-        defectResult.at(0).emplace_back(result);
-        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
-        m_defectInformations.push_back(defectInfor);
-    }
-
-    //step2-3:内托间隙
-    if(!detectNeituoGap(srcImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 11;
-        defectResult.at(0).emplace_back(result);
-    }
-
-    //step2-4:无保护膜
-    // if(!detectYoubaohumo(srcImage, processedImage))
-    // {
-    //     result = 10;
-    //     defectResult.at(0).emplace_back(result);
-    // }
-    if(!detectDiGaiBaoHuMo(m_clsImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 11;
-        defectResult.at(0).emplace_back(result);
-        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
-        m_defectInformations.push_back(defectInfor);
-    }
-    if(!detectTianGaiBaoHuMo(m_clsImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 14;
-        defectResult.at(0).emplace_back(result);
-        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
-        m_defectInformations.push_back(defectInfor);
-    }
-
-    //step2-5:平卡异常
-    if(!detectPingKaYiChang(roiImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 8;
-        defectResult.at(0).emplace_back(result);
-    }
-    //step2-6:天盖保护膜耳朵
-    if(!detectTianGaiErDuo(roiImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 14;
-        defectResult.at(0).emplace_back(result);
-    }
-    //step2-7:面纸混料
-    if(m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO"))
-    {
-        if(!detectMianZhiHunLiao(m_clsImage, roiRect, processedImage, nCaptureTimes))
+        // step2: detect defect by cv
+        // step2-1:字符检测、条形码检测、LOGO检测
+        if(!detectCharacter(roiImage, roiRect, processedImage, nCaptureTimes) ||
+            !detectTiaoxingma(roiImage, roiRect, processedImage, nCaptureTimes) ||
+            !detectLogo(roiImage, roiRect, processedImage, nCaptureTimes) ||
+            !detectWuTiaoXingMa(roiImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = 12;
+            result = 15;
             defectResult.at(0).emplace_back(result);
             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
             m_defectInformations.push_back(defectInfor);
         }
-    }
-    else
-    {
-        if(!detectMianZhiHunLiaoEmb(m_clsImage, roiRect, processedImage, nCaptureTimes))
+
+        //step2-2:混料
+        if(!detectNeiDuanHunliao(srcImage, processedImage))
         {
-            result = 12;
+            result = 13;
             defectResult.at(0).emplace_back(result);
             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
             m_defectInformations.push_back(defectInfor);
         }
-    }
-    //step2-8:地盖保护膜耳朵
-    if(!detectDiGaiErDuo(srcImage, roiRect, processedImage, nCaptureTimes))
-    {
-        result = 13;
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] protective film ear failed!";
-        defectResult.at(0).emplace_back(result);
-    }
-    //step2-9:内长内托/平卡嵌入深度
-    if(!detectDiGaiNeiChangHeight(srcImage, exactRoiRect, processedImage, nCaptureTimes))
-    {
-        result = 13;
-        defectResult.at(0).emplace_back(result);
-    }
 
-    //step2-10:二维码识别
-    detectQR(roiImage, resultQR);
+        //step2-3:内托间隙
+        if(!detectNeituoGap(srcImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = kInnerTrayGapResult;
+            defectResult.at(0).emplace_back(result);
+        }
 
-    // // step2-11:平卡间隙
-    // if (!detectPingkaGap(image, roiRect, processedImage, nCaptureTimes))
-    // {
-    //     result = 9;
-    //     defectResult[0].emplace_back(result);
-    // }
+        //step2-4:无保护膜
+        // if(!detectYoubaohumo(srcImage, processedImage))
+        // {
+        //     result = 10;
+        //     defectResult.at(0).emplace_back(result);
+        // }
+        if(!detectDiGaiBaoHuMo(m_clsImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = 11;
+            defectResult.at(0).emplace_back(result);
+            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
+            m_defectInformations.push_back(defectInfor);
+        }
+        if(!detectTianGaiBaoHuMo(m_clsImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = 14;
+            defectResult.at(0).emplace_back(result);
+            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
+            m_defectInformations.push_back(defectInfor);
+        }
+
+        //step2-5:平卡异常
+        if(!detectPingKaYiChang(roiImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = 8;
+            defectResult.at(0).emplace_back(result);
+        }
+        //step2-6:天盖保护膜耳朵
+        if(!detectTianGaiErDuo(roiImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = 14;
+            defectResult.at(0).emplace_back(result);
+        }
+        //step2-7:面纸混料
+        if(m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO"))
+        {
+            if(!detectMianZhiHunLiao(m_clsImage, roiRect, processedImage, nCaptureTimes))
+            {
+                result = 12;
+                defectResult.at(0).emplace_back(result);
+                vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
+                m_defectInformations.push_back(defectInfor);
+            }
+        }
+        else
+        {
+            if(!detectMianZhiHunLiaoEmb(m_clsImage, roiRect, processedImage, nCaptureTimes))
+            {
+                result = 12;
+                defectResult.at(0).emplace_back(result);
+                vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
+                m_defectInformations.push_back(defectInfor);
+            }
+        }
+        //step2-8:地盖保护膜耳朵
+        if(!detectDiGaiErDuo(srcImage, roiRect, processedImage, nCaptureTimes))
+        {
+            result = 13;
+            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] protective film ear failed!";
+            defectResult.at(0).emplace_back(result);
+        }
+        //step2-9:内长内托/平卡嵌入深度
+        if(!detectDiGaiNeiChangHeight(srcImage, exactRoiRect, processedImage, nCaptureTimes))
+        {
+            result = 13;
+            defectResult.at(0).emplace_back(result);
+        }
+
+        //step2-10:二维码识别
+        detectQR(roiImage, resultQR);
+
+        // // step2-11:平卡间隙
+        // if (!detectPingkaGap(image, roiRect, processedImage, nCaptureTimes))
+        // {
+        //     result = 9;
+        //     defectResult[0].emplace_back(result);
+        // }
+    }
 
     //step3: get detect result by DL
     Mat targetImage;
@@ -1640,18 +1646,16 @@ bool XJAlgorithm::locateNeituoSideGapROI(const Mat& image, const Rect &roiRC,  R
         int x1, x2;
         Mat leftRoiImage1 = image(leftRoiRC1);
         Mat leftRoiImage2 = image(leftRoiRC2);
-        if(!findHorizontalEdge(leftRoiImage1, x1, grayLeftThresh1,  false, true))
+        if (findHorizontalEdge(leftRoiImage1, x1, grayLeftThresh1, false, true) &&
+            findHorizontalEdge(leftRoiImage2, x2, grayLeftThresh2, false, true))
+        {
+            leftRC.x += std::max(x1, x2) + leftRoiOffsetX;
+        }
+        else
         {
             leftRC.height = 0;
             leftRC.width = 0;
         }
-        if(!findHorizontalEdge(leftRoiImage2, x2, grayLeftThresh2,  false, true))
-        {
-            leftRC.height = 0;
-            leftRC.width = 0;
-        }
-        int x = std::max(x1, x2) + leftRoiOffsetX;
-        leftRC.x = x + leftRC.x;
     }
     else
     {
@@ -1663,18 +1667,16 @@ bool XJAlgorithm::locateNeituoSideGapROI(const Mat& image, const Rect &roiRC,  R
         int x1, x2;
         Mat rightRoiImage1 = image(rightRoiRC1);
         Mat rightRoiImage2 = image(rightRoiRC2);
-        if(!findHorizontalEdge(rightRoiImage1, x1, grayRightThresh1,  true, true))
+        if (findHorizontalEdge(rightRoiImage1, x1, grayRightThresh1, true, true) &&
+            findHorizontalEdge(rightRoiImage2, x2, grayRightThresh2, true, true))
+        {
+            rightRC.x += std::min(x1, x2) - rightRoiOffsetX - rightRC.width;
+        }
+        else
         {
             rightRC.height = 0;
             rightRC.width = 0;
         }
-        if(!findHorizontalEdge(rightRoiImage2, x2, grayLeftThresh2,  true, true))
-        {
-            rightRC.height = 0;
-            rightRC.width = 0;
-        }
-        int x = std::min(x1, x2) - rightRoiOffsetX - rightRC.width;
-        rightRC.x = x + rightRC.x;
     }
     else
     {
@@ -1937,7 +1939,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                             LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and left Width:" << width << " >= thr:" << leftSideGapWidth;
                             drawContours(processedImage(leftRoiRC), leftContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, leftRoiRC, Scalar(0, 0, 255), 5);
-                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), "13", to_string(leftRoiRC.x), to_string(leftRoiRC.y), to_string(leftRoiRC.width), to_string(leftRoiRC.height), to_string(leftRoiRC.width*leftRoiRC.height)};
+                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(leftRoiRC.x), to_string(leftRoiRC.y), to_string(leftRoiRC.width), to_string(leftRoiRC.height), to_string(leftRoiRC.width*leftRoiRC.height)};
                             m_defectInformations.push_back(defectInfor);
                         }
                     }
@@ -1985,7 +1987,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                             LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and right Width:" << width << " >= thr:" << rightSideGapWidth;
                             drawContours(processedImage(rightRoiRC), rightContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, rightRoiRC, Scalar(0, 0, 255), 5);
-                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), "13", to_string(rightRoiRC.x), to_string(rightRoiRC.y), to_string(rightRoiRC.width), to_string(rightRoiRC.height), to_string(rightRoiRC.width*rightRoiRC.height)};
+                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(rightRoiRC.x), to_string(rightRoiRC.y), to_string(rightRoiRC.width), to_string(rightRoiRC.height), to_string(rightRoiRC.width*rightRoiRC.height)};
                             m_defectInformations.push_back(defectInfor);
                         }
                         
@@ -2037,7 +2039,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                         LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and height:" << height << " >= thr:" << gapWidth;
                         drawContours(processedImage(detRoiRC), contours, i, Scalar(0, 0, 255), 10);
                         rectangle(processedImage, detRoiRC, Scalar(0, 0, 255), 5);
-                        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), "13", to_string(detRoiRC.x), to_string(detRoiRC.y), to_string(detRoiRC.width), to_string(detRoiRC.height), to_string(detRoiRC.width*detRoiRC.height)};
+                        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(detRoiRC.x), to_string(detRoiRC.y), to_string(detRoiRC.width), to_string(detRoiRC.height), to_string(detRoiRC.width*detRoiRC.height)};
                         m_defectInformations.push_back(defectInfor);
                     }
                 }
@@ -2174,7 +2176,7 @@ bool XJAlgorithm::detectYoubaohumo(const Mat& image, Mat &processedImage)
 {
     if(m_stParamsB.strParams.at("IPU") == "DI2")
     {
-        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_BAOHUMO)))
+        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_BAOHUMO : FloatParamIndex::RIGHT_IS_CHECK_BAOHUMO))))
         {
             Mat grayImage, binaryImage,  morphImage;
             toGrayImage(image, grayImage);
@@ -2210,14 +2212,14 @@ bool XJAlgorithm::detectDiGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &ro
 {
     if(m_stParamsB.strParams.at("IPU") == "DI2")
     {
-        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_BAOHUMO)))//相机3
+        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_BAOHUMO : FloatParamIndex::RIGHT_IS_CHECK_BAOHUMO))))//相机3
         {
             auto t1 = chrono::steady_clock::now();
             vector<Mat> vImages;
             vImages.push_back(roiImage);
             vector<float> vResultConfidences;
             vector<int> vResults;
-            float confidenceThresh = m_stParamsA.fParams.at((int)FloatParamIndex::BAOHUMO_CONFIDENCE_THRESHOLD);
+            float confidenceThresh = m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::BAOHUMO_CONFIDENCE_THRESHOLD : FloatParamIndex::RIGHT_BAOHUMO_CONFIDENCE_THRESHOLD));
             
             if(!m_tensortRtInfer_cls->getClassifyResult(vImages, vResults, vResultConfidences, confidenceThresh))
             {
@@ -2318,7 +2320,7 @@ bool XJAlgorithm::detectMianZhiHunLiao(const cv::Mat &roiImage, const cv::Rect &
 {
     if(m_stParamsB.strParams.at("IPU") == "TIAN2")
     {
-        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO)))//相机3
+        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO))))//相机3
         {
             auto t1 = chrono::steady_clock::now();
             vector<Mat> vImages;
@@ -2352,7 +2354,7 @@ bool XJAlgorithm::detectMianZhiHunLiaoEmb(const cv::Mat &roiImage, const cv::Rec
 {
     if(m_stParamsB.strParams.at("IPU") == "TIAN2")
     {
-        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at((int)FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO)))//相机3
+        if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO))))//相机3
         {
             auto t1 = chrono::steady_clock::now();
             vector<Mat> vImages;

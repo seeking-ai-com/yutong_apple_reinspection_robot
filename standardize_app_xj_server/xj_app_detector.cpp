@@ -12,13 +12,32 @@ using namespace std;
 using namespace boost::property_tree;
 
 AppDetector::AppDetector(const std::shared_ptr<AppDetectorConfig> &pConfig, const std::shared_ptr<BaseTracker> &pTracker,
-		const std::shared_ptr<Board> &pBoard) : BaseDetector(pConfig, pTracker, pBoard), m_iCaptureTimes(0), m_iTotalCaptureTimes(0)
+		const std::shared_ptr<Board> &pBoard, const std::vector<int> &logic_ids)
+    : BaseDetector(pConfig, pTracker, pBoard), m_iCaptureTimes(0), m_iTotalCaptureTimes(0),
+      m_logic_ids(logic_ids), m_iLogicId(logic_ids.front())
 {
 		initWorkflows<AppWorkflow>();
 		// set expose target result flag here if defined
 		pConfig->exposeTargetResults(true);
-		const auto logicIds = CustomizedJsonConfig::instance().getVector<int>("BOARD_APP_TO_LOGIC");
-		m_iLogicId = logicIds.at(pBoard->boardId());
+		for (const auto &workflow : m_workflows)
+		{
+			std::static_pointer_cast<AppWorkflow>(workflow)->setBoardLogicIds(m_logic_ids);
+		}
+		std::stringstream product_line_stream =
+			CustomizedJsonConfig::instance().getJsonStream("PRODUCT_LINE_CONFIG");
+		boost::property_tree::ptree product_line;
+		boost::property_tree::read_json(product_line_stream, product_line);
+		const int max_step = product_line.get<int>("MAX_PRODUCT_COUNT_STEP", 1);
+		m_reject_product_count_jump =
+			product_line.get<bool>("IS_ENABLE_PRODUCT_COUNT_JUMP_REJECT", true);
+		if (max_step > 0)
+		{
+			m_max_product_count_step = max_step;
+		}
+		else
+		{
+			LogWARNING << "MAX_PRODUCT_COUNT_STEP must be positive, using " << m_max_product_count_step;
+		}
 		m_iTotalCaptureTimes  = CustomizedJsonConfig::instance().getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(m_iLogicId);
 }
 
@@ -84,7 +103,7 @@ int AppDetector::getSignalByPurgeMode(const bool bIsResultOK)
 }
 
 //往PLC发送剔除信号
-bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vector<ClassificationResult>& vDefectResults)
+bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 {
 	//mock视频默认不发信号，如果要发信号，可以在配置文件开启
 	if (m_pBoard->getViewCamera(0)->deviceName().substr(0, 4) == "Mock")
@@ -109,32 +128,10 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK, const std::vecto
 	const int iNGData = CustomizedJsonConfig::instance().get<int>("PLC_MODBUS_TCP_NG_RESULT_VALUE");//NG信号数值
 	const int iResultData = (purgeSignal == (int)PLCSinal::OK) ? iOKData : iNGData;//发送数据
 
-	// 如果由UI合并剔除信号，最后经 merge_server 发送合并信号
+	// merge 模式只从逐帧检测流程发送结果，异常清理不会伪造一帧 NG。
 	if (bIsUiCombineSignal && bIsUseMergeServer)
 	{
-		// 往合并UI发送检测结果数据
-		string sIPU = CustomizedJsonConfig::instance().get<string>("PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG.IPU");
-		const string sIPC = sIPU.substr(sIPU.find_first_of("0123456789"), 1);
-		// 初始化自定义 web server
-		const string sIP = CustomizedJsonConfig::instance().get<string>("CUSTOM_WEB_SERVER_IP");
-		const int iPort = CustomizedJsonConfig::instance().get<int>("CUSTOM_WEB_SERVER_PORT");
-		// m_pCustomWebServer = std::make_shared<AppCustomizedWebServer>(sIP, iPort);
-		AppCustomizedWebServer customWebServer = AppCustomizedWebServer(sIP, iPort);
-		bool b_isValided = customWebServer.isVailded();
-		if (!b_isValided)
-		{
-			LogERROR << "extern: Board[" << boardID << "] init customized web server failed!";
-		}
-
-		if (customWebServer.postResultData(sIPC, boardID, m_iLogicId, m_iPlcProductNumber, iResultData, m_bIsMesSendData, vDefectResults))
-		{
-			LogINFO << "extern: Board[" << boardID << "] custom webserver post result data sucessful!";
-		}
-		else
-		{
-			LogERROR << "extern: Board[" << boardID << "] custom webserver post result data failed!";
-			return false;
-		}
+		return true;
 	}
 	else  // 通用模式：单个board发送结果信号，由PLC自行合并
 	{
@@ -257,38 +254,61 @@ bool AppDetector::purgeBoardResult(const std::vector<std::vector<ClassificationR
 		m_vTotalResult.clear();
 	}
 
-	//step0:merge all target result
-	const bool bIsEnable =  CustomizedJsonConfig::instance().get<bool>("IS_COUNT_MULTI_DEFECTS_PER_TARGET");
-	if(!bIsEnable)
+	// 当前帧只用于逐帧上报，累计结果仍用于本机界面和报表。
+	auto &config = CustomizedJsonConfig::instance();
+	const bool merge_enabled = config.get<bool>("IS_USE_MERGE_SERVER") &&
+		config.get<bool>("IS_UI_COMBINE_RESULT_SIGNAL");
+	std::vector<ClassificationResult> frame_results;
+	if (config.get<bool>("IS_COUNT_MULTI_DEFECTS_PER_TARGET"))
 	{
-		const int viewNum = result.size();
-		for(int i = 0; i != viewNum; ++ i)
-		{		
-			const int targetNum = result[i].size();
-			for(int j = 0; j != targetNum; ++j)
+		const auto workflow = std::dynamic_pointer_cast<AppWorkflow>(m_workflows.at(0));
+		for (const auto &defect : workflow->getDefects())
+		{
+			frame_results.push_back(defect.first);
+		}
+	}
+	else
+	{
+		for (const auto &targets : result)
+		{
+			for (const auto target : targets)
 			{
-				//m_vTotalResult.emplace_back(convertDefectType(result[i][j]));
-				m_vTotalResult.emplace_back(result[i][j]);
+				if (target != ClassifierResultConstant::Good)
+				{
+					frame_results.push_back(target);
+				}
 			}
 		}
 	}
-	else//单target统计多瑕疵
-	{
-		const map<int, int> &mapDefects = dynamic_pointer_cast<AppWorkflow>(m_workflows[0])->getDefects();
-		for(const auto &iter : mapDefects)
-		{
-			//m_vTotalResult.emplace_back(convertDefectType(iter.first));
-			m_vTotalResult.emplace_back(iter.first);
-		}
 
-		if(m_vTotalResult.size() == 0)
+	if (m_iCaptureTimes > 0 && m_iCaptureTimes <= m_iTotalCaptureTimes)
+	{
+		m_vTotalResult.insert(m_vTotalResult.end(), frame_results.begin(), frame_results.end());
+		const bool mock = m_pBoard->getViewCamera(0)->deviceName().compare(0, 4, "Mock") == 0;
+		if (merge_enabled && (!mock || config.get<bool>("IS_ENABLE_SEND_SIGNAL_IN_MOCK_VIDEO")))
 		{
-			m_vTotalResult.emplace_back((int)ClassifierResultConstant::Good);
+			const std::string ipu = config.get<std::string>("PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG.IPU");
+			// 跳码是通信异常，实际帧仍完成检测并上报 NG。
+			const int signal = m_frame_product_count_jump ? static_cast<int>(PLCSinal::NG) :
+				getSignalByPurgeMode(frame_results.empty());
+			const int value = config.get<int>(signal == static_cast<int>(PLCSinal::OK) ?
+				"PLC_MODBUS_TCP_OK_RESULT_VALUE" : "PLC_MODBUS_TCP_NG_RESULT_VALUE");
+			if (!AppCustomizedWebServer::PostFrameResult(
+			        ipu.substr(ipu.find_first_of("0123456789"), 1), m_pBoard->boardId(), m_iLogicId,
+			        m_iPlcProductNumber, m_iCaptureTimes, value))
+			{
+				LogERROR << "Board[" << m_pBoard->boardId() << "] unable to queue result for product "
+				         << m_iPlcProductNumber << ", logic " << m_iLogicId << ", frame " << m_iCaptureTimes;
+			}
 		}
 	}
 
 	if(m_iCaptureTimes == m_iTotalCaptureTimes)
 	{
+		if (m_vTotalResult.empty())
+		{
+			m_vTotalResult.push_back(ClassifierResultConstant::Good);
+		}
 		//step1: send data to UI
 		if(needCalculateResult)
 		{
@@ -303,7 +323,7 @@ bool AppDetector::purgeBoardResult(const std::vector<std::vector<ClassificationR
 		// 记录生产信息
 		recordProductResultData(m_vTotalResult);	
 		//step3:send signal to PLC
-		ret = sendResultSignalToPLC(bIsOK, m_vTotalResult);
+		ret = sendResultSignalToPLC(bIsOK);
 
 		m_vTotalResult.clear();
 	}
@@ -346,11 +366,13 @@ bool AppDetector::reconfigParameters(const int currentRunStatus)
 
 	for(const auto &iter : m_workflows)
 	{
-		if(!dynamic_pointer_cast<AppWorkflow>(iter)->reconfigParameters(currentRunStatus))
+		const auto workflow = std::dynamic_pointer_cast<AppWorkflow>(iter);
+		workflow->setTotalCaptureTimes(m_iTotalCaptureTimes);
+		if (!workflow->reconfigParameters(currentRunStatus))
 		{
 			return false;
 		}
-		dynamic_pointer_cast<AppWorkflow>(iter)->setCaptureImageTimes((int)CaptureImageTimes::UNKNOWN_TIMES);
+		workflow->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 	}
 
 	return true;
@@ -412,78 +434,20 @@ int AppDetector::getProductCountSequence()
 		return (int)ProdCountSequence::UNKNOWN;
 	}
 
-	// step3: 判断
-	const int iDelta = iCurrentProductCount - m_iPreProductCount;
-	if (0 == iDelta)
+	const int delta = iCurrentProductCount - m_iPreProductCount;
+	if (delta == 0)
 	{
-		return (int)ProdCountSequence::SAME;
+		return static_cast<int>(ProdCountSequence::SAME);
 	}
-	else if (1 == iDelta)
-	{
-		return (int)ProdCountSequence::ADJANCENT;
-	}
-	else if (iDelta >= 2)
-	{
-		return (int)ProdCountSequence::JUMP;
-	}
-	else
-	{
-		return (int)ProdCountSequence::UNKNOWN;
-	}
-
-	return (int)ProdCountSequence::UNKNOWN;
+	return static_cast<int>(delta <= m_max_product_count_step ?
+		ProdCountSequence::ADJANCENT : ProdCountSequence::JUMP);
 }
 
-void AppDetector::setCaptueImageTimesBySignal()
+bool AppDetector::markProductCountJump(const int sequence)
 {
-	const int boardID = m_pBoard->boardId();
-	const int iSequence = getProductCountSequence();
-	if(m_iTotalCaptureTimes > 1) // 大于一次拍照
-	{
-		LogDEBUG << "Board[" << boardID << "] m_iCaptureTimes: " << m_iCaptureTimes << ", iSequence: " << (int)iSequence;  // wuboshun
-		if(m_iCaptureTimes == (int)CaptureImageTimes::UNKNOWN_TIMES || m_iCaptureTimes == m_iTotalCaptureTimes)
-		{
-			int value = 0;
-			const int address = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS").at(m_iLogicId);
-			bool bRet = dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->readRegister(address, value);
-			LogINFO << "extern: Board[" << boardID << "] read input data for first image capture signal:" << value << " from PLC register address:" << address << ", sequence: " << iSequence << ", return:" << bRet;
-			LogDEBUG << "Board[" << boardID << "] bRet: " << bRet << ", value: " << value;  // wuboshun
-			if(bRet && value == 1 && ((int)ProdCountSequence::UNKNOWN == iSequence || (int)ProdCountSequence::ADJANCENT == iSequence))
-			{
-				LogINFO << "extern: Board[" << boardID << "] read input data for first image capture signal:" << value << " from PLC register address:" << address;
-				m_iCaptureTimes = (int)CaptureImageTimes::FIRST_TIMES;
-			}
-			else
-			{
-				m_iCaptureTimes = (int)CaptureImageTimes::UNKNOWN_TIMES;
-				LogERROR << "extern: Board[" << boardID << "] maybe first capture times but not! capture signal:" << value;
-			}
-		}
-		else if(m_iCaptureTimes == (int)CaptureImageTimes::FIRST_TIMES && m_iCaptureTimes < m_iTotalCaptureTimes 
-				&& ((int)ProdCountSequence::UNKNOWN == iSequence || (int)ProdCountSequence::SAME == iSequence))
-		{
-			m_iCaptureTimes = (int)CaptureImageTimes::SECOND_TIMES;
-		}
-		else if(m_iCaptureTimes == (int)CaptureImageTimes::SECOND_TIMES && m_iCaptureTimes < m_iTotalCaptureTimes 
-				&& ((int)ProdCountSequence::UNKNOWN == iSequence || (int)ProdCountSequence::SAME == iSequence))
-		{
-			m_iCaptureTimes = (int)CaptureImageTimes::THIRD_TIMES;
-		}
-		else
-		{
-			m_iCaptureTimes = (int)CaptureImageTimes::UNKNOWN_TIMES;
-			LogERROR << "extern: Board[" << boardID << "] maybe second or third capture times but not!";
-		}
-	}
-	else
-	{
-		m_iCaptureTimes = (int)CaptureImageTimes::FIRST_TIMES;
-	}
-
-	for (const auto &itr : m_workflows)
-	{
-		dynamic_pointer_cast<AppWorkflow>(itr)->setCaptureImageTimes(m_iCaptureTimes);
-	}
+	m_frame_product_count_jump = m_reject_product_count_jump &&
+		sequence == static_cast<int>(ProdCountSequence::JUMP);
+	return m_frame_product_count_jump;
 }
 
 bool AppDetector::setCaptureSequence(const int captureTimes)
@@ -508,10 +472,8 @@ bool AppDetector::setCaptureSequence(const int captureTimes)
 bool AppDetector::updateSurfaceContext()
 {
 	auto &config = CustomizedJsonConfig::instance();
-	const int boardId = m_pBoard->boardId();
-	const int defaultLogicId = config.getVector<int>("BOARD_APP_TO_LOGIC").at(boardId);
 	const auto addresses = config.getVector<int>("PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS");
-	const int address = addresses.at(defaultLogicId);
+	const int address = addresses.at(defaultLogicId());
 	int surface = 0;
 	auto plc = dynamic_pointer_cast<AppIoManagerPLC>(ioManager());
 	if (!plc || address < 0 || !plc->readRegister(address, surface))
@@ -523,11 +485,12 @@ bool AppDetector::updateSurfaceContext()
 	{
 		return m_hasSurfaceContext && m_iCaptureTimes > 0 && m_iCaptureTimes < m_iTotalCaptureTimes;
 	}
-	if (surface < 1 || surface > 3)
+	if (surface < 1 || static_cast<std::size_t>(surface) > m_logic_ids.size())
 	{
 		return false;
 	}
-	const int logicId = defaultLogicId + surface - 1;
+	// PLC 面类型从 1 开始，列表顺序由工位配置定义。
+	const int logicId = m_logic_ids.at(surface - 1);
 	const int total = config.getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(logicId);
 	if (!plc->writeRegister(address, 0))
 	{

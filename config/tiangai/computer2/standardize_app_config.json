@@ -49,7 +49,11 @@
       "defect43": "44",
       "defect44": "45",
       "defect45": "46",
-      "defect46": "47"
+      "defect46": "47",
+      "defect47": "48",
+      "defect48": "49",
+      "defect49": "50",
+      "defect50": "51"
     },
     "Comments": {
       "defect1": "Mixed class",
@@ -97,7 +101,11 @@
       "defect43": "Long edge adhesive residue",
       "defect44": "Long edge damage",
       "defect45": "Long edge protective film defect",
-      "defect46": "Outer short side protective film defect"
+      "defect46": "Outer short side protective film defect",
+      "defect47": "Reserved 47",
+      "defect48": "Reserved 48",
+      "defect49": "Reserved 49",
+      "defect50": "Reserved 50"
     },
     "DetectorToCategory": [
       [

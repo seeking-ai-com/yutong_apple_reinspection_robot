@@ -87,7 +87,14 @@ private:
 
 	std::shared_ptr<ThreadPool> m_pWorkerThread;
 
+	std::vector<std::vector<int>> m_board_logic_ids; ///< 各物理相机的逻辑面列表，启动时校验。
 	bool initProductLine();
+	/**
+	 * @brief 加载各物理相机的逻辑面列表，并校验其与拍照、PLC 配置一致。
+	 * @param board_count 产品线配置中的物理相机数。
+	 * @return 工位与逻辑面配置齐全并且有效时返回 true。
+	 */
+	bool LoadBoardLogicIds(std::size_t board_count);
 	bool initTargetMarginInBoard(const int boardId);
 	bool initBoardParameters(const int boardId);
 
