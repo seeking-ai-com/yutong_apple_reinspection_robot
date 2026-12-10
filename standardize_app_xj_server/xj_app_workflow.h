@@ -82,6 +82,7 @@ private:
 	int m_iSaveImageType; //0-保存全部， 1-保存NG， 2-不保存
 	int m_purgeMode;//0-正常剔除， 1-全部OK， 2-全部NG, 3-OK-NG交替
 	int m_runMode;//0-检测  1-空跑
+	bool m_parameters_ready = false;  ///< 当前运行模式的算法参数已初始化。
 	std::vector<cv::Mat> m_vTargeImages;
 
 	// 统计QR码成功率
@@ -103,7 +104,12 @@ private:
 
 	bool initCameraParams(const int currentRunStatus);    // 从数据库/配置文件中初始化相机曝光、增益等设置
 	bool initParamsA(stConfigParamsA &stParamsA, const int currentRunStatus);
-	bool initParamsB(stConfigParamsB &stParamsB, const int currentRunStatus);
+	/**
+	 * @brief 读取工控机算法配置和空跑模型初始化开关。
+	 * @param stParamsB 输出算法参数。
+	 * @return 配置读取成功时返回 true。
+	 */
+	bool initParamsB(stConfigParamsB& stParamsB);
 	/**
 	 * @brief 读取当前逻辑面的局部类别到工控机类别的映射。
 	 * @param logic_id 当前检测面的逻辑编号。

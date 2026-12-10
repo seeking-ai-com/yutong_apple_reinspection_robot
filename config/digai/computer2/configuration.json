@@ -1156,6 +1156,14 @@
     -1,
     -1
   ],
+  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
   "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
   "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
   "BOARD_APP_TO_LOGIC": [
@@ -1389,7 +1397,8 @@
     "QR_AREA_THRESHOLD": 10000,
     "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
     "IS_CHECK_A_ENHANCE_DETECT": 0,
-    "IS_ENABLE_TRADITIONAL_DETECTION": 0
+    "IS_ENABLE_TRADITIONAL_DETECTION": 0,
+    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
@@ -1655,22 +1664,14 @@
     "DIGAI_BAOHUMO_MODEL_PATH": "./models/digai/A1baohumo.engine",
     "A_PHOTOMETRIC_STEREO_RESULT_TYPE": "none",
     "IPU": "DI2",
-    "MODEL_PATH_LOGIC0": "./models/digai/A1_6.engine",
-    "MODEL_PATH_LOGIC1": "./models/digai/lengbian_5_10.engine",
-    "MODEL_PATH_LOGIC2": "./models/digai/waiduan_8.engine",
-    "MODEL_PATH_LOGIC3": "./models/digai/A1_6.engine",
-    "MODEL_PATH_LOGIC4": "./models/digai/lengbian_5_10.engine",
-    "MODEL_PATH_LOGIC5": "./models/digai/waiduan_8.engine",
+    "MODEL_PATH_LOGIC0": "./models/digai/A1.engine",
+    "MODEL_PATH_LOGIC1": "./models/digai/lengbian.engine",
+    "MODEL_PATH_LOGIC2": "./models/digai/waiduan.engine",
+    "MODEL_PATH_LOGIC3": "./models/digai/A1.engine",
+    "MODEL_PATH_LOGIC4": "./models/digai/lengbian.engine",
+    "MODEL_PATH_LOGIC5": "./models/digai/waiduan.engine",
     "A_ENHANCE_MODEL_PATH": "./models/digai/A1_enhance.engine"
   },
-  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
-    -1,
-    -1,
-    -1,
-    -1,
-    -1,
-    -1
-  ],
   "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
   "POST_FRAME_RESULT_TIMEOUT_MS": 500
 }

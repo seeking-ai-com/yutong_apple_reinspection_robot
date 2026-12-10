@@ -27,19 +27,16 @@ XJAppAlgorithm::~XJAppAlgorithm()
     }
 }
 
-bool XJAppAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &stParamsB)
+bool XJAppAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& stParamsB)
 {
-    XJAlgorithm *pXJAlgorithm = (XJAlgorithm *)m_pBase;
-    return pXJAlgorithm && pXJAlgorithm->init(stParamsA, stParamsB);
+    auto* algorithm = static_cast<XJAlgorithm*>(m_pBase);
+    return algorithm && algorithm->init(stParamsA, stParamsB);
 }
 
-void XJAppAlgorithm::setContext(const int logicId)
+bool XJAppAlgorithm::setContext(int logicId)
 {
-    XJAlgorithm *pXJAlgorithm = (XJAlgorithm *)m_pBase;
-    if (pXJAlgorithm)
-    {
-        pXJAlgorithm->setContext(logicId);
-    }
+    auto* algorithm = static_cast<XJAlgorithm*>(m_pBase);
+    return algorithm && algorithm->setContext(logicId);
 }
 
 std::vector<std::vector<int>> XJAppAlgorithm::detectAnalyze(const cv::Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations)

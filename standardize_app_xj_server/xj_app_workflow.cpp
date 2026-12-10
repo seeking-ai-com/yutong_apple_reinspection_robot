@@ -58,9 +58,10 @@ void AppWorkflow::setLogicContext(const int logicId)
 	}
 	m_logicId = logicId;
 	refreshDefectMapping(logicId);
-	if (m_pAlgorithm)
+	if (m_parameters_ready && !m_pAlgorithm->setContext(logicId))
 	{
-		m_pAlgorithm->setContext(logicId);
+		m_parameters_ready = false;
+		LogERROR << "Board[" << boardId() << "] failed to apply logicId " << logicId;
 	}
 }
 
@@ -305,7 +306,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 	return true;
 }
 
-bool AppWorkflow::initParamsB(stConfigParamsB &stParamsB, const int currentRunStatus)
+bool AppWorkflow::initParamsB(stConfigParamsB& stParamsB)
 {
 	//intial params from configurantion.json file
 	ptree fParams;
@@ -317,6 +318,18 @@ bool AppWorkflow::initParamsB(stConfigParamsB &stParamsB, const int currentRunSt
 		const string sKey = param.first;
 		const float fValue = stof(param.second.data());
 		stParamsB.fParams[sKey] = fValue;
+	}
+	// 检测模式必须加载模型，空跑模式才使用配置值。
+	const auto init_models = stParamsB.fParams.find("IS_INIT_MODELS_IN_EMPTY_RUN_MODE");
+	if (init_models == stParamsB.fParams.end() ||
+	    (init_models->second != 0.0f && init_models->second != 1.0f))
+	{
+		LogERROR << "IS_INIT_MODELS_IN_EMPTY_RUN_MODE must be 0 or 1 in " << sNodeName1;
+		return false;
+	}
+	if (m_runMode != static_cast<int>(RunMode::RUN_EMPTY))
+	{
+		init_models->second = 1.0f;
 	}
 
 	ptree strParams;
@@ -479,6 +492,7 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 
 bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 {
+	m_parameters_ready = false;
 	// 是否需要加载带工程名的配置文件
 	if (CustomizedJsonConfig::instance().get<bool>("IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME")) {
 		std::string sProd = (currentRunStatus == (int)RunStatus::PRODUCT_RUN) ? RunningInfo::instance().GetProductionInfo().GetCurrentProd() : RunningInfo::instance().GetTestProductionInfo().GetCurrentProd();
@@ -554,18 +568,19 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 
 	stConfigParamsA stParamsA{};
 	stConfigParamsB stParamsB{};
-	if(!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB, currentRunStatus))
+	if (!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB))
 	{
 		LogERROR << "Board[" << boardId() <<  "] failed to initial app params";
 		return false;
 	}
 
-	if(!m_pAlgorithm || !m_pAlgorithm->init(stParamsA, stParamsB))
+	if (!m_pAlgorithm || !m_pAlgorithm->init(stParamsA, stParamsB))
 	{
 		LogERROR << "Board[" << boardId() <<  "] failed to initial agorithm params";
 		return false;
 	}
 
+	m_parameters_ready = true;
 	m_iQRTotalNums = 0;
 	m_iQROKNums = 0;
 	
@@ -575,6 +590,12 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 
 bool AppWorkflow::imagePreProcess()
 {
+	// 重载失败后阻止使用部分初始化的算法参数或模型。
+	if (!m_parameters_ready)
+	{
+		return false;
+	}
+
 	// extract frame into image in targets of the view
 	shared_ptr<View> pView = getView();
 	if (pView == nullptr || !pView->isValid() || m_workflowImage.empty())

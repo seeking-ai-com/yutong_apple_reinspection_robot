@@ -1736,6 +1736,15 @@
     -1,
     -1
   ],
+  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
   "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
   "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
   "BOARD_APP_TO_LOGIC": [
@@ -2104,7 +2113,8 @@
     "ERDUO2_ROI_OFFSET_W_SCALE_CAM3_PIC3": 360,
     "ERDUO2_ROI_OFFSET_Y_SCALE_CAM3_PIC3": 1000,
     "IS_ENABLE_PINGKA_COLOR_SPOT_CV": 0,
-    "IS_ENABLE_TRADITIONAL_DETECTION": 0
+    "IS_ENABLE_TRADITIONAL_DETECTION": 0,
+    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
@@ -2413,26 +2423,17 @@
     "TIAOXINGMA_IMAGE_PATH": "./template/tiangai/2.png",
     "LOGO_IMAGE_PATH_CAM1": "./template/tiangai/3.png",
     "LOGO_IMAGE_PATH_CAM2": "./template/tiangai/3.png",
-    "MODEL_PATH_LOGIC0": "./models/tiangai/pingka_3.engine",
-    "MODEL_PATH_LOGIC1": "./models/tiangai/waichang_1.engine",
-    "MODEL_PATH_LOGIC2": "./models/tiangai/waichang_1.engine",
-    "MODEL_PATH_LOGIC3": "./models/tiangai/neichang_4.engine",
-    "MODEL_PATH_LOGIC4": "./models/tiangai/neichang_4.engine",
-    "MODEL_PATH_LOGIC5": "./models/tiangai/neiduan_7.engine",
-    "MODEL_PATH_LOGIC6": "./models/tiangai/neiduan_7.engine",
+    "MODEL_PATH_LOGIC0": "./models/tiangai/pingka.engine",
+    "MODEL_PATH_LOGIC1": "./models/tiangai/waichang.engine",
+    "MODEL_PATH_LOGIC2": "./models/tiangai/waichang.engine",
+    "MODEL_PATH_LOGIC3": "./models/tiangai/neichang.engine",
+    "MODEL_PATH_LOGIC4": "./models/tiangai/neichang.engine",
+    "MODEL_PATH_LOGIC5": "./models/tiangai/neiduan.engine",
+    "MODEL_PATH_LOGIC6": "./models/tiangai/neiduan.engine",
     "CHARACTER_IMAGE_PATH_CAM2": "./template/tiangai/1.png",
     "CHARACTER_IMAGE_PATH_CAM3": "./template/tiangai/1.png",
     "COLOR_SPOT_CONFIG_ROOT": "/opt/config/color_spot"
   },
-  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
-    -1,
-    -1,
-    -1,
-    -1,
-    -1,
-    -1,
-    -1
-  ],
   "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
   "POST_FRAME_RESULT_TIMEOUT_MS": 500
 }

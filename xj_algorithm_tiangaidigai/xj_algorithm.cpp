@@ -89,12 +89,24 @@ XJAlgorithm::~XJAlgorithm()
 {
 }
 
-
-bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &stParamsB)
+bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& stParamsB)
 {
+    const auto init_models = stParamsB.fParams.find("IS_INIT_MODELS_IN_EMPTY_RUN_MODE");
+    if (init_models == stParamsB.fParams.end())
+    {
+        LogERROR << "Board[" << stParamsA.boardId << "] missing IS_INIT_MODELS_IN_EMPTY_RUN_MODE";
+        return false;
+    }
     m_stParamsA = stParamsA;
     m_stParamsB = stParamsB;
+    m_initialize_models = init_models->second != 0.0f;
+    m_tensortRtInfer.reset();
     m_logicInferEngines.clear();
+    if (!m_initialize_models)
+    {
+        // 免模型空跑使用工控机配置里的阈值，避免访问模型目录。
+        m_stParamsB.fParams["IS_USE_MODEL_CONFIG"] = 0.0f;
+    }
     m_logic_thresholds.clear();
     // if(!(m_stParamsA.boardId==0||m_stParamsA.boardId==1)){return true;}
     ft2->loadFontData("/opt/app/simhei.ttf",0);
@@ -109,8 +121,9 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
     for (const int logic_id : stParamsA.logicIds)
     {
         m_stParamsA.logicId = logic_id;
-        const std::string model_path = getLayeredModelPath();
-        if (!loadLogicEngine(logic_id, model_path) || !reloadDefectThresholds(model_path))
+        const std::string model_path = m_initialize_models ? getLayeredModelPath() : std::string();
+        if ((m_initialize_models && !loadLogicEngine(logic_id, model_path)) ||
+            !reloadDefectThresholds(model_path))
         {
             return false;
         }
@@ -118,7 +131,10 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
             std::make_pair(std::move(m_vMinDefectProb), std::move(m_vMinDefectArea)));
     }
     // 机器人相机的首个逻辑面是 A 面，辅助资源初始化总是使用该面。
-    setContext(stParamsA.logicIds.front());
+    if (!setContext(stParamsA.logicIds.front()))
+    {
+        return false;
+    }
 
     if(!reloadColorSpotDetectors())
     {
@@ -128,16 +144,18 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
     // 工艺确认前只执行主检测模型，产品库中的旧传统检测开关仍保留。
     const bool traditional_enabled = m_stParamsB.fParams.at("IS_ENABLE_TRADITIONAL_DETECTION") > 0;
     const bool productChanged = m_sProductName != m_stParamsA.sProductName;
-    const bool useMianZhiEmbedding = traditional_enabled && m_stParamsB.strParams.at("IPU") == "TIAN2"
-        && !m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO")
-        && isSurfaceCamera("A")
-        && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO)));
+    const bool useMianZhiEmbedding =
+        m_initialize_models && traditional_enabled && m_stParamsB.strParams.at("IPU") == "TIAN2" &&
+        !m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO") && isSurfaceCamera("A") &&
+        bool(m_stParamsA.fParams.at(static_cast<int>(
+            m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_MIANZHIHUNLIAO
+                                     : FloatParamIndex::RIGHT_IS_CHECK_MIANZHIHUNLIAO)));
 
     if (traditional_enabled && productChanged)
     {
         const int inputChannel = 3;
 
-        if(m_stParamsB.strParams.at("IPU") == "TIAN2")
+        if (m_initialize_models && m_stParamsB.strParams.at("IPU") == "TIAN2")
         {
             if(m_stParamsB.fParams.at("IS_CHECK_MIANZHIHUNLIAO"))
             {
@@ -178,7 +196,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
             }
         }
 
-        if(m_stParamsB.strParams.at("IPU") == "DI2")
+        if (m_initialize_models && m_stParamsB.strParams.at("IPU") == "DI2")
         {
             if(isSurfaceCamera("A") && bool(m_stParamsA.fParams.at(static_cast<int>(m_stParamsA.boardId == 0 ? FloatParamIndex::IS_CHECK_BAOHUMO : FloatParamIndex::RIGHT_IS_CHECK_BAOHUMO))))//相机1
             {
@@ -228,9 +246,6 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
                 resize(m_templateTiaoxingmaImage, m_templateTiaoxingmaImage, Size(0, 0), scale, scale);
             }
         }
-
-        cout << "board[" << m_stParamsA.boardId << "] initial model sucessufully" << endl;
-        m_sProductName = m_stParamsA.sProductName;
     }
 
     // 外短辅助资源按物理相机预载，逻辑面切换时与 A 面资源各自独立。
@@ -238,7 +253,8 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
     {
         const auto film_flag = m_stParamsA.boardId == 0 ?
             FloatParamIndex::CAM0_IS_CHECK_TIANGAI_BAOHUMO : FloatParamIndex::CAM1_IS_CHECK_TIANGAI_BAOHUMO;
-        if (!m_outer_short_film_engine && m_stParamsA.fParams.at(static_cast<int>(film_flag)))
+        if (m_initialize_models && !m_outer_short_film_engine &&
+            m_stParamsA.fParams.at(static_cast<int>(film_flag)))
         {
             const int boHuMoInputWidth = CLASS_WIDTH;
             const int boHuMoInputHeight = CLASS_HEIGHT;
@@ -270,7 +286,7 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
         }
     }
 
-    if(!reloadAEnhanceModel(productChanged))
+    if (m_initialize_models && !reloadAEnhanceModel(productChanged))
     {
         return false;
     }
@@ -286,48 +302,65 @@ bool XJAlgorithm::init(const stConfigParamsA &stParamsA, const stConfigParamsB &
         }
     }
 
-    if (active_logic != m_stParamsA.logicId)
+    // 初始化完共用和 A 面资源后恢复当前工作面。
+    if (active_logic != m_stParamsA.logicId && !setContext(active_logic))
     {
-        // 初始化完共用和 A 面资源后恢复当前工作面。
-        setContext(active_logic);
+        return false;
     }
-
+    // 空跑不能把当前产品记为模型已加载，否则切回检测时会漏载辅助模型。
+    if (m_initialize_models && traditional_enabled)
+    {
+        m_sProductName = m_stParamsA.sProductName;
+    }
+    if (!m_initialize_models)
+    {
+        LogINFO << "Board[" << stParamsA.boardId << "] empty run skips model initialization";
+    }
     return true;
 }
 
-void XJAlgorithm::setContext(const int logicId)
+bool XJAlgorithm::setContext(int logicId)
 {
-    m_stParamsA.logicId = logicId;
-    const auto iter = m_logicInferEngines.find(logicId);
-    if (iter == m_logicInferEngines.end())
+    const auto engine = m_logicInferEngines.find(logicId);
+    if (m_initialize_models && engine == m_logicInferEngines.end())
     {
-        throw std::runtime_error("logicId engine is not loaded: " + std::to_string(logicId));
+        LogERROR << "Board[" << m_stParamsA.boardId << "] engine missing for logicId " << logicId;
+        return false;
     }
-    m_tensortRtInfer = iter->second;
 
     const auto &categories = m_stParamsB.vecFParams.at("NUM_CATEGORY");
     const auto &roiX = m_stParamsB.vecFParams.at("ROI_OFFSET_X");
     const auto &roiY = m_stParamsB.vecFParams.at("ROI_OFFSET_Y");
     const auto &roiW = m_stParamsB.vecFParams.at("ROI_WIDTH");
     const auto &roiH = m_stParamsB.vecFParams.at("ROI_HEIGHT");
+    const auto& batch_sizes = m_stParamsB.vecFParams.at("MAX_BATCH_SIZE");
+    const auto thresholds = m_logic_thresholds.find(logicId);
     if (logicId < 0 || logicId >= static_cast<int>(categories.size()) ||
         logicId >= static_cast<int>(roiX.size()) || logicId >= static_cast<int>(roiY.size()) ||
-        logicId >= static_cast<int>(roiW.size()) || logicId >= static_cast<int>(roiH.size()))
+        logicId >= static_cast<int>(roiW.size()) || logicId >= static_cast<int>(roiH.size()) ||
+        logicId >= static_cast<int>(batch_sizes.size()) || thresholds == m_logic_thresholds.end())
     {
-        throw std::runtime_error("logicId parameters are incomplete: " + std::to_string(logicId));
+        LogERROR << "Board[" << m_stParamsA.boardId << "] incomplete parameters for logicId "
+                 << logicId;
+        return false;
     }
-    m_roiOffsetX = roiX[logicId];
-    m_roiOffsetY = roiY[logicId];
-    m_roiWidth = roiW[logicId];
-    m_roiHeight = roiH[logicId];
-    m_maxBatchSize = m_stParamsB.vecFParams.at("MAX_BATCH_SIZE").at(logicId);
-    const auto &thresholds = m_logic_thresholds.at(logicId);
-    m_vMinDefectProb = thresholds.first;
-    m_vMinDefectArea = thresholds.second;
+
+    m_stParamsA.logicId = logicId;
+    if (m_initialize_models)
+    {
+        m_tensortRtInfer = engine->second;
+    }
+    m_roiOffsetX = roiX.at(logicId);
+    m_roiOffsetY = roiY.at(logicId);
+    m_roiWidth = roiW.at(logicId);
+    m_roiHeight = roiH.at(logicId);
+    m_maxBatchSize = batch_sizes.at(logicId);
+    m_vMinDefectProb = thresholds->second.first;
+    m_vMinDefectArea = thresholds->second.second;
     m_vDisableDefectType.clear();
     // 多面相机切换后，沿用初始化时的模型总开关和类别开关。
     const auto model_enabled = m_stParamsA.fParams.find(logicId + 40);
-    for (int i = 0; i < categories[logicId]; ++i)
+    for (int i = 0; i < categories.at(logicId); ++i)
     {
         const auto enabled = m_stParamsA.fParams.find(logicId * 50 + 300 + i);
         if ((model_enabled != m_stParamsA.fParams.end() && model_enabled->second <= 0.0f) ||
@@ -336,6 +369,7 @@ void XJAlgorithm::setContext(const int logicId)
             m_vDisableDefectType.push_back(static_cast<float>(i));
         }
     }
+    return true;
 }
 
 bool XJAlgorithm::isAEnhanceCamera()

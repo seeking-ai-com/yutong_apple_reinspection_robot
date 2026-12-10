@@ -35,8 +35,19 @@ public:
     XJAlgorithm(std::map<int, float> &mapAutoUpdateParams);
     ~XJAlgorithm();
 
-    bool init(const stConfigParamsA &stParamsA, const stConfigParamsB &stParamsB);
-    void setContext(const int logicId);
+    /**
+     * @brief 初始化各逻辑面的参数，并按运行模式决定是否加载模型。
+     * @param stParamsA 产品和逻辑面参数。
+     * @param stParamsB 工控机算法配置。
+     * @return 初始化成功时返回 true。
+     */
+    bool init(const stConfigParamsA& stParamsA, const stConfigParamsB& stParamsB);
+    /**
+     * @brief 应用指定逻辑面的参数和已加载的模型。
+     * @param logicId 逻辑面编号。
+     * @return 逻辑面切换成功时返回 true。
+     */
+    bool setContext(int logicId);
     std::vector<std::vector<int>> detectAnalyze(const cv:: Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations);
 
 private:
@@ -122,6 +133,7 @@ private:
 	std::string m_sProductName;
 
     //深度学习tensorrt引擎
+    bool m_initialize_models = true;  ///< 当前运行模式是否要求加载和绑定推理模型。
     std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer;
     std::unordered_map<int, std::shared_ptr<xj::TensorrtEngineBase>> m_logicInferEngines;
     std::map<int, std::pair<std::vector<float>, std::vector<float>>> m_logic_thresholds; ///< 各逻辑面的置信度和面积阈值。

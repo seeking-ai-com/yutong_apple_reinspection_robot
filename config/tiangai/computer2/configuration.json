@@ -1250,6 +1250,14 @@
     -1,
     -1
   ],
+  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
   "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
   "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
   "BOARD_APP_TO_LOGIC": [
@@ -1483,7 +1491,8 @@
     "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
     "IS_CHECK_A_ENHANCE_DETECT": 0,
     "IS_ENABLE_A_COLOR_SPOT_CV": 0,
-    "IS_ENABLE_TRADITIONAL_DETECTION": 0
+    "IS_ENABLE_TRADITIONAL_DETECTION": 0,
+    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
@@ -1771,26 +1780,18 @@
     "TIAOXINGMA_IMAGE_PATH": "./template/tiangai/2.png",
     "LOGO_IMAGE_PATH": "./template/tiangai/3.png",
     "A_PHOTOMETRIC_STEREO_RESULT_TYPE": "none",
-    "MODEL_PATH_LOGIC0": "./models/tiangai/A1_6.engine",
-    "MODEL_PATH_LOGIC1": "./models/tiangai/lengbian_5_10.engine",
-    "MODEL_PATH_LOGIC2": "./models/tiangai/waiduan_8.engine",
-    "MODEL_PATH_LOGIC3": "./models/tiangai/A1_6.engine",
-    "MODEL_PATH_LOGIC4": "./models/tiangai/lengbian_5_10.engine",
-    "MODEL_PATH_LOGIC5": "./models/tiangai/waiduan_8.engine",
+    "MODEL_PATH_LOGIC0": "./models/tiangai/A1.engine",
+    "MODEL_PATH_LOGIC1": "./models/tiangai/lengbian.engine",
+    "MODEL_PATH_LOGIC2": "./models/tiangai/waiduan.engine",
+    "MODEL_PATH_LOGIC3": "./models/tiangai/A1.engine",
+    "MODEL_PATH_LOGIC4": "./models/tiangai/lengbian.engine",
+    "MODEL_PATH_LOGIC5": "./models/tiangai/waiduan.engine",
     "TIANGAI_BAOHUMO_MODEL_PATH": "./models/tiangai/tiangaibaohumo.engine",
     "LOGO_IMAGE_PATH_CAM1": "./template/tiangai/3.png",
     "LOGO_IMAGE_PATH_CAM2": "./template/tiangai/3.png",
     "COLOR_SPOT_CONFIG_ROOT": "/opt/config/color_spot",
     "A_ENHANCE_MODEL_PATH": "./models/tiangai/A1_enhance.engine"
   },
-  "PLC_MODBUS_TCP_CAMERA_WRITE_PRODCOUNT_REGISTER_ADDRESS": [
-    -1,
-    -1,
-    -1,
-    -1,
-    -1,
-    -1
-  ],
   "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
   "POST_FRAME_RESULT_TIMEOUT_MS": 500
 }
