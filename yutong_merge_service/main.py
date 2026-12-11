@@ -67,20 +67,30 @@ logger = logging.getLogger('uvicorn')
 
 SCHEDULE_TASK = None
 BLANK_IMG = Path('no_signal.webp').read_bytes()
-CUR_IPC_ID = 1
-CURRENT_IPC = f'ipc-{CUR_IPC_ID}'
-
 app = FastAPI()
 
 CONFIGURATION = json.loads(Path('configuration.json').read_text())
-ipc_conf = {
-    'ipc-0': {
-        'host':f'http://{CONFIGURATION.get("PC0_IP")}:8080',
-    },
-    'ipc-1': {
-        'host':f'http://{CONFIGURATION.get("PC1_IP")}:8080',
-    },
+camera_layout = CONFIGURATION['UISetting']['common']['computerToCamera']
+# PC_COUNT 只限制连接列表，IPC 编号仍按全线配置。
+pc_count = CONFIGURATION.get('PC_COUNT', -1)
+if type(pc_count) is not int or (pc_count != -1 and pc_count < 1):
+    raise ValueError("PC_COUNT must be -1 or a positive integer")
+configured_ips = {
+    i: ip.strip()
+    for i in range(len(camera_layout))
+    if (ip := CONFIGURATION.get(f'PC{i}_IP')) and isinstance(ip, str) and ip.strip()
 }
+active_ipc_ids = list(configured_ips)
+if pc_count != -1:
+    active_ipc_ids = active_ipc_ids[:pc_count]
+if not active_ipc_ids:
+    raise ValueError("At least one PC IP must be configured")
+ipc_conf = {
+    f'ipc-{i}': {'host': f'http://{configured_ips[i]}:8080'}
+    for i in active_ipc_ids
+}
+CUR_IPC_ID = 1 if 1 in active_ipc_ids else active_ipc_ids[0]
+CURRENT_IPC = f'ipc-{CUR_IPC_ID}'
 PC_DEFECT_NUM = CONFIGURATION['UISetting']['common']['defectNumber']
 
 CAMERAS_MAPPING = {
@@ -116,11 +126,10 @@ defectInformationsDict = OrderedDict()
 BOARD_APP_TO_LOGIC = CONFIGURATION['BOARD_APP_TO_LOGIC']
 LOGIC_CAPTURE_COUNTS = CONFIGURATION['LOGIC_CAPTURE_COUNTS']
 # 前置 IPC 提供必检面，机器人 IPC 按物理相机顺序对应左右手。
-PRECHECK_IPC, ROBOT_IPC = range(len(ipc_conf))
+PRECHECK_IPC, ROBOT_IPC = 0, 1
 ROBOT_HANDS = ('left', 'right')
 ROBOT_OPTIONAL_SURFACES = ('edge', 'short')
-camera_layout = CONFIGURATION['UISetting']['common']['computerToCamera']
-if not len(BOARD_APP_TO_LOGIC) == len(LOGIC_CAPTURE_COUNTS) == len(camera_layout) == len(ipc_conf):
+if not len(BOARD_APP_TO_LOGIC) == len(LOGIC_CAPTURE_COUNTS) == len(camera_layout) == ROBOT_IPC + 1:
     raise ValueError("BOARD_APP_TO_LOGIC and LOGIC_CAPTURE_COUNTS must match the IPC layout")
 for ipc_index, (boards, counts, cameras) in enumerate(zip(BOARD_APP_TO_LOGIC, LOGIC_CAPTURE_COUNTS, camera_layout)):
     if not boards or len(boards) != len(cameras) or any(not isinstance(ids, list) or not ids for ids in boards):
@@ -137,6 +146,7 @@ if (len(robot_boards) != len(ROBOT_HANDS) or
 PRECHECK_SOURCES = {(PRECHECK_IPC, logic_id) for ids in BOARD_APP_TO_LOGIC[PRECHECK_IPC] for logic_id in ids}
 product_result_states = OrderedDict()
 pending_hand_requests = {}
+last_logged_wait = {}
 CUR_PRODUCTCOUNT_ID = -1
 # 每侧的 Modbus 地址和扫码配置集中声明，缺失时启动报错。
 HAND_CONFIG = {
@@ -252,6 +262,9 @@ def poll_scan_station(hand: str) -> None:
                 raise ValueError(f"Product {productcount} has results outside scan plan: {unexpected}")
             state['expected'].update(robot_sources)
             state['surface_writes'] = surface_writes
+            logger.info("[DEBUG PLC] Inspection plan hand=%s productcount=%s robot_logic_ids=%s optional_writes=%s",
+                        hand, productcount, sorted(logic_id for _, logic_id in robot_sources),
+                        surface_writes)
         elif HAND_CONFIG[hand]['required_source'] not in state['expected']:
             raise ValueError(f"Product {productcount} scan plan belongs to another robot module")
 
@@ -285,6 +298,10 @@ def accept_hand_request(hand: str) -> None:
     productcount = product_key(response.registers[0])
     with lock:
         pending_hand_requests[hand] = productcount
+        state = product_result_states.get(productcount)
+        received = len(state['final']) if state is not None else 0
+    logger.info("[DEBUG PLC] PLC merge request hand=%s productcount=%s request_address=D%s received_frames=%s",
+                hand, productcount, address, received)
     # 先保留请求，收到最后一个检测结果后仍可按原产品号回写。
     response = plc_write_register(address, 0)
     if response.isError():
@@ -301,10 +318,16 @@ def write_ready_hand_result(hand: str) -> None:
         state = product_result_states.get(productcount)
         # PLC 请求可能早于算法结果。计划和扫码工位握手都完成后才能合并。
         if state is None or not state['scan_acknowledged']:
+            wait = (productcount, None)
+            if last_logged_wait.get(hand) != wait:
+                last_logged_wait[hand] = wait
+                logger.info("[DEBUG PLC] Waiting for inspection plan acknowledgment hand=%s productcount=%s",
+                            hand, productcount)
             return
         if HAND_CONFIG[hand]['required_source'] not in state['expected']:
             logger.error("PLC %s requested product %s from another robot module", hand, productcount)
             del pending_hand_requests[hand]
+            last_logged_wait.pop(hand, None)
             return
         # 每个应检面按配置展开为帧，选拍面未启用时不会产生应收帧。
         expected_frames = {
@@ -312,19 +335,32 @@ def write_ready_hand_result(hand: str) -> None:
             for ipc, logic_id in state['expected']
             for capture in range(1, LOGIC_CAPTURE_COUNTS[ipc][logic_id] + 1)
         }
-        if not expected_frames.issubset(state['final']):
+        missing = expected_frames.difference(state['final'])
+        if missing:
+            wait = (productcount, missing)
+            if last_logged_wait.get(hand) != wait:
+                last_logged_wait[hand] = wait
+                logger.info("[DEBUG PLC] Waiting for frames hand=%s productcount=%s received=%s/%s "
+                            "missing_frames(ipc,logicId,frame)=%s",
+                            hand, productcount, len(expected_frames) - len(missing), len(expected_frames),
+                            [(ipc + 1, logic_id, capture) for ipc, logic_id, capture in sorted(missing)])
             return
         ok_bool = all(state['final'][frame] == 1 for frame in expected_frames)
 
     result_value = 1 if ok_bool else 2
     message = (int(productcount) << 2) | result_value
     address = HAND_CONFIG[hand]['result_addr']
+    logger.info("[DEBUG PLC] Writing PLC result hand=%s productcount=%s address=D%s result=%s value=%s frames=%s",
+                hand, productcount, address, 'OK' if ok_bool else 'NG', message, len(expected_frames))
     response = plc_write_register(address, message)
     if response.isError():
         # 保留待回写请求，下轮重新尝试写同一产品的结果。
         raise RuntimeError(f"PLC {hand} result write failed at {address}: {response}")
+    logger.info("[DEBUG PLC] PLC result written hand=%s productcount=%s address=D%s value=%s",
+                hand, productcount, address, message)
     with lock:
         del pending_hand_requests[hand]
+        last_logged_wait.pop(hand, None)
         if state['written']:
             return
         state['written'] = True
@@ -630,6 +666,8 @@ def query_mes_for_product(qrcode: str, hand: str, productcount: str) -> Dict[str
 
 @app.get('/get_pc_status')
 async def get_pc_status():
+    if PRECHECK_IPC not in active_ipc_ids:
+        raise HTTPException(503, 'IPC1 is required for this endpoint')
     results = []
     urls = [ipc['host']+'/get_run_status' for ipc in ipc_conf.values()]
     async with ClientSession() as session:
@@ -674,6 +712,12 @@ async def get_pc_status():
 async def post_context_menu_func(
         context_menu_action: schemas.ContextMenuAction
     ):
+    if context_menu_action.func.startswith(('startIpu-', 'closeIpu-', 'restartIpu-')):
+        ipu = context_menu_action.func.rsplit('-', 1)[-1]
+        if f'ipc-{ipu}' not in ipc_conf:
+            raise HTTPException(404, 'IPC is not enabled')
+    if PRECHECK_IPC not in active_ipc_ids:
+        raise HTTPException(503, 'IPC1 is required for this endpoint')
     # for test only
     # ipc_conf = {
     #     'ipc-0': {
@@ -853,6 +897,8 @@ async def get_image(
     '''
     if CAMERAS_MAPPING.get(f'CAM{camera_id}') is None:
         return HTTPException(404, 'camera not found')
+    if CAMERAS_MAPPING[f'CAM{camera_id}']['ipc'] not in ipc_conf:
+        return Response(content=BLANK_IMG, media_type='image/webp')
     host:str = ipc_conf[CAMERAS_MAPPING[f'CAM{camera_id}']['ipc']]['host']
     host_camera_id = CAMERAS_MAPPING[f'CAM{camera_id}']['index']
     async with ClientSession() as session:
@@ -882,6 +928,8 @@ async def get_image_test(
     '''
     if CAMERAS_MAPPING.get(f'CAM{camera_id}') is None:
         return HTTPException(404, 'camera not found')
+    if CAMERAS_MAPPING[f'CAM{camera_id}']['ipc'] not in ipc_conf:
+        return Response(content=BLANK_IMG, media_type='image/webp')
     host:str = ipc_conf[CAMERAS_MAPPING[f'CAM{camera_id}']['ipc']]['host']
     host_camera_id = CAMERAS_MAPPING[f'CAM{camera_id}']['index']
     fps = 10
@@ -985,6 +1033,8 @@ async def get_history_ng():
     '''
     走马灯
     '''
+    if PRECHECK_IPC not in active_ipc_ids:
+        raise HTTPException(503, 'IPC1 is required for this endpoint')
     global CUR_PRODUCTCOUNT_ID
     global history_list
     global pre_list
@@ -1132,6 +1182,10 @@ async def post_colect_signals(SignalMsg: schemas.SignalMsg):
                     raise ValueError(f"Conflicting result for product {productcount}, frame {frame}")
                 return 0
             state['final'][frame] = result_value
+            received = len(state['final'])
+        logger.info("[DEBUG PLC] Frame received productcount=%s ipc=%s board=%s logicId=%s frame=%s result=%s received_frames=%s",
+                    productcount, ipc_index + 1, board_id, source[1], capture,
+                    'OK' if result_value == 1 else 'NG', received)
         return 0
     except Exception as error:
         logger.exception("Failed to accept detector result")
@@ -1209,6 +1263,8 @@ async def get_report_with_lot(
     '''
     查询报表
     '''
+    if PRECHECK_IPC not in active_ipc_ids:
+        raise HTTPException(503, 'IPC1 is required for this endpoint')
     iBoardKey = 0                     # 选择所有工位查询时，总数以iBoardKey工位的为准
     iDeltaMinutes = 10                # prod_no相同，但时间差超过iDeltaMinutes分钟时算新的记录
     iTimeout = 30                     # 查询超时时间
@@ -1347,6 +1403,8 @@ async def get_cameras(
     res:Dict[str, List[str]]  = { "cameras" : [] }
     if CAMERAS_MAPPING.get(f'CAM{board}') is None:
         return res
+    if CAMERAS_MAPPING[f'CAM{board}']['ipc'] not in ipc_conf:
+        return res
     async with ClientSession() as session:
         host:str = ipc_conf[CAMERAS_MAPPING[f'CAM{board}']['ipc']]['host']
         url = f"{host}/get_cameras?board={CAMERAS_MAPPING[f'CAM{board}']['index']}"
@@ -1357,8 +1415,11 @@ async def get_cameras(
 
 @app.on_event("startup")
 def startup_event():
-    threading.Thread(target=plc_result_request_worker, daemon=True).start()
     threading.Thread(target=defect_record_db_worker, daemon=True).start()
+    if len(active_ipc_ids) < len(camera_layout):
+        logger.info("Skipping PLC polling and QR listeners with only one IPC enabled")
+        return
+    threading.Thread(target=plc_result_request_worker, daemon=True).start()
     for hand, hand_config in HAND_CONFIG.items():
         if not hand_config['scan_enabled']:
             logger.info(f"QR scanning disabled for {hand} hand")
@@ -1612,4 +1673,4 @@ def simple_tcp_server(
 
 if __name__=="__main__":
     import uvicorn
-    uvicorn.run(app=app, host=CONFIGURATION["PC1_IP"], port=9010)
+    uvicorn.run(app=app, host=configured_ips[CUR_IPC_ID], port=9010)

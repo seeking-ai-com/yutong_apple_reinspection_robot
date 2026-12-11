@@ -2124,11 +2124,11 @@
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
-      2,
-      3,
-      3,
-      2,
-      2,
+      1,
+      1,
+      1,
+      1,
+      1,
       1,
       1
     ],
