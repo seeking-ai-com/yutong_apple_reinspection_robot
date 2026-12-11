@@ -1277,12 +1277,12 @@
     true
   ],
   "PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS": [
-    364,
-    364,
-    364,
-    365,
-    365,
-    365
+    368,
+    368,
+    368,
+    369,
+    369,
+    369
   ],
   "MOCK_VIDEO_PATH": "/opt/video/tiangai/",
   "MOCK_VIDEO_FILES": [

@@ -222,7 +222,11 @@ def read_scan_product(hand: str) -> Optional[str]:
         response = ClientPlc.read_holding_registers(hand_config['scan_product_addr'], 1)
         if response.isError():
             raise RuntimeError(f"PLC {hand} scan product read failed: {response}")
-    return product_key(response.registers[0])
+    product_number = response.registers[0]
+    # 开机或清机时产品号可能为 0，保留触发并等待下一轮。
+    if product_number == 0:
+        return None
+    return product_key(product_number)
 
 
 def poll_scan_station(hand: str) -> None:
@@ -350,9 +354,17 @@ def write_ready_hand_result(hand: str) -> None:
     result_value = 1 if ok_bool else 2
     message = (int(productcount) << 2) | result_value
     address = HAND_CONFIG[hand]['result_addr']
-    logger.info("[DEBUG PLC] Writing PLC result hand=%s productcount=%s address=D%s result=%s value=%s frames=%s",
-                hand, productcount, address, 'OK' if ok_bool else 'NG', message, len(expected_frames))
-    response = plc_write_register(address, message)
+    if not 0 <= message <= 0xFFFFFFFF:
+        raise ValueError(f"PLC result exceeds 32 bits: productcount={productcount} value={message}")
+    # 按低字在起始 D 地址、高字在下一地址写入。
+    words = [message & 0xFFFF, message >> 16]
+    logger.info("[DEBUG PLC] Writing PLC result hand=%s productcount=%s address=D%s result=%s "
+                "value=%s words=%s frames=%s", hand, productcount, address,
+                'OK' if ok_bool else 'NG', message, words, len(expected_frames))
+    with PLC_IO_LOCK:
+        if not ClientPlc.connect():
+            raise RuntimeError("PLC connect failed")
+        response = ClientPlc.write_registers(address, words)
     if response.isError():
         # 保留待回写请求，下轮重新尝试写同一产品的结果。
         raise RuntimeError(f"PLC {hand} result write failed at {address}: {response}")
@@ -1157,7 +1169,7 @@ async def post_set_current_prod(
 
 @app.post('/colect_signals')
 async def post_colect_signals(SignalMsg: schemas.SignalMsg):
-    """接收一帧检测结果。同一产品同一逻辑帧的重复提交必须给出相同结果。"""
+    """接收一帧检测结果。同一产品同一逻辑帧以最后收到的结果为准。"""
     try:
         ipc_index = int(SignalMsg.ipc) - 1
         board_id = int(SignalMsg.boardId)
@@ -1177,12 +1189,14 @@ async def post_colect_signals(SignalMsg: schemas.SignalMsg):
             if state['surface_writes'] is not None and source not in state['expected']:
                 raise ValueError(f"Unexpected result for product {productcount}, source {source}")
             previous = state['final'].get(frame)
-            if previous is not None:
-                if previous != result_value:
-                    raise ValueError(f"Conflicting result for product {productcount}, frame {frame}")
+            if previous == result_value:
                 return 0
             state['final'][frame] = result_value
             received = len(state['final'])
+        if previous is not None:
+            logger.info("[DEBUG PLC] Frame result replaced productcount=%s ipc=%s logicId=%s "
+                        "frame=%s previous=%s result=%s", productcount, ipc_index + 1, source[1],
+                        capture, 'OK' if previous == 1 else 'NG', 'OK' if result_value == 1 else 'NG')
         logger.info("[DEBUG PLC] Frame received productcount=%s ipc=%s board=%s logicId=%s frame=%s result=%s received_frames=%s",
                     productcount, ipc_index + 1, board_id, source[1], capture,
                     'OK' if result_value == 1 else 'NG', received)

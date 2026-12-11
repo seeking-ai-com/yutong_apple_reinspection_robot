@@ -645,8 +645,8 @@ bool XJAppServer::runDetector(const int boardId)
 			return false;
 		}
 
-		// 每个相机使用自己的计数寄存器，最后一帧取到后单独确认。
-		if (capture_times == total && !plc->writeRegister(address, 0))
+		// 机器人多面工位逐帧确认取图，前置工位在末帧确认。
+		if ((multiSurface || capture_times == total) && !plc->writeRegister(address, 0))
 		{
 			detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 			LogERROR << "Board[" << boardId << "] failed to clear capture register " << address;
