@@ -199,11 +199,11 @@
     },
     "operation": {
       "cameraCaptureTimes": {
-        "CAM0": 2,
-        "CAM1": 3,
-        "CAM2": 3,
-        "CAM3": 2,
-        "CAM4": 2,
+        "CAM0": 1,
+        "CAM1": 1,
+        "CAM2": 1,
+        "CAM3": 1,
+        "CAM4": 1,
         "CAM5": 1,
         "CAM6": 1,
         "CAM7": 1,
