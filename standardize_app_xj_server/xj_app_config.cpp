@@ -9,11 +9,11 @@ bool AppProductLineConfig::setConfig()
 		return false;
 	}
 
-	LogINFO << "Total boards: " << totalBoards() << ", total views: " << totalViews();
+	LogINFO << "App Total boards: " << totalBoards() << ", total views: " << totalViews();
 
 	for (int boardIdx = 0; boardIdx < totalBoards(); boardIdx++)
 	{
-		LogINFO << "total targets in board[" << boardIdx << "]: " << targetsInViewPerBoard(boardIdx);
+		LogINFO << "App Board[" << boardIdx << "] total targets: " << targetsInViewPerBoard(boardIdx);
 		map<int, vector<unsigned int>> viewBoundMargin;
 		for (int viewIdx = 0; viewIdx < viewsPerBoard(boardIdx); viewIdx++)
 		{

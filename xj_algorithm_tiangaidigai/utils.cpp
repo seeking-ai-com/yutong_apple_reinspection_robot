@@ -397,7 +397,7 @@ void checkContoursArea(Mat &mask)
     }
     sort(areas.rbegin(),areas.rend());
     for (auto v: areas)
-        cout << v << endl;
+        cout << "Algo " << v << endl;
 }
 
 

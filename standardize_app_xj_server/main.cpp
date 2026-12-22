@@ -30,7 +30,7 @@ volatile sig_atomic_t signalStatus;
 void signalHandler(int signal)
 {
 	signalStatus = signal;
-	LogINFO << "signalHandler(): catch signal: " << signalStatus;
+	LogINFO << "App signalHandler(): catch signal: " << signalStatus;
 
 	XJAppServer::stopDetectors();
 }
@@ -108,7 +108,7 @@ int main(int argc, char const *argv[])
 
 	Logger::instance().setFileName(logFile);
 	Logger::instance().setLoggerLevel(logLevel);
-	LogINFO << "XJ SERVER " << PROJECT_NAME << "(" << PROJECT_VERSION << ") START...";
+	LogINFO << "App XJ SERVER " << PROJECT_NAME << "(" << PROJECT_VERSION << ") START...";
 
 	// signal handling
 	signal(SIGINT, signalHandler);
@@ -119,7 +119,7 @@ int main(int argc, char const *argv[])
 	signal(SIGQUIT, signalHandler);
 #endif
 
-	LogDEBUG << "app Version: " << "1.0.0";
+	LogDEBUG << "App app Version: " << "1.0.0";
 
 	// entry_func
 	if (bNeedVerify)
@@ -131,7 +131,7 @@ int main(int argc, char const *argv[])
 		dwRetCode = VikeyFind(&dwCount);
 		if(dwRetCode)
 		{
-			LogERROR << "No found program running key in this system!\n";
+			LogERROR << "App No found program running key in this system!\n";
 		}
 
 		char UserPassWord[] = "xjzk0803";
@@ -140,11 +140,11 @@ int main(int argc, char const *argv[])
 		char szSoftID[9] = {"5C3L8W3Y"};
 		dwRetCode = VikeyAdminLogin(Index, AdminPassWord);
 		if (!dwRetCode) {
-			LogDEBUG << "Program running verify SuperAdminLogin sucess!";
+			LogDEBUG << "App Program running verify SuperAdminLogin sucess!";
 		} else {
 			dwRetCode = VikeyUserLogin(Index, UserPassWord);
 			if (dwRetCode) {
-				LogERROR << "Program running verify UserLogin Error:" << dwRetCode ;
+				LogERROR << "App Program running verify UserLogin Error:" << dwRetCode ;
 				return -1;
 			}
 
@@ -153,11 +153,11 @@ int main(int argc, char const *argv[])
 
 			// verify soft ID
 			if (std::strcmp(szSoftID, correctSoftID) != 0) {
-				LogERROR << "Program running verify SoftIDString Error.";
+				LogERROR << "App Program running verify SoftIDString Error.";
 				return -1;
 			}
 
-			LogDEBUG << "Program running verify sucess!" ;
+			LogDEBUG << "App Program running verify sucess!" ;
 		}
 	}
 
@@ -228,7 +228,7 @@ int main(int argc, char const *argv[])
 	XJAppServer xjServer(pCameraManager, plcDistance);
 	if (!xjServer.initXJApp(pIoManager))
 	{
-		LogCRITICAL << "Initial XJ app failed, exit...";
+		LogCRITICAL << "App Initial XJ app failed, exit...";
 		RunningInfo::instance().GetRunningData().setCustomerDataByName("critical", "initial-XJ-server-failed");
 		exit(-1);
 	}
@@ -238,8 +238,8 @@ int main(int argc, char const *argv[])
 	});
 
 	string host = httpServer.config.address.empty() ? "localhost" : httpServer.config.address;
-	cout << "starting web server at " << host << ":" << httpServer.config.port << "..." << endl;
-	LogDEBUG << "Starting web server at " << host << ":" << httpServer.config.port << "...";
+	cout << "App starting web server at " << host << ":" << httpServer.config.port << "..." << endl;
+	LogDEBUG << "App Starting web server at " << host << ":" << httpServer.config.port << "...";
 
 	// start web server
 	thread webServerThread([&httpServer]() {
@@ -249,23 +249,23 @@ int main(int argc, char const *argv[])
 		}
 		catch (...)
 		{
-			LogCRITICAL << "Start web server failed, exit...";
+			LogCRITICAL << "App Start web server failed, exit...";
 			RunningInfo::instance().GetRunningData().setCustomerDataByName("critical", "start-web-server-failed");
 			exit(-1);
 		}
 	});
 
 	// wait for camera starts
-	LogINFO << "Detectors have been initialized, and wait for cameras...";
+	LogINFO << "App Detectors have been initialized, and wait for cameras...";
 	if (webServerThread.joinable() && xjServer.initCameraManager(cameraType, mockFilePath))
 	{
-		LogINFO << "Camera manager has been initialized";
+		LogINFO << "App Camera manager has been initialized";
 
 		// start detector threads
 		vector<thread> detectorThreads;
 		for (int detectorIdx = 0; detectorIdx < xjServer.totalDetectors(); detectorIdx++)
 		{
-			LogINFO << "Detector thread " << detectorIdx << " started...";
+			LogINFO << "App Detector thread " << detectorIdx << " started...";
 			detectorThreads.emplace_back(&XJAppServer::startDetector, &xjServer, detectorIdx);
 		}
 
@@ -275,7 +275,7 @@ int main(int argc, char const *argv[])
 			if(cameraType != "mock" || bIsSend)
 			{
 				thread heartBeatThread(&XJAppServer::checkHeartBeat, &xjServer);
-				LogINFO << "Check heartbeat thread started...";
+				LogINFO << "App Check heartbeat thread started...";
 				heartBeatThread.join();
 			}
 		}
@@ -289,13 +289,13 @@ int main(int argc, char const *argv[])
 	}
 
 	// when we reach this point, the detector thread either exit or never start
-	LogINFO << "All detector threads exited, we stop web server as well";
+	LogINFO << "App All detector threads exited, we stop web server as well";
 	httpServer.stop();
 
 	// web server thread join, main thread is waiting for web thread to finish
 	webServerThread.join();
 
-	LogDEBUG << "XJ SERVER STOPPED";
+	LogDEBUG << "App XJ SERVER STOPPED";
 
 	return 0;
 }

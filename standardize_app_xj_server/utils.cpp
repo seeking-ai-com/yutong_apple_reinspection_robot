@@ -190,7 +190,7 @@ bool MultiThreadImageSaveBase::runSaveImage()
     }
     catch(const std::exception& e)
     {
-        std::cerr << e.what() << '\n';
+        std::cerr << "App " << e.what() << '\n';
         return false;
     }
     return true;

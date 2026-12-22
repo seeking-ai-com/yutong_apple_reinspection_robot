@@ -94,7 +94,7 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 	// initial product line
 	if (!initProductLine())
 	{
-		LogERROR << "Initial product line failed";
+		LogERROR << "App Initial product line failed";
 		return false;
 	}
 
@@ -123,7 +123,7 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 		// set initial margin in each target of the view
 		if (!initTargetMarginInBoard(boardIdx))
 		{
-			LogERROR << "Initial target margin in board[" << boardIdx << "] failed";
+			LogERROR << "App Initial target margin in board[" << boardIdx << "] failed";
 			return false;
 		}
 
@@ -134,7 +134,7 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 		shared_ptr<AppDetector> pDetector = make_shared<AppDetector>(pDetectorConfig, pTracker, pBoard, m_board_logic_ids.at(boardIdx));
 		if (!pDetector->createBoardTrackingHistory(m_iPlcDistance))
 		{
-			LogERROR << "Create board tracking history failed";
+			LogERROR << "App Create board tracking history failed";
 			return false;
 		}
 
@@ -165,7 +165,7 @@ bool XJAppServer::initXJApp(std::shared_ptr<BaseIoManager> &pPlcManager)
 	}
 
 	// log default product name which has be initialed in constructor
-	LogDEBUG << "Default Product: " << m_sProductName;
+	LogDEBUG << "App Default Product: " << m_sProductName;
 
 	return true;
 }
@@ -211,7 +211,7 @@ bool XJAppServer::initProductLine()
 		shared_ptr<AppProductLineConfig> pProdlineConfig = make_shared<AppProductLineConfig>(boardToView, viewToBoard, targetsInView);
 		if (!pProdlineConfig->isValid())
 		{
-			LogERROR << "Invalid product line configuration";
+			LogERROR << "App Invalid product line configuration";
 			return false;
 		}
 
@@ -229,7 +229,7 @@ bool XJAppServer::initProductLine()
 	}
 	catch (const exception &e)
 	{
-		LogERROR << "Catch standard exception: " << e.what();
+		LogERROR << "App Catch standard exception: " << e.what();
 		return false;
 	}
 	return m_pProductLine != nullptr;
@@ -250,7 +250,7 @@ bool XJAppServer::LoadBoardLogicIds(const std::size_t board_count)
 	    counts.empty() || surface_addresses.size() != counts.size() ||
 	    capture_addresses.size() != counts.size() || product_addresses.size() != counts.size())
 	{
-		LogERROR << "Invalid BOARD_APP_TO_LOGIC or PLC/capture array dimensions";
+		LogERROR << "App Invalid BOARD_APP_TO_LOGIC or PLC/capture array dimensions";
 		return false;
 	}
 
@@ -262,7 +262,7 @@ bool XJAppServer::LoadBoardLogicIds(const std::size_t board_count)
 		if (!board.first.empty() || board.second.empty() ||
 		    (!multi_surface.at(board_id) && board.second.size() != 1))
 		{
-			LogERROR << "Invalid logical face list for board " << board_id;
+			LogERROR << "App Invalid logical face list for board " << board_id;
 			return false;
 		}
 		boards.emplace_back();
@@ -275,7 +275,7 @@ bool XJAppServer::LoadBoardLogicIds(const std::size_t board_count)
 			    counts.at(*logic_id) <= 0 || capture_addresses.at(*logic_id) < 0 ||
 			    product_addresses.at(*logic_id) < 0)
 			{
-				LogERROR << "Invalid or repeated logicId for board " << board_id;
+				LogERROR << "App Invalid or repeated logicId for board " << board_id;
 				return false;
 			}
 			seen.at(*logic_id) = true;
@@ -283,13 +283,13 @@ bool XJAppServer::LoadBoardLogicIds(const std::size_t board_count)
 		}
 		if (multi_surface.at(board_id) && surface_addresses.at(logic_ids.front()) < 0)
 		{
-			LogERROR << "Missing PLC face register for board " << board_id;
+			LogERROR << "App Missing PLC face register for board " << board_id;
 			return false;
 		}
 	}
 	if (std::find(seen.begin(), seen.end(), false) != seen.end())
 	{
-		LogERROR << "BOARD_APP_TO_LOGIC does not cover all configured logicIds";
+		LogERROR << "App BOARD_APP_TO_LOGIC does not cover all configured logicIds";
 		return false;
 	}
 
@@ -304,7 +304,7 @@ bool XJAppServer::initTargetMarginInBoard(const int boardId)
 
 	if (pBoard == nullptr || pProdlineConfig == nullptr)
 	{
-		LogERROR << "Invalid board or product line config";
+		LogERROR << "App Invalid board or product line config";
 		return false;
 	}
 
@@ -385,7 +385,8 @@ void XJAppServer::initProductCameras()
 			m_pCameraManager->addCamera(pCamera);
 			m_cameras[pProductLineConfig->getBoard(camIdx)].emplace_back(pCamera);
 			#else
-				LogERROR << "CAM" << camIdx << " Preprocessor macro EURESYS is required. Please define it before compilation.";
+				LogERROR << "App CAM" << camIdx
+				         << " Preprocessor macro EURESYS is required. Please define it before compilation.";
 				return;
 			#endif
 		}
@@ -393,7 +394,9 @@ void XJAppServer::initProductCameras()
 		{
 			if(mapPixelFormat.find(vPixelFormat[camIdx]) == mapPixelFormat.end())
 			{
-				LogERROR << "CAM" << camIdx << " pixel format not support in /opt/config/configuration.json file, right type such as: Mono8, BayerRG8, RGB8";
+				LogERROR << "App CAM" << camIdx
+				         << " pixel format not support in /opt/config/configuration.json file, right type such as: Mono8, "
+				            "BayerRG8, RGB8";
 				return;
 			}
 			const int pixelFormat = mapPixelFormat[vPixelFormat[camIdx]];
@@ -444,12 +447,12 @@ bool XJAppServer::initCameraManager(const string &cameraType, const string &file
 	m_sCameraType = cameraType;
 	if (cameraType == "haikang")
 	{
-		LogDEBUG << "Adding Haikang cameras";
+		LogDEBUG << "App Adding Haikang cameras";
 		initProductCameras();
 	}
 	else if (cameraType == "mock")
 	{
-		LogDEBUG << "Adding Mock cameras";
+		LogDEBUG << "App Adding Mock cameras";
 		initMockCameras(filePath);
 	}
 
@@ -530,12 +533,12 @@ void XJAppServer::runFailedCleanup(int boardId, bool post_result)
 	{
 		if (!detector->PostCurrentFrameResult(false))
 		{
-			LogERROR << "Board[" << boardId << "] failed to queue frame NG";
+			LogERROR << "App Board[" << boardId << "] failed to queue frame NG";
 		}
 	}
 	if (!merge_enabled && !detector->sendResultSignalToPLC(false))
 	{
-		LogERROR << "Board[" << boardId << "] failed to send NG to PLC";
+		LogERROR << "App Board[" << boardId << "] failed to send NG to PLC";
 	}
 	detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 }
@@ -544,7 +547,7 @@ bool XJAppServer::runDetector(const int boardId)
 {
 	if (boardId < 0 || boardId >= m_pDetectors.size())
 	{
-		LogERROR << "extern: Invalid board Id: " << boardId;
+		LogERROR << "App Invalid board Id: " << boardId;
 		return false;
 	}
 
@@ -555,12 +558,12 @@ bool XJAppServer::runDetector(const int boardId)
 
 	if(vScale.size() <= boardId)
 	{
-		LogERROR << "extern: json config: DRAW_SCALE";
+		LogERROR << "App json config: DRAW_SCALE";
 		return false;
 	}
 	if(vThickness.size() <= boardId)
 	{
-		LogERROR << "extern: json config: DRAW_SCALE";
+		LogERROR << "App json config: DRAW_SCALE";
 		return false;
 	}
 
@@ -573,14 +576,15 @@ bool XJAppServer::runDetector(const int boardId)
 		// product count will be increased if get next frame sucessfully, to make log//
 		// consistant, we add 1 here instead                                         //
 		m_vTimer[boardId]->reset();
-		LogDEBUG << "extern: Board[" << boardId << "] get next frame started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount() + 1;
+		LogDEBUG << "App Board[" << boardId << "] get next frame started. \t Product count: "
+		         << m_pDetectors[boardId].m_pDetector->productCount() + 1;
 		if (!m_pDetectors[boardId].m_pDetector->getNextFrame())
 		{
-			LogERROR << "extern: Board[" << boardId << "] get next image failed";
+			LogERROR << "App Board[" << boardId << "] get next image failed";
 			return false;
 		}
 		const double t1 = m_vTimer[boardId]->elapsed();
-		LogDEBUG << "extern: Board[" << boardId << "]: get image time cost " << t1  << " seconds";
+		LogDEBUG << "App Board[" << boardId << "] : get image time cost " << t1  << " seconds";
 	}
 	else
 	{
@@ -588,10 +592,11 @@ bool XJAppServer::runDetector(const int boardId)
 		// product count will be increased if get next frame sucessfully, to make log//
 		// consistant, we add 1 here instead                                         //
 		m_vTimer[boardId]->reset();
-		LogDEBUG << "extern: Board[" << boardId << "] get next frame started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount() + 1;
+		LogDEBUG << "App Board[" << boardId << "] get next frame started. \t Product count: "
+		         << m_pDetectors[boardId].m_pDetector->productCount() + 1;
 		if (!m_pDetectors[boardId].m_pDetector->getNextFrame())
 		{
-			LogERROR << "extern: Board[" << boardId << "] get next image failed";
+			LogERROR << "App Board[" << boardId << "] get next image failed";
 			const string& sNodeName = "cameraParams-" + to_string(boardId) + ".isRestartCamera";
 			bool bIsRestartCamera = true;   // 默认重连(没有这个字段)或者字段设为true，则需要重连相机
 			if (AppJsonConfig::instance().isContain(sNodeName)) {
@@ -602,13 +607,14 @@ bool XJAppServer::runDetector(const int boardId)
 				// 对该工位的所有相机进行重连
 				for (int workflowId = 0; workflowId < m_pDetectors[boardId].m_pDetector->totalWorkflows(); workflowId++)
 				{
-					LogERROR << "extern: Board[" << boardId << "]'s camera" << workflowId <<  " deadly crashed, trying to restart camera";
+					LogERROR << "App Board[" << boardId << "] 's camera" << workflowId
+					         << " deadly crashed, trying to restart camera";
 					if(!m_pDetectors[boardId].m_pDetector->restartWorkflowCamera(workflowId))
 					{	
-						LogERROR << "extern: Board[" << boardId << "] Failed to restart camera" << workflowId;
+						LogERROR << "App Board[" << boardId << "] Failed to restart camera" << workflowId;
 					}else
 					{
-						LogDEBUG << "extern: Board[" << boardId << "] Finished camera" << workflowId << " restart";
+						LogDEBUG << "App Board[" << boardId << "] Finished camera" << workflowId << " restart";
 						break;
 					}
 				}
@@ -616,12 +622,13 @@ bool XJAppServer::runDetector(const int boardId)
 			return false;
 		}	
 		const double t1 = m_vTimer[boardId]->elapsed();
-		LogDEBUG << "extern: Board[" << boardId << "]: get image time cost " << t1  << " seconds";
+		LogDEBUG << "App Board[" << boardId << "] : get image time cost " << t1  << " seconds";
 	}
 
 	//////////////////////////// STEP2: update productioncount ////////////////////////////	
 	m_vTimer[boardId]->reset();
-	LogDEBUG << "extern: Board[" << boardId << "] process image started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
+	LogDEBUG << "App Board[" << boardId << "] process image started. \t Product count: "
+	         << m_pDetectors[boardId].m_pDetector->productCount();
 	const auto supportsSurfaceLogic = CustomizedJsonConfig::instance().getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
 	const bool multiSurface = supportsSurfaceLogic.at(boardId);
 	const bool use_plc_capture = m_pIoManager && bPlcRecordProdCount && m_sCameraType != "mock";
@@ -639,7 +646,8 @@ bool XJAppServer::runDetector(const int boardId)
 		//set capture image times in detector
 		m_pDetectors[boardId].m_pDetector->updateProductCountofWorkflow(m_pDetectors[boardId].m_pDetector->productCount());
 		m_pDetectors[boardId].m_pDetector->setCaptueImageTimesByProductCount();
-		LogDEBUG << "extern: Board[" << boardId << "] current capture image Times: " << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes();
+		LogDEBUG << "App Board[" << boardId
+		         << "] current capture image Times: " << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes();
 		// m_pDetectors[boardId].m_pDetector->sendProductCountToMergeServer(m_pDetectors[boardId].m_pDetector->productCount());
 	}
 
@@ -654,14 +662,20 @@ bool XJAppServer::runDetector(const int boardId)
 	// 更新上次的计数结果
 	const int iPreProdCount = m_pDetectors[boardId].m_pDetector->preProductCount();
 	const int iPC = m_pDetectors[boardId].m_pDetector->getRealProductCount(); // wuboshun
-	LogDEBUG << "step1 Signal Board[" << boardId << "] iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC << ", iSequence: " << (int)iSequence;  // wuboshun
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " step1 Signal iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC
+	         << ", iSequence: " << (int)iSequence;  // wuboshun
     m_pDetectors[boardId].m_pDetector->autoUpdatePreProductCount();
-	LogDEBUG << "step2 Signal Board[" << boardId << "] iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC << ", iSequence: " << (int)iSequence;  // wuboshun
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " step2 Signal iPreProdCount: " << iPreProdCount << ", iCurProductCount: " << iPC
+	         << ", iSequence: " << (int)iSequence;  // wuboshun
 
 	const bool reject_jump = m_pDetectors[boardId].m_pDetector->markProductCountJump(iSequence);
 	if (iSequence == static_cast<int>(ProdCountSequence::JUMP))
 	{
-		LogWARNING << "Board[" << boardId << "] product count gap: "
+		LogWARNING << "App Board[" << boardId << "-" << detector->logicId() << "]" << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " product count gap: "
 		           << iPreProdCount << " -> " << iPC << ", reject=" << reject_jump;
 		if (reject_jump)
 		{
@@ -679,48 +693,67 @@ bool XJAppServer::runDetector(const int boardId)
 	//////////////////////////// STEP2: pre-process next image ////////////////////////////	
 	if (!m_pDetectors[boardId].m_pDetector->imagePreProcess())
 	{
-		LogERROR << "extern: Board[" << boardId << "] process next image failed";
+		LogERROR << "App Board[" << boardId << "-" << detector->logicId() << "]"
+		         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " process next image failed";
 		runFailedCleanup(boardId, post_failed_frame);
 		return false;
 	}
 	const double t2 = m_vTimer[boardId]->elapsed();
-	LogDEBUG << "extern: Board[" << boardId << "] Time" << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes() << " : pre-process time cost " << t2 << " seconds";
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " pre-process time cost " << t2
+	         << " seconds";
 
 	//////////////////////////// STEP3: computer vision process and classify next image ////////////////////////////
 	m_vTimer[boardId]->reset();
-	LogDEBUG << "extern: Board[" << boardId << "] classify started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " classify started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
 	if (!m_pDetectors[boardId].m_pDetector->classifyBoard())
 	{
-		LogERROR << "extern: Board[" << boardId << "] classify board failed";
+		LogERROR << "App Board[" << boardId << "-" << detector->logicId() << "]"
+		         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " classify board failed";
 		runFailedCleanup(boardId, post_failed_frame);
 		return false;
 	}
 	const double t3 = m_vTimer[boardId]->elapsed();
-	LogDEBUG << "extern: Board[" << boardId << "] Time" << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes() << " : classify board time cost " << t3 << " seconds";
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " classify board time cost " << t3
+	         << " seconds";
 
 	//////////////////////////// STEP4: purge and cleanup next image ////////////////////////////
 	m_vTimer[boardId]->reset();
-	LogDEBUG << "extern: Board[" << boardId << "] cleanup started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " cleanup started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
 	if (!m_pDetectors[boardId].m_pDetector->cleanupBoard())
 	{
-		LogERROR << "extern: Board[" << boardId << "] cleanp board and PLC remove failed";
+		LogERROR << "App Board[" << boardId << "] cleanp board and PLC remove failed";
 		m_pDetectors[boardId].m_pDetector->setCaptureImageTimes((int)CaptureImageTimes::UNKNOWN_TIMES);
 		return false;
 	}
 	const double t4 = m_vTimer[boardId]->elapsed();
-	LogDEBUG << "extern: Board[" << boardId << "] Time" << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes() << " : cleanp board and PLC remove time cost " << t4 << " seconds";
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " cleanp board and PLC remove time cost " << t4 << " seconds";
 
 	//////////////////////////// STEP5: draw next image ////////////////////////////
 	m_vTimer[boardId]->reset();
-	LogDEBUG << "extern: Board[" << boardId << "] drawing started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	         << " drawing started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
 	if (!m_pDetectors[boardId].m_pDetector->drawBoard(vScale[boardId]))
 	{
-		LogERROR << "extern: Board[" << boardId << "] draw board failed";
+		LogERROR << "App Board[" << boardId << "-" << detector->logicId() << "]"
+		         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " draw board failed";
 		return false;
 	}
 	const double t5 = m_vTimer[boardId]->elapsed();
-	LogDEBUG << "extern: Board[" << boardId << "] Time" << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes() << " : draw board time cost " << t5 << " seconds";
-	LogINFO << "extern: Board[" << boardId << "] Time" << m_pDetectors[boardId].m_pDetector->getCaptureImageTimes() << " : total detect time cost except for getting image " << t2 + t3 + t4 + t5 << " seconds";
+	LogDEBUG << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	         << (times > 0 ? " Cap" + std::to_string(times) : std::string()) << " draw board time cost " << t5
+	         << " seconds";
+	LogINFO << "App Board[" << boardId << "-" << detector->logicId() << "]"
+	        << (times > 0 ? " Cap" + std::to_string(times) : std::string())
+	        << " total detect time cost except for getting image " << t2 + t3 + t4 + t5 << " seconds";
 
 	return true;
 }
@@ -729,39 +762,39 @@ bool XJAppServer::parametersTest(const int boardId)
 {
 	if (boardId < 0 || boardId >= m_pDetectors.size())
 	{
-		LogERROR << "extern: Invalid board Id: " << boardId;
+		LogERROR << "App Invalid board Id: " << boardId;
 		return false;
 	}
 
 	string productName = RunningInfo::instance().GetTestProductionInfo().GetCurrentProd();
 	if (productName == "N/A")
 	{
-		LogERROR << "extern: Test product is unavailable";
+		LogERROR << "App Test product is unavailable";
 		return false;
 	}
 
 	string imageFileName = RunningInfo::instance().GetTestProductSetting().getImageName();
 	if (imageFileName == "N/A")
 	{
-		LogERROR << "extern: Invalid processed image name: " << imageFileName;
+		LogERROR << "App Invalid processed image name: " << imageFileName;
 		return false;
 	}
 
 	int phase = RunningInfo::instance().GetTestProductSetting().getPhase();
-	LogINFO << "extern: Parameter test under " << productName << " start...";
+	LogINFO << "App Parameter test under " << productName << " start...";
 
 	//////////////////////////// STEP1: read image from file ////////////////////////////
-	LogDEBUG << "extern: Board[" << boardId << "] read next frame from " << imageFileName << " started.";
+	LogDEBUG << "App Board[" << boardId << "] read next frame from " << imageFileName << " started.";
 	if (!m_pDetectors[boardId].m_pDetector->readFrameFromFile(imageFileName))
 	{
-		LogERROR << "extern: Board[" << boardId << "] read next image from " << imageFileName << " failed";
+		LogERROR << "App Board[" << boardId << "] read next image from " << imageFileName << " failed";
 		return false;
 	}
 
 	if (phase != (int)TestProcessPhase::NO_PROCESS)
 	{
 		//////////////////////////// STEP2: pre-process next image /////////////////////////
-		LogDEBUG << "extern: Board[" << boardId << "] process image started.";
+		LogDEBUG << "App Board[" << boardId << "] process image started.";
 		const bool bPlcRecordProdCount = CustomizedJsonConfig::instance().get<bool>("IS_PLC_RECORD_BOARD_PROD_COUNT");
 		if (nullptr != m_pIoManager && bPlcRecordProdCount)
 		{
@@ -770,7 +803,8 @@ bool XJAppServer::parametersTest(const int boardId)
 			int boardProductCount = 0;
 			dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->readRegister(boardCountAddress, boardProductCount);
 			m_pDetectors[boardId].m_pDetector->updateProductCountofWorkflow(boardProductCount);
-			LogDEBUG << "extern: Board[" << boardId << "] read product count from plc, address : " << boardCountAddress << ", value: " << boardProductCount;
+			LogDEBUG << "App Board[" << boardId << "] read product count from plc, address : " << boardCountAddress
+			         << ", value: " << boardProductCount;
 		}
 		else
 		{
@@ -779,7 +813,7 @@ bool XJAppServer::parametersTest(const int boardId)
 		
 		if (!m_pDetectors[boardId].m_pDetector->imagePreProcess())
 		{
-			LogERROR << "extern: Board[" << boardId << "] process next image failed";
+			LogERROR << "App Board[" << boardId << "] process next image failed";
 			return false;
 		}
 	}
@@ -787,24 +821,24 @@ bool XJAppServer::parametersTest(const int boardId)
 	if (phase == (int)TestProcessPhase::PRE_PROCESS_AND_CLASSIFY)
 	{
 		//////////////////////////// STEP3: computer vision and classify next image ////////////////////////////
-		LogDEBUG << "extern:Board[" << boardId << "] classify started.";
+		LogDEBUG << "App Board[" << boardId << "] classify started.";
 		if (!m_pDetectors[boardId].m_pDetector->classifyBoard())
 		{
-			LogERROR << "extern: Board[" << boardId << "] classify board failed";
+			LogERROR << "App Board[" << boardId << "] classify board failed";
 			return false;
 		}
 	}
 
 	//////////////////////////// STEP4: draw next image ///////////////////////////////
-	LogDEBUG << "extern: Board[" << boardId << "] drawing started.";
+	LogDEBUG << "App Board[" << boardId << "] drawing started.";
 	double scale = 0.1;
 	if (!m_pDetectors[boardId].m_pDetector->drawBoard(scale))
 	{
-		LogERROR << "extern: Board[" << boardId << "] draw board failed";
+		LogERROR << "App Board[" << boardId << "] draw board failed";
 		return false;
 	}
 
-	LogINFO << "extern: Parameter test under " << productName << " end.";
+	LogINFO << "App Parameter test under " << productName << " end.";
 	return true;
 }
 
@@ -812,18 +846,18 @@ bool XJAppServer::saveCameraTriggeredTestImages(const int boardId)
 {
 	if (boardId < 0 || boardId >= m_pDetectors.size())
 	{
-		LogERROR << "extern: Invalid board Id: " << boardId;
+		LogERROR << "App Invalid board Id: " << boardId;
 		return false;
 	}
 
 	string productName = RunningInfo::instance().GetTestProductionInfo().GetCurrentProd();
 	if (productName == "N/A")
 	{
-		LogERROR << "extern: Test product is unavailable";
+		LogERROR << "App Test product is unavailable";
 		return false;
 	}
 
-	LogINFO << "extern: Save camera triggered images under " << productName << " start...";
+	LogINFO << "App Save camera triggered images under " << productName << " start...";
 
 	// replace your own code to build your file path, and file name here if needed.
 	// you can get camera name from RunningInfo::instance().GetTestProductSetting().getCameraName()
@@ -836,7 +870,7 @@ bool XJAppServer::saveCameraTriggeredTestImages(const int boardId)
 	string fileName = "TestImage";
 	m_pDetectors[boardId].m_pDetector->saveFrameToFile(filePath, fileName);
 
-	LogINFO << "extern: Save camera triggered images under " << productName << " end.";
+	LogINFO << "App Save camera triggered images under " << productName << " end.";
 	return true;
 }
 
@@ -854,7 +888,7 @@ void XJAppServer::startDetector(const int boardId)
 		{
 			if (m_bIsStop)
 			{
-				LogDEBUG << "extern: Board[" << boardId << "] exit...";
+				LogDEBUG << "App Board[" << boardId << "] exit...";
 				break;
 			}
 			//////////////////////////// PRESTEP0: get current running status ////////////////////////////
@@ -868,7 +902,7 @@ void XJAppServer::startDetector(const int boardId)
 				std::this_thread::sleep_for(std::chrono::milliseconds(5));
 				if (isProductSwitched())
 				{
-					LogDEBUG << "extern: Board[" << boardId << "] current product: " << m_sProductName;
+					LogDEBUG << "App Board[" << boardId << "] current product: " << m_sProductName;
 					// add your product reconfiguration code here
 				}
 				// set the first time start flag to true, wait for next time to initialize paramters
@@ -898,7 +932,7 @@ void XJAppServer::startDetector(const int boardId)
 			{
 				if (!initBoardParameters(boardId))
 				{
-					LogERROR << "extern: Board[" << boardId << "] initial parameters error, try again. ";
+					LogERROR << "App Board[" << boardId << "] initial parameters error, try again. ";
 					std::this_thread::sleep_for(std::chrono::milliseconds(500));
 					continue;
 				}
@@ -907,14 +941,14 @@ void XJAppServer::startDetector(const int boardId)
 
 			if (m_pDetectors[boardId].m_pReloadParameters->exchange(false))
 			{
-				LogINFO << "extern: Board[" << boardId << "] reload product parameters begin";
+				LogINFO << "App Board[" << boardId << "] reload product parameters begin";
 				if (!initBoardParameters(boardId))
 				{
-					LogERROR << "extern: Board[" << boardId << "] reload product parameters failed";
+					LogERROR << "App Board[" << boardId << "] reload product parameters failed";
 				}
 				else
 				{
-					LogINFO << "extern: Board[" << boardId << "] reload product parameters success";
+					LogINFO << "App Board[" << boardId << "] reload product parameters success";
 				}
 			}
 
@@ -925,7 +959,7 @@ void XJAppServer::startDetector(const int boardId)
 				reportTimer.Reset();
 				if (!updateDatabaseReport(boardId))
 				{
-					LogERROR << "extern: Board[" << boardId << "] update report in database failed";
+					LogERROR << "App Board[" << boardId << "] update report in database failed";
 					continue;
 				}
 			}
@@ -949,29 +983,30 @@ void XJAppServer::startDetector(const int boardId)
 					}
 					break;
 				default:
-					LogERROR << "extern: Detector has invalid running status";
+					LogERROR << "App Detector has invalid running status";
 					break;
 			}
 		}
 	}
 	catch(const cv::Exception &e)
 	{
-		LogERROR<<"extern: catch cv::exception, Board[" << boardId << "] :"<<e.what() << ", detector stop abnormally";
+		LogERROR << "App Board[" << boardId << "] catch cv::exception: " << e.what() << ", detector stop abnormally";
 	}
 	catch(const std::exception& e)
     {
-		LogERROR<<"extern: catch std::exception, Board[" << boardId << "] :"<< e.what() << ", detector stop abnormally";
+		LogERROR << "App Board[" << boardId << "] catch std::exception: " << e.what()
+		         << ", detector stop abnormally";
     }
 	catch (...)
 	{
-		LogCRITICAL << "extern: Board[" << boardId << "] Critical error happens, detector stop abnormally...";
+		LogCRITICAL << "App Board[" << boardId << "] Critical error happens, detector stop abnormally...";
 		RunningInfo::instance().GetRunningData().setCustomerDataByName("critical", "detector-stop-abnormally");
 	}
 
 	// update database before detector exits
 	if (!updateDatabaseReport(boardId))
 	{
-		LogERROR << "extern: Board[" << boardId << "] update report in database failed";
+		LogERROR << "App Board[" << boardId << "] update report in database failed";
 	}
 
 	return;
@@ -996,13 +1031,13 @@ void XJAppServer::checkHeartBeat()
 	{
 		if (m_bIsStop)
 		{
-			 LogDEBUG<< "check heartbeat exit...";
+			 LogDEBUG<< "App check heartbeat exit...";
 			break;
 		}
 
 		if(bIsUseUPS && shutDownTimer.Elapsed().count() > shutDownTimeMS)
 		{
-			LogINFO << "shutdown system!";
+			LogINFO << "App shutdown system!";
 			system("sync");
 			system("shutdown -h now");
 		}
@@ -1022,12 +1057,12 @@ void XJAppServer::checkHeartBeat()
 				dynamic_pointer_cast<AppIoManagerIOCard>(m_pIoManager)->writeBit(0, iBit, 1);
 				std::this_thread::sleep_for(std::chrono::milliseconds(20));
 				dynamic_pointer_cast<AppIoManagerIOCard>(m_pIoManager)->writeBit(0, iBit, 0);
-				LogINFO << "send heart beat data:" << 1 << " to IO bit address:" << iBit;
+				LogINFO << "App send heart beat data:" << 1 << " to IO bit address:" << iBit;
 			}
 			else
 			{
 				dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->writeRegister(iAddress, data);					
-				LogINFO << "send heart beat data:" << data << " to PLC register address:" << iAddress;
+				LogINFO << "App send heart beat data:" << data << " to PLC register address:" << iAddress;
 			}
 
 			int valueTotalNum = 0;
@@ -1039,7 +1074,8 @@ void XJAppServer::checkHeartBeat()
 			}
 			else if(bIsUseUPS)
 			{
-				LogERROR << "Fail to connect PLC!Shutdown countdown: " << shutDownTimeMS-shutDownTimer.Elapsed().count();
+				LogERROR << "App Fail to connect PLC!Shutdown countdown: "
+				         << shutDownTimeMS - shutDownTimer.Elapsed().count();
 			}
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
@@ -1047,7 +1083,7 @@ void XJAppServer::checkHeartBeat()
 			const int addressTotalDefect = CustomizedJsonConfig::instance().get<int>("PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS");
 			dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager)->readRegister(addressTotalDefect, valueTotalDefect);
 
-			LogDEBUG << "update: valueTotalNum" << valueTotalNum << " valueTotalDefect:" << valueTotalDefect;
+			LogDEBUG << "App update: valueTotalNum" << valueTotalNum << " valueTotalDefect:" << valueTotalDefect;
 			AppRunningResult::instance().updateDisplayTotalInfo(valueTotalNum, valueTotalDefect);
 
 		}
@@ -1058,6 +1094,6 @@ void XJAppServer::checkHeartBeat()
 void XJAppServer::stopDetectors()
 {
 	// TODO to set stop flag
-	LogDEBUG << "Detectors ask to stop...";
+	LogDEBUG << "App Detectors ask to stop...";
 	m_bIsStop = true;
 }

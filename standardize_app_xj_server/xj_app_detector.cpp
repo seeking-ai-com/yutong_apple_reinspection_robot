@@ -36,7 +36,7 @@ AppDetector::AppDetector(const std::shared_ptr<AppDetectorConfig> &pConfig, cons
 		}
 		else
 		{
-			LogWARNING << "MAX_PRODUCT_COUNT_STEP must be positive, using " << m_max_product_count_step;
+			LogWARNING << "App MAX_PRODUCT_COUNT_STEP must be positive, using " << m_max_product_count_step;
 		}
 		m_iTotalCaptureTimes  = CustomizedJsonConfig::instance().getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(m_iLogicId);
 }
@@ -143,7 +143,7 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 				const int address = vAddress[boardID];//io点(数值：0-7)
 				if (address < 0)
 				{
-					LogWARNING << "extern: Board[" << boardID << "] IO result address is not configured";
+					LogWARNING << "App Board[" << boardID << "] IO result address is not configured";
 					return true;
 				}
 				if(purgeSignal == (int)PLCSinal::OK)
@@ -151,7 +151,7 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 					dynamic_pointer_cast<AppIoManagerIOCard>(ioManager())->writeBit(channel, address, iOKData);  // 设置成OK时的电平，一般为1高电平
 					std::this_thread::sleep_for(std::chrono::milliseconds(signalTime));
 					dynamic_pointer_cast<AppIoManagerIOCard>(ioManager())->writeBit(channel, address, iNGData);  // 随后设置成NG时的电平，一般为0低电平
-					LogDEBUG << "extern: Board[" << boardID << "] send ok result signal to IO bit address: " << address;
+					LogDEBUG << "App Board[" << boardID << "] send ok result signal to IO bit address: " << address;
 			}
 		}
 		else
@@ -160,14 +160,15 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 			const int address = vAddress[boardID];//PLC寄存器器地址（根据实际信号分配填写）
 			if (address < 0)
 			{
-				LogWARNING << "extern: Board[" << boardID << "] PLC result address is not configured";
+				LogWARNING << "App Board[" << boardID << "] PLC result address is not configured";
 				return true;
 			}
 			if(!dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->writeRegister(address, iResultData))
 			{
-				LogERROR << "extern: Board[" << boardID << "] failed to send result data:" << iResultData << " to PLC register address:" << address;
+				LogERROR << "App Board[" << boardID << "] failed to send result data:" << iResultData
+				         << " to PLC register address:" << address;
 				const double t1 = timer->elapsed();
-				LogDEBUG << "extern: Board[" << boardID << "] Time: send result signal to plc time cost " << t1  << " seconds";
+				LogDEBUG << "App Board[" << boardID << "] Time: send result signal to plc time cost " << t1 << " seconds";
 				return false;
 			}
 			string sPrintMessage = "";
@@ -177,24 +178,26 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 				const int iProdNoAddress = vProdNoAddress.at(m_iLogicId);
 				if (iProdNoAddress < 0)
 				{
-					LogWARNING << "extern: Board[" << boardID << "] PLC product number address is not configured";
+					LogWARNING << "App Board[" << boardID << "] PLC product number address is not configured";
 					return true;
 				}
 				if(!dynamic_pointer_cast<AppIoManagerPLC>(ioManager())->writeRegister(iProdNoAddress, m_iPlcProductNumber))
 				{
-					LogERROR << "extern: Board[" << boardID << "] failed to send prod no. data:" << m_iPlcProductNumber << " to PLC register address:" << iProdNoAddress;
+					LogERROR << "App Board[" << boardID << "] failed to send prod no. data:" << m_iPlcProductNumber
+					         << " to PLC register address:" << iProdNoAddress;
 					const double t1 = timer->elapsed();
-					LogDEBUG << "extern: Board[" << boardID << "] Time: send result signal to plc time cost " << t1  << " seconds";
+					LogDEBUG << "App Board[" << boardID << "] Time: send result signal to plc time cost " << t1 << " seconds";
 					return false;
 				}
 				sPrintMessage = ", send prod no data:" + to_string(m_iPlcProductNumber) + " to PLC register address:" + to_string(iProdNoAddress);
 			}
-			LogINFO << "extern: Board[" << boardID << "] send " << (purgeSignal == (int)PLCSinal::OK ? "ok" : "ng") << " result data:" << iResultData << " to PLC register address:" << address << sPrintMessage;
+			LogINFO << "App Board[" << boardID << "] send " << (purgeSignal == (int)PLCSinal::OK ? "ok" : "ng")
+			        << " result data:" << iResultData << " to PLC register address:" << address << sPrintMessage;
 		}
 	}
 
 	const double t1 = timer->elapsed();
-	LogDEBUG << "extern: Board[" << boardID << "] Time: send result signal to plc time cost " << t1  << " seconds";
+	LogDEBUG << "App Board[" << boardID << "] Time: send result signal to plc time cost " << t1 << " seconds";
 
 	return true;
 }
@@ -235,13 +238,13 @@ bool AppDetector::recordProductResultData(const std::vector<ClassificationResult
 			std::shared_ptr<AppTimer> timer1 = make_shared<AppTimer>();
 			AppRunningResult::instance().recordDefectData(product, boardID, lot, iProductCount, vDefectResults);
 			const double t = timer1->elapsed();
-			LogDEBUG << "extern: Board[" << boardID << "] Time: record defect data time cost " << t  << " seconds";
+			LogDEBUG << "App Board[" << boardID << "] Time: record defect data time cost " << t << " seconds";
 		});
 		record_data_thread.detach();
 	}
 
 	const double t1 = timer->elapsed();
-	LogDEBUG << "extern: Board[" << boardID << "] Time: record product result data time cost " << t1  << " seconds";
+	LogDEBUG << "App Board[" << boardID << "] Time: record product result data time cost " << t1 << " seconds";
 
 	return true;
 }
@@ -307,8 +310,8 @@ bool AppDetector::purgeBoardResult(const std::vector<std::vector<ClassificationR
 			    getSignalByPurgeMode(frame_results.empty()) == static_cast<int>(PLCSinal::OK);
 			if (!PostCurrentFrameResult(result_ok))
 			{
-				LogERROR << "Board[" << m_pBoard->boardId() << "] unable to queue result for product "
-				         << m_iPlcProductNumber << ", logic " << m_iLogicId << ", frame " << m_iCaptureTimes;
+				LogERROR << "App Board[" << m_pBoard->boardId() << "-" << m_iLogicId << "] Cap" << m_iCaptureTimes << " unable to queue result for product "
+				         << m_iPlcProductNumber;
 			}
 		}
 	}
@@ -412,7 +415,7 @@ void AppDetector::setPlcParameters()
 	{
 		if(!param.second.get_child_optional("index") || !param.second.get_child_optional("id"))
 		{
-			LogERROR << "UISetting.setup.plcParams sub params is less";
+			LogERROR << "App UISetting.setup.plcParams sub params is less";
 			continue;
 		}
 
@@ -438,7 +441,8 @@ int AppDetector::getProductCountSequence()
 	// step2: 清机后运行的第一个产品，这种情况不做判断
 	const int iCurrentProductCount = getRealProductCount();
 	const int boardID = m_pBoard->boardId(); // wuboshun
-	LogDEBUG << "Board[" << boardID << "] iCurrentProductCount: " << iCurrentProductCount << ", m_iPreProductCount: " << m_iPreProductCount;  // wuboshun
+	LogDEBUG << "App Board[" << boardID << "] iCurrentProductCount: " << iCurrentProductCount
+	         << ", m_iPreProductCount: " << m_iPreProductCount;  // wuboshun
 	if (m_iPreProductCount > iCurrentProductCount || 1 >= iCurrentProductCount)
 	{
 		return (int)ProdCountSequence::UNKNOWN;
@@ -531,7 +535,7 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 	int surface_ack_address = -1;
 	if (multi_surface && !updateSurfaceContext(surface_ack_address))
 	{
-		LogERROR << "Board[" << board_id << "] failed to read surface context";
+		LogERROR << "App Board[" << board_id << "] failed to read surface context";
 		return false;
 	}
 	const int logic_id = logicId();
@@ -539,12 +543,12 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 	const auto productAddresses = config.getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
 	if (!plc || !plc->readRegister(productAddresses.at(logic_id), product_number) || product_number <= 0)
 	{
-		LogERROR << "Board[" << board_id << "] failed to read product count";
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] failed to read product count";
 		return false;
 	}
 	if (multi_surface && surface_ack_address < 0 && !MatchesCaptureContext(product_number))
 	{
-		LogERROR << "Board[" << board_id << "] no matching surface context for product " << product_number
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] no matching surface context for product " << product_number
 		         << ", logicId " << logic_id;
 		return false;
 	}
@@ -557,7 +561,7 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 		{
 			setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 		}
-		LogERROR << "Board[" << board_id << "] failed to read capture register " << address << " for logicId " << logic_id;
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] failed to read capture register " << address;
 		return false;
 	}
 	if (capture_times == 0)
@@ -566,8 +570,7 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 		{
 			setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 		}
-		LogERROR << "Board[" << board_id << "] capture register " << address << " returned 0 for logicId "
-		         << logic_id;
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] capture register " << address << " returned 0";
 		return false;
 	}
 
@@ -576,12 +579,14 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 	{
 		if (surface_ack_address >= 0 && !plc->writeRegister(surface_ack_address, kCaptureResetValue))
 		{
-			LogERROR << "Board[" << board_id << "] failed to clear surface register " << surface_ack_address;
+			LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+			         << " failed to clear surface register " << surface_ack_address;
 			return false;
 		}
 		if (!plc->writeRegister(address, kCaptureResetValue))
 		{
-			LogERROR << "Board[" << board_id << "] failed to clear capture register " << address;
+			LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+			         << " failed to clear capture register " << address;
 			return false;
 		}
 	}
@@ -589,15 +594,15 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 	if (capture_times < 1 || capture_times > total)
 	{
 		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
-		LogERROR << "Board[" << board_id << "] invalid capture count for logicId " << logic_id
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] invalid capture count"
 		         << " at register " << address << ", value " << capture_times;
 		return false;
 	}
 	updateProductCountofWorkflow(product_number);
 	if (!setCaptureSequence(capture_times))
 	{
-		LogERROR << "Board[" << board_id << "] invalid capture sequence for product " << product_number
-		         << ", logicId " << logic_id << ", frame " << capture_times;
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+		         << " invalid capture sequence for product " << product_number;
 		return false;
 	}
 
@@ -605,12 +610,14 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 	if (!multi_surface && capture_times == total && !plc->writeRegister(address, kCaptureResetValue))
 	{
 		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
-		LogERROR << "Board[" << board_id << "] failed to clear capture register " << address;
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+		         << " failed to clear capture register " << address;
 		return false;
 	}
 	if (!multi_surface && !sendProductCountToMergeServer(product_number))
 	{
-		LogDEBUG << "Board[" << board_id << "] capture notification was not accepted";
+		LogDEBUG << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+		         << " capture notification was not accepted";
 	}
 	return true;
 }
@@ -786,7 +793,7 @@ bool AppDetector::sendProductCountToMergeServer(int boardProductCount)
 	}
 	catch (std::exception const& e)
 	{
-		LogERROR << "extern: Board[" << m_pBoard->boardId() << "] custom webserver error, return: " << e.what();
+		LogERROR << "App Board[" << m_pBoard->boardId() << "] custom webserver error, return: " << e.what();
 		return false;
 	}
 }

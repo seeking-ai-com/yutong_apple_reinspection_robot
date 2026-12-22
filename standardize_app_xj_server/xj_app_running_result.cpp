@@ -120,7 +120,7 @@ void AppRunningResult::recordDefectData(const std::string &prod, const int board
     }
     catch(const std::exception& e)
     {
-        LogERROR << "extern: Catch std exception: " << e.what();
+        LogERROR << "App Catch std exception: " << e.what();
     }
     
     return;
@@ -150,7 +150,7 @@ bool AppRunningResult::recordMesData(const std::string &prod, const int boardId,
     }
     catch(const std::exception& e)
     {
-        LogERROR << "extern: Catch std exception: " << e.what();
+        LogERROR << "App Catch std exception: " << e.what();
     }
 
     return true;

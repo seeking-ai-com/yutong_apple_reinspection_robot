@@ -67,7 +67,7 @@ AppWebServer::AppWebServer(const shared_ptr<CameraManager> pCameraManager, const
 
 int AppWebServer::addWebCmds()
 {
-	LogINFO << "Add APP web server commands...";
+	LogINFO << "App Add APP web server commands...";
 
 	ReadSetting();
 	SettingWrite();
@@ -130,7 +130,7 @@ int AppWebServer::ImageProcessed()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -160,21 +160,22 @@ int AppWebServer::TestSettingWrite()
 			read_json(request->content, pt);
 			if (pt.empty())
 			{
-				LogERROR << "Invalid content in test product setting";
+				LogERROR << "App Invalid content in test product setting";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
 
 			if (RunningInfo::instance().GetTestProductionInfo().GetCurrentProd() == "N/A")
 			{
-				LogERROR << "Test product setting ignored due to product name unavailable";
+				LogERROR << "App Test product setting ignored due to product name unavailable";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Product Name Unavailable");
 				return 1;
 			}
 
 			if (RunningInfo::instance().GetTestProductionInfo().GetCurrentProd() != prod)
 			{
-				LogERROR << "Test product does not match, current " << RunningInfo::instance().GetTestProductionInfo().GetCurrentProd() << ", request " << prod;
+				LogERROR << "App Test product does not match, current "
+				         << RunningInfo::instance().GetTestProductionInfo().GetCurrentProd() << ", request " << prod;
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Test Product Does Not Match With Current Product");
 				return 1;
 			}
@@ -188,13 +189,13 @@ int AppWebServer::TestSettingWrite()
 			// set test flag to true
 			RunningInfo::instance().GetTestProductionInfo().SetTestStatus(1);
 
-			LogINFO << "Update product setting " << prod << " successfully";
+			LogINFO << "App Update product setting " << prod << " successfully";
 
 			response->write("Success");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -262,7 +263,7 @@ int AppWebServer::ReadSetting()
 			Database db;
 			if (db.prod_setting_read(prod, setting))
 			{
-				LogERROR << "Read product setting in database failed";
+				LogERROR << "App Read product setting in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				return 1;
 			}
@@ -305,7 +306,7 @@ int AppWebServer::ReadSetting()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -325,7 +326,7 @@ int AppWebServer::SetCurrentProd()
 			ptree pt;
 			read_json(request->content, pt);
 			string sProd = pt.get<string>("prod");
-			LogINFO << "Set product: " << sProd;
+			LogINFO << "App Set product: " << sProd;
 			if(RunningInfo::instance().GetProductionInfo().SetCurrentProd(sProd)) 
 			{
 					// reset product setting in memory by new value
@@ -338,21 +339,21 @@ int AppWebServer::SetCurrentProd()
 					}
 					else 
 					{
-						LogERROR << "Update current product setting failed";
+						LogERROR << "App Update current product setting failed";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Update Current Product Setting Failed");
 						return 1;
 					}
 			}
 			else 
 			{
-					LogERROR << "Set current product " << sProd << " failed";
+					LogERROR << "App Set current product " << sProd << " failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Set Current Product Failed");
 					return 1;
 			}
 		}
 		catch(const exception &e) 
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -395,13 +396,13 @@ int AppWebServer::CreateTestProduction()
 
 			RunningInfo::instance().GetTestProductSetting().setPhase(30);
 			RunningInfo::instance().GetTestProductSetting().UpdateCurrentProductSetting(setting);
-			LogINFO << "Create test product " << prod << " and setting successfully";
+			LogINFO << "App Create test product " << prod << " and setting successfully";
 
 			response->write("Success");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -438,20 +439,20 @@ int AppWebServer::SettingWrite()
 
 			if (writeProdSetting(prod, setting))
 			{
-				LogERROR << "Update product setting " << prod << " in database failed";
+				LogERROR << "App Update product setting " << prod << " in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Update Product Setting " + prod + " Failed");
 				return 1;
 			}
 
 			// update the memory each time setting is confirmed
 			RunningInfo::instance().GetProductSetting().UpdateCurrentProductSetting(setting);
-			LogINFO << "Update product setting " << prod << " success";
+			LogINFO << "App Update product setting " << prod << " success";
 			response->write("Success");
 			db_utils::ALARM("ModifyParameters");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -485,31 +486,32 @@ int AppWebServer::ReloadProductParams()
 
 			if (!prod.empty() && prod != currentProd)
 			{
-				LogWARNING << "Ignore reload product parameters request, request product: " << prod << ", current product: " << currentProd;
+				LogWARNING << "App Ignore reload product parameters request, request product: " << prod
+				           << ", current product: " << currentProd;
 				response->write("Not Current Product");
 				return 0;
 			}
 
 			if (!m_reloadParametersHandler)
 			{
-				LogERROR << "Reload product parameters handler is not set";
+				LogERROR << "App Reload product parameters handler is not set";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Reload Product Parameters Handler Not Set");
 				return 1;
 			}
 
 			if (!m_reloadParametersHandler(boardId))
 			{
-				LogERROR << "Reload product parameters failed, invalid board: " << boardId;
+				LogERROR << "App Reload product parameters failed, invalid board: " << boardId;
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Board");
 				return 1;
 			}
 
-			LogINFO << "Reload product parameters requested, product: " << currentProd << ", board: " << boardId;
+			LogINFO << "App Reload product parameters requested, product: " << currentProd << ", board: " << boardId;
 			response->write("Success");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -550,7 +552,7 @@ int AppWebServer::Preview()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -612,15 +614,15 @@ int AppWebServer::autoUpdateParams()
 
 			if(RunningInfo::instance().GetTestProductSetting().getPhase() == (int)TestProcessPhase::AUTO_UPDATE_PARAMS_FINISH)
 			{
-				LogINFO << "Update product setting " << " success";
+				LogINFO << "App Update product setting " << " success";
 			}
 			
-			LogINFO << "Update product setting " << function << " success";
+			LogINFO << "App Update product setting " << function << " success";
 			response->write("Success");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -642,12 +644,12 @@ int AppWebServer::SetImagePath()
 		{
 			string image_path = SimpleWeb::getValue(query_fields, "image_path");
 			RunningInfo::instance().GetTestProductSetting().setImageName(image_path);
-			LogINFO << "Update product setting " << image_path << " success";
+			LogINFO << "App Update product setting " << image_path << " success";
 			response->write("Success");
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -671,7 +673,7 @@ int AppWebServer::GetImagePath()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -738,14 +740,14 @@ int AppWebServer::SetRect()
 			// load product setting, and other test related values
 			if (pt.empty())
 			{
-				LogERROR << "Invalid content in test product setting";
+				LogERROR << "App Invalid content in test product setting";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
 
 			if (!pt.get_child_optional("rect"))
 			{
-				LogERROR << "find tect failed";
+				LogERROR << "App find tect failed";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "find rect failed");
 				return 1;
 			}
@@ -801,7 +803,7 @@ int AppWebServer::SetRect()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -837,7 +839,7 @@ int AppWebServer::SetParams()
 			read_json(request->content, pt);
 			if (pt.empty())
 			{
-				LogERROR << "Invalid content in set product params";
+				LogERROR << "App Invalid content in set product params";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
@@ -847,7 +849,8 @@ int AppWebServer::SetParams()
 			string sGroup = SimpleWeb::getValue(query_fields, "group");
 			string sFunction = SimpleWeb::getValue(query_fields, "function");
 			string sProd = SimpleWeb::getValue(query_fields, "prod");
-			LogINFO << "set_params: prod=" << sProd << " board=" << sBoard << " camera=" << sCam << " group=" << sGroup << " function=" << sFunction;
+			LogINFO << "App set_params: prod=" << sProd << " board=" << sBoard << " camera=" << sCam
+			        << " group=" << sGroup << " function=" << sFunction;
 
 			if (pt.get_child_optional("enable"))
 			{
@@ -859,7 +862,7 @@ int AppWebServer::SetParams()
 					
 					if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 						AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-						LogERROR << "get detecting parameters error, invaild json path:" << sNewParaConfigPath;
+						LogERROR << "App get detecting parameters error, invaild json path:" << sNewParaConfigPath;
 						response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Path");
 						return 1;
 					}
@@ -894,7 +897,7 @@ int AppWebServer::SetParams()
 								const int item_index = item.second.get<int>("index");
 								if (item_index >= setting.float_settings.size())
 								{
-									LogERROR << "item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
+									LogERROR << "App item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
 									response->write(SimpleWeb::StatusCode::server_error_internal_server_error, item_index + " index is out of range of float_settings size");
 									return 1;
 								}
@@ -918,7 +921,7 @@ int AppWebServer::SetParams()
 
 									if (param_index >= setting.float_settings.size() ||  param_index < 0)
 									{
-										LogERROR << "param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
+										LogERROR << "App param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
 										response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sParamId + " index is out of range of floot_setting size");
 										return 1;
 									}
@@ -1077,11 +1080,11 @@ int AppWebServer::GetDetectingParams()
 				Database db;
 				if (db.prod_setting_read(sProd, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
-			LogINFO << "get_detecting_parameters: prod = " << sProd << " board = " << sBoard << " camera = " << sCam;
+			LogINFO << "App get_detecting_parameters: prod = " << sProd << " board = " << sBoard << " camera = " << sCam;
 
 			// 是否需要加载带工程名的配置文件
 			if (CustomizedJsonConfig::instance().get<bool>("IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME")) {
@@ -1091,7 +1094,7 @@ int AppWebServer::GetDetectingParams()
 				
 				if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 					AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-					LogERROR << "get detecting parameters error, invaild json path:" << sNewParaConfigPath;
+					LogERROR << "App get detecting parameters error, invaild json path:" << sNewParaConfigPath;
 					response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Path");
 					return 1;
 				}
@@ -1115,7 +1118,7 @@ int AppWebServer::GetDetectingParams()
 			const int startIndex = CustomizedJsonConfig::instance().get<int>("UISetting.setup.draw.startIndex");			
 			if(vecMax.size() != vecMin.size())
 			{
-				LogERROR << "draw box size is not right!!!";
+				LogERROR << "App draw box size is not right!!!";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "draw box size is not right");
 				return 1;
 			}
@@ -1132,7 +1135,7 @@ int AppWebServer::GetDetectingParams()
 				{
 					if((rectIdx +  3) >= setting.float_settings.size())
 					{
-						LogERROR << "box seeting index:" << (rectIdx +  3) << " is out of range of floot_setting size";
+						LogERROR << "App box seeting index:" << (rectIdx + 3) << " is out of range of floot_setting size";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "box setting index is out of range of floot_setting size");
 						return 1;
 					}
@@ -1168,7 +1171,7 @@ int AppWebServer::GetDetectingParams()
 					const float item_enable_value = setting.float_settings[item_index];
 					if(item_index >= setting.float_settings.size())
 					{
-						LogERROR << "Item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
+						LogERROR << "App Item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sItemId + " index is out of range of float_settingS size");
 						return 1;
 					}
@@ -1193,7 +1196,7 @@ int AppWebServer::GetDetectingParams()
 
 						if(param_index >= setting.float_settings.size() || param_index < 0)
 						{
-							LogERROR << "param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
+							LogERROR << "App param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
 							response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sParamId + " index is out of range of floot_setting size");
 							return 1;
 						}
@@ -1222,7 +1225,7 @@ int AppWebServer::GetDetectingParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -1348,7 +1351,7 @@ int AppWebServer::GetTestingParams()
 			string sBoard = SimpleWeb::getValue(query_fields, "board");
 			string sCam = SimpleWeb::getValue(query_fields, "camera");
 			string sProd = SimpleWeb::getValue(query_fields, "prod");
-			LogINFO << "get_detecting_parameters: prod = " << sProd << " board = " << sBoard << " camera = " << sCam;
+			LogINFO << "App get_detecting_parameters: prod = " << sProd << " board = " << sBoard << " camera = " << sCam;
 
 			// 是否需要加载带工程名的配置文件
 			if (CustomizedJsonConfig::instance().get<bool>("IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME")) {
@@ -1358,7 +1361,7 @@ int AppWebServer::GetTestingParams()
 				
 				if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 					AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-					LogERROR << "get testing parameters error, invaild json path:" << sNewParaConfigPath;
+					LogERROR << "App get testing parameters error, invaild json path:" << sNewParaConfigPath;
 					response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Path");
 					return 1;
 				}
@@ -1382,7 +1385,7 @@ int AppWebServer::GetTestingParams()
 			const int startIndex = CustomizedJsonConfig::instance().get<int>("UISetting.setup.draw.startIndex");			
 			if(vecMax.size() != vecMin.size())
 			{
-				LogERROR << "draw box size is not right!!!";
+				LogERROR << "App draw box size is not right!!!";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "draw box size is not right");
 				return 1;
 			}
@@ -1400,7 +1403,7 @@ int AppWebServer::GetTestingParams()
 				{
 					if((rectIdx +  3) >= setting.float_settings.size())
 					{
-						LogERROR << "box seeting index:" << (rectIdx +  3) << " is out of range of floot_setting size";
+						LogERROR << "App box seeting index:" << (rectIdx + 3) << " is out of range of floot_setting size";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "box setting index is out of range of floot_setting size");
 						return 1;
 					}
@@ -1436,7 +1439,7 @@ int AppWebServer::GetTestingParams()
 					const float item_enable_value = setting.float_settings[item_index];
 					if(item_index >= setting.float_settings.size())
 					{
-						LogERROR << "Item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
+						LogERROR << "App Item:" << sItemId << " index:" << item_index << " is out of range of float_settings size";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sItemId + " index is out of range of float_settingS size");
 						return 1;
 					}
@@ -1461,7 +1464,7 @@ int AppWebServer::GetTestingParams()
 
 						if(param_index >= setting.float_settings.size() || param_index < 0)
 						{
-							LogERROR << "param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
+							LogERROR << "App param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
 							response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sParamId + " index is out of range of floot_setting size");
 							return 1;
 						}
@@ -1491,7 +1494,7 @@ int AppWebServer::GetTestingParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -1521,7 +1524,7 @@ int AppWebServer::GetPlcParams()
 				Database db;
 				if (db.prod_setting_read(prod, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1537,7 +1540,7 @@ int AppWebServer::GetPlcParams()
 			{
 				if(!param.second.get_child_optional("index") || !param.second.get_child_optional("id"))
 				{
-					LogERROR << "no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
+					LogERROR << "App no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
 					return 1;
 				}
 				const int index = param.second.get<float>("index");
@@ -1553,7 +1556,7 @@ int AppWebServer::GetPlcParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -1582,7 +1585,7 @@ int AppWebServer::SetPlcParams()
 				Database db;
 				if (db.prod_setting_read(sProd, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1592,13 +1595,13 @@ int AppWebServer::SetPlcParams()
 			read_json(request->content, pt);
 			if(pt.empty())
 			{
-				LogERROR << "Invalid content in test product setting";
+				LogERROR << "App Invalid content in test product setting";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
 			if (!pt.get_child_optional("plc_params"))
 			{
-				LogERROR << "find plc_params failed";
+				LogERROR << "App find plc_params failed";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "find plc_params failed");
 				return 1;
 			}
@@ -1613,7 +1616,7 @@ int AppWebServer::SetPlcParams()
 			{
 				if(!param.second.get_child_optional("index") || !param.second.get_child_optional("id"))
 				{
-					LogERROR << "no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
+					LogERROR << "App no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
 					return 1;
 				}
 				const int index = param.second.get<float>("index");
@@ -1630,7 +1633,7 @@ int AppWebServer::SetPlcParams()
 
 			if(writeProdSetting(sProd, setting))
 			{
-				LogERROR << "Update product setting " << sProd << " in database failed";
+				LogERROR << "App Update product setting " << sProd << " in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Update Product Setting " + sProd + " Failed");
 				return 1;
 			}
@@ -1644,7 +1647,7 @@ int AppWebServer::SetPlcParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -1674,7 +1677,7 @@ int AppWebServer::SetCommonParams()
 				Database db;
 				if (db.prod_setting_read(sProd, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1684,13 +1687,13 @@ int AppWebServer::SetCommonParams()
 			read_json(request->content, pt);
 			if (pt.empty())
 			{
-				LogERROR << "Invalid content in test product setting";
+				LogERROR << "App Invalid content in test product setting";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
 			if (!pt.get_child_optional("common_params"))
 			{
-				LogERROR << "find common_params failed";
+				LogERROR << "App find common_params failed";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "find common_params failed");
 				return 1;
 			}
@@ -1705,7 +1708,7 @@ int AppWebServer::SetCommonParams()
 			{
 				if(!param.second.get_child_optional("index") || !param.second.get_child_optional("id"))
 				{
-					LogERROR << "no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
+					LogERROR << "App no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
 					return 1;
 				}
 				const int index = param.second.get<float>("index");
@@ -1722,7 +1725,7 @@ int AppWebServer::SetCommonParams()
 
 			if(writeProdSetting(sProd, setting))
 			{
-				LogERROR << "Update product setting " << sProd << " in database failed";
+				LogERROR << "App Update product setting " << sProd << " in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Update Product Setting " + sProd + " Failed");
 				return 1;
 			}
@@ -1736,7 +1739,7 @@ int AppWebServer::SetCommonParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -1759,7 +1762,7 @@ int AppWebServer::GetCommonParams()
 				Database db;
 				if (db.prod_setting_read(prod, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1775,7 +1778,7 @@ int AppWebServer::GetCommonParams()
 			{
 				if(!param.second.get_child_optional("index") || !param.second.get_child_optional("id"))
 				{
-					LogERROR << "no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
+					LogERROR << "App no complete child node[index, id] in parent node [UISetting.setup.commonParams]";
 					return 1;
 				}
 				const int index = param.second.get<float>("index");
@@ -1791,7 +1794,7 @@ int AppWebServer::GetCommonParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -1819,7 +1822,7 @@ int AppWebServer::GetCameraParams()
 				Database db;
 				if (db.prod_setting_read(sProd, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1832,7 +1835,7 @@ int AppWebServer::GetCameraParams()
 				
 				if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 					AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-					LogERROR << "get camera parameters error, invaild json path:" << sNewParaConfigPath;
+					LogERROR << "App get camera parameters error, invaild json path:" << sNewParaConfigPath;
 					response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Path");
 					return 1;
 				}
@@ -1852,7 +1855,7 @@ int AppWebServer::GetCameraParams()
 				const string sID = paramconfig.second.get<string>("id");
 				if(!paramconfig.second.get_child_optional("index") || !paramconfig.second.get_child_optional("id"))
 				{
-					LogERROR << "no complete child node[index, id] in parent node [" << sNodeName << "]";
+					LogERROR << "App no complete child node[index, id] in parent node [" << sNodeName << "]";
 					return 1;
 				}
 				// step4:判断是从数据库读取还是从配置文件中读取 
@@ -1871,7 +1874,8 @@ int AppWebServer::GetCameraParams()
 				const int index = paramconfig.second.get<int>("index");
 				if(index >= setting.float_settings.size() || index < 0)
 				{
-					LogERROR << "cameraParams-" << sCam << "." << sID << " index:" << index << " is out of range of floot_setting size";
+					LogERROR << "App cameraParams-" << sCam << "." << sID << " index:" << index
+					         << " is out of range of floot_setting size";
 					return 1;
 				}			
 				ptree param(Convert(setting.float_settings[index]));
@@ -1886,7 +1890,7 @@ int AppWebServer::GetCameraParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 		}
 	};
@@ -1922,7 +1926,7 @@ int AppWebServer::SetCameraParams()
 				Database db;
 				if (db.prod_setting_read(sProd, setting))
 				{
-					LogERROR << "Read product setting in database failed";
+					LogERROR << "App Read product setting in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Product Setting Failed");
 				}
 			}
@@ -1935,7 +1939,7 @@ int AppWebServer::SetCameraParams()
 				
 				if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 					AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-					LogERROR << "set detecting parameters error, invaild json path:" << sNewParaConfigPath;
+					LogERROR << "App set detecting parameters error, invaild json path:" << sNewParaConfigPath;
 					response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Path");
 					return 1;
 				}
@@ -1947,13 +1951,13 @@ int AppWebServer::SetCameraParams()
 			// load product setting, and other test related values
 			if(pt.empty())
 			{
-				LogERROR << "Invalid content in test product setting";
+				LogERROR << "App Invalid content in test product setting";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Content");
 				return 1;
 			}
 			if (!pt.get_child_optional("params"))
 			{
-				LogERROR << "find camera_params failed";
+				LogERROR << "App find camera_params failed";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "find camera_params failed");
 				return 1;
 			}
@@ -1962,7 +1966,7 @@ int AppWebServer::SetCameraParams()
 			if(!parametersTree.get_child_optional("exposure") || !parametersTree.get_child_optional("gain") ||
 				!parametersTree.get_child_optional("gammaEnable") || !parametersTree.get_child_optional("gammaValue"))
 			{
-				LogERROR << "find parameters in camera_params failed";
+				LogERROR << "App find parameters in camera_params failed";
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "find parameters in camera_params failed");
 				return 1;
 			}
@@ -2002,7 +2006,8 @@ int AppWebServer::SetCameraParams()
 				const int index = paramconfig.second.get<int>("index");
 				if(index >= setting.float_settings.size() || index < 0)
 				{
-					LogERROR << "cameraParams-" << sCam << "." << sID << " index:" << index << " is out of range of floot_setting size";
+					LogERROR << "App cameraParams-" << sCam << "." << sID << " index:" << index
+					         << " is out of range of floot_setting size";
 					response->write(SimpleWeb::StatusCode::client_error_bad_request, " index is out of range of floot_setting size");
 					return 1;
 				}
@@ -2022,7 +2027,7 @@ int AppWebServer::SetCameraParams()
 			string cameraName = "CAM" + sCam;
 			if(getCameraManager()->getCamera(cameraName) == nullptr)
 			{
-				LogERROR << "Invalid camera" << cameraName;
+				LogERROR << "App Invalid camera" << cameraName;
 				response->write(SimpleWeb::StatusCode::client_error_bad_request, "Invalid Camera");
 				return 1;
 			}
@@ -2034,7 +2039,7 @@ int AppWebServer::SetCameraParams()
 				{
 					if (!getCameraManager()->startCamera(cameraName))
 					{
-						LogERROR << "Start " << cameraName << " failed";
+						LogERROR << "App Start " << cameraName << " failed";
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Start Camera Failed");
 						return 1;
 					}
@@ -2083,7 +2088,7 @@ int AppWebServer::SetCameraParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -2116,7 +2121,7 @@ int AppWebServer::SaveCameraParams()
 
 			if(writeProdSetting(prod, setting))
 			{
-				LogERROR << "Update product setting " << prod << " in database failed";
+				LogERROR << "App Update product setting " << prod << " in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Update Product Setting " + prod + " Failed");
 				return 1;
 			}
@@ -2124,7 +2129,7 @@ int AppWebServer::SaveCameraParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -2180,7 +2185,8 @@ int AppWebServer::SetDefaultAutoParams()
 						const int index = paramconfig.second.get<int>("index");
 						if(index >= setting.float_settings.size() || index < 0)
 						{
-							LogERROR <<  sNodeName <<  " index:" << index << " is out of range of float_settings size: " << setting.float_settings.size();
+							LogERROR << "App " << sNodeName << " index:" << index
+							         << " is out of range of float_settings size: " << setting.float_settings.size();
 							response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sNodeName + " index is out of range of float_settingS size");
 							return 1;
 						}
@@ -2201,7 +2207,8 @@ int AppWebServer::SetDefaultAutoParams()
 				{
 					if(index >= setting.float_settings.size())
 					{
-						LogERROR <<  sPlcNodeName <<  " index:" << index << " is out of range of float_settings size: " << setting.float_settings.size();
+						LogERROR << "App " << sPlcNodeName << " index:" << index
+						         << " is out of range of float_settings size: " << setting.float_settings.size();
 						response->write(SimpleWeb::StatusCode::server_error_internal_server_error, sPlcNodeName + " index is out of range of float_settingS size");
 						return 1;
 					}
@@ -2220,7 +2227,7 @@ int AppWebServer::SetDefaultAutoParams()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -2244,7 +2251,7 @@ int AppWebServer::TriggerCamera()
 		}
 		catch (const exception &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, e.what());
 			return 1;
 		}
@@ -2329,7 +2336,7 @@ int AppWebServer::TriggerCamera()
 		}
 		catch(...) 
 		{
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
 	};
@@ -2353,7 +2360,7 @@ int AppWebServer::TriggerCamera()
 		{
 			if(m_pCameraManager->getCamera("CAM" + id) == nullptr) 
 			{
-				LogERROR << "Invalid camera: CAM" << id;
+				LogERROR << "App Invalid camera: CAM" << id;
 		#ifdef __linux__
 				cv::Mat fakeFrame = cv::imread("/opt/seeking.jpg", cv::IMREAD_COLOR);
 		#elif _WIN64
@@ -2370,7 +2377,7 @@ int AppWebServer::TriggerCamera()
 				AppRunningResult::instance().getCurrentResult(image, result, "CAM" + id, captureTimes);
 				if(image.empty()) 
 				{
-					LogERROR << "Camera CAM" << id << " current processed image is invalid";
+					LogERROR << "App Camera CAM" << id << " current processed image is invalid";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Camera Current Processed Image Invalid");
 					db_utils::ALARM("CameraError");
 				}
@@ -2392,7 +2399,7 @@ int AppWebServer::TriggerCamera()
 		}
 		catch(...) 
 		{
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
   	};
@@ -2403,7 +2410,7 @@ int AppWebServer::TriggerCamera()
  {
 		if(frame.empty()) 
 		{
-			LogERROR << "Frame is empty";
+			LogERROR << "App Frame is empty";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 			return;
 		}
@@ -2447,7 +2454,7 @@ int AppWebServer::TriggerCamera()
 				if(!ec)
 					read_and_send(response, ifs, index);
 				else
-					LogERROR << "Connection interrupted";
+					LogERROR << "App Connection interrupted";
 				});
 			}
 			}
@@ -2514,7 +2521,7 @@ int AppWebServer::GetCurrentResult()
 		}
 		catch(...) 
 		{
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
 	};
@@ -2556,7 +2563,7 @@ int AppWebServer::GetDefect()
 			vector<AppDatabase::DefectData> vt;
 			if(db.defectRead(vt, startTime, endTime, prod, board, lot)) 
 			{
-				LogERROR << "Read defect in database failed";
+				LogERROR << "App Read defect in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Defect Failed");
 			}
 			else 
@@ -2583,7 +2590,7 @@ int AppWebServer::GetDefect()
 			}
 		}
 		catch(...) {
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
 	};
@@ -2627,7 +2634,7 @@ int AppWebServer::GetRealReportWithLot()
 			vector<AppDatabase::ReportData> vReportData;
 			if(db.report_read_with_lot(vReportData, startTime, endTime, prod, board)) 
 			{
-				LogERROR << "Read report in database failed";
+				LogERROR << "App Read report in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Report in Failed");
 			}
 			else
@@ -2687,7 +2694,7 @@ int AppWebServer::GetRealReportWithLot()
 				vector<AppDatabase::DefectData> vDefectData;
 				if(db.defectRead(vDefectData, startTime, endTime, prod, board, lot))
 				{
-					LogERROR << "Read defect in database failed";
+					LogERROR << "App Read defect in database failed";
 					response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Defect Failed");
 				}
 				else 
@@ -2789,7 +2796,7 @@ int AppWebServer::GetRealReportWithLot()
 			}
 		}
 		catch(...) {
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
 		};
@@ -2822,7 +2829,7 @@ int AppWebServer::GetMesData()
 			vector<AppDatabase::MesData> vt;
 			if(db.mesRead(vt, startTime, endTime, startProdNo, endProdNo, prod, board, lot)) 
 			{
-				LogERROR << "Read mes data in database failed";
+				LogERROR << "App Read mes data in database failed";
 				response->write(SimpleWeb::StatusCode::server_error_internal_server_error, "Read Defect Failed");
 			}
 			else
@@ -2852,7 +2859,7 @@ int AppWebServer::GetMesData()
 			}
 		}
 		catch(...) {
-			LogERROR << "Bad Request";
+			LogERROR << "App Bad Request";
 			response->write(SimpleWeb::StatusCode::client_error_bad_request, "Bad Request");
 		}
 	};
@@ -2926,7 +2933,7 @@ bool AppCustomizedWebServer::PostFrameResult(const std::string &ipc, const int b
 					socket.close(close_error);
 					if (close_error)
 					{
-						LogDEBUG << "关闭逐帧结果连接失败: " << close_error.message();
+						LogDEBUG << "App 关闭逐帧结果连接失败: " << close_error.message();
 					}
 				}
 			});
@@ -2936,7 +2943,7 @@ bool AppCustomizedWebServer::PostFrameResult(const std::string &ipc, const int b
 				const auto cancelled = deadline.cancel(cancel_error);
 				if (cancel_error || cancelled == 0)
 				{
-					LogDEBUG << "逐帧结果连接计时器已结束";
+					LogDEBUG << "App 逐帧结果连接计时器已结束";
 				}
 			};
 			socket.async_connect(tcp::endpoint(address, static_cast<unsigned short>(port)),
@@ -2973,8 +2980,8 @@ bool AppCustomizedWebServer::PostFrameResult(const std::string &ipc, const int b
 		}
 		if (!accepted)
 		{
-			LogERROR << "逐帧结果发送失败，board=" << board_id << ", logic=" << logic_id
-			         << ", product=" << product_number << ", capture=" << capture << ", HTTP=" << status;
+			LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture
+			         << " 逐帧结果发送失败，product=" << product_number << ", HTTP=" << status;
 		}
 		--pending;
 	});

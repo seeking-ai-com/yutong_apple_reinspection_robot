@@ -94,7 +94,7 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
     const auto init_models = stParamsB.fParams.find("IS_INIT_MODELS_IN_EMPTY_RUN_MODE");
     if (init_models == stParamsB.fParams.end())
     {
-        LogERROR << "Board[" << stParamsA.boardId << "] missing IS_INIT_MODELS_IN_EMPTY_RUN_MODE";
+        LogERROR << "Algo Board[" << stParamsA.boardId << "] missing IS_INIT_MODELS_IN_EMPTY_RUN_MODE";
         return false;
     }
     m_stParamsA = stParamsA;
@@ -114,7 +114,7 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
     if (stParamsA.logicIds.empty() ||
         std::find(stParamsA.logicIds.begin(), stParamsA.logicIds.end(), active_logic) == stParamsA.logicIds.end())
     {
-        LogERROR << "Board[" << stParamsA.boardId << "] invalid logicId " << active_logic;
+        LogERROR << "Algo Board[" << stParamsA.boardId << "] invalid logicId " << active_logic;
         return false;
     }
     // 每个 workflow 只实例化本相机的模型。所有相机合计覆盖本机逻辑面。
@@ -170,7 +170,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                     m_tensortRtInfer_cls->setClsParameters(mianZhiModelPath, numMianZhiCategory,mianZhiInputWidth,mianZhiInputHeight,inputChannel,mianZhiMaxBatchSize);
                     if(!m_tensortRtInfer_cls->loadClsModel())
                     {
-                        cout << "board[" << m_stParamsA.boardId << "] failed to initial mianzhi model!!!" << endl;
+                        cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                             << "] failed to initial mianzhi model!!!" << endl;
                         return false;
                     }
                 }
@@ -189,7 +190,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                     m_tensortRtInfer_emb->setEmbParameters(mianZhiModelPath,numMianZhiCategory,mianZhiInputWidth,mianZhiInputHeight,inputChannel,mianZhiMaxBatchSize,embPath);
                     if(!m_tensortRtInfer_emb->loadEmbModel())
                     {
-                        cout << "board[" << m_stParamsA.boardId << "] failed to initial mianzhi model!!!" << endl;
+                        cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                             << "] failed to initial mianzhi model!!!" << endl;
                         return false;
                     }
                 }
@@ -209,7 +211,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                 m_tensortRtInfer_cls->setClsParameters(boHuMoModelPath, numBoHuMoCategory,boHuMoInputWidth,boHuMoInputHeight,inputChannel,boHuMoMaxBatchSize);
                 if(!m_tensortRtInfer_cls->loadClsModel())
                 {
-                    cout << "board[" << m_stParamsA.boardId << "] failed to initial baohumo model!!!" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                         << "] failed to initial baohumo model!!!" << endl;
                     return false;
                 }
             }
@@ -223,7 +226,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                 m_templateCharacterImage = imread(m_stParamsB.strParams.at("CHARACTER_IMAGE_PATH_CAM"+to_string(m_stParamsA.boardId+1)));
                 if(m_templateCharacterImage.empty())
                 {
-                    cout << "board[" << m_stParamsA.boardId << "] failed to load character template image!!!" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                         << "] failed to load character template image!!!" << endl;
                     return false;
                 }
 
@@ -239,7 +243,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                 m_templateTiaoxingmaImage = imread(m_stParamsB.strParams.at("TIAOXINGMA_IMAGE_PATH"));
                 if(m_templateTiaoxingmaImage.empty())
                 {
-                    cout << "board[" << m_stParamsA.boardId << "] failed to load tiaoxingma template image!!!" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                         << "] failed to load tiaoxingma template image!!!" << endl;
                     return false;
                 }
                 float scale = m_stParamsB.fParams.at("TIAOXINGMA_MATCH_RESIZE_SCALE");
@@ -265,7 +270,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
             engine->setClsParameters(boHuMoModelPath, numBoHuMoCategory,boHuMoInputWidth,boHuMoInputHeight,3,boHuMoMaxBatchSize);
             if(!engine->loadClsModel())
             {
-                cout << "board[" << m_stParamsA.boardId << "] failed to initial baohumo model!!!" << endl;
+                cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                     << "] failed to initial baohumo model!!!" << endl;
                 return false;
             }
             m_outer_short_film_engine = std::move(engine);
@@ -278,7 +284,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
             m_templateLogoImage = imread(m_stParamsB.strParams.at("LOGO_IMAGE_PATH_CAM"+to_string(m_stParamsA.boardId+1)));
             if(m_templateLogoImage.empty())
             {
-                cout << "board[" << m_stParamsA.boardId << "] failed to load logo template image!!!" << endl;
+                cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                     << "] failed to load logo template image!!!" << endl;
                 return false;
             }
             float scale = m_stParamsB.fParams.at("LOGO_MATCH_RESIZE_SCALE");
@@ -296,7 +303,7 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
         const string embPath = m_stParamsB.strParams.at("MIANZHI_HUNLIAO_MODEL_EMB_PATH");
         if(!m_tensortRtInfer_emb->reloadEmbTemplates(embPath))
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                      << "] failed to reload embedding templates from " << embPath;
             return false;
         }
@@ -314,7 +321,8 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
     }
     if (!m_initialize_models)
     {
-        LogINFO << "Board[" << stParamsA.boardId << "] empty run skips model initialization";
+        LogINFO << "Algo Board[" << stParamsA.boardId << "-" << m_stParamsA.logicId
+                << "] empty run skips model initialization";
     }
     return true;
 }
@@ -324,7 +332,7 @@ bool XJAlgorithm::setContext(int logicId)
     const auto engine = m_logicInferEngines.find(logicId);
     if (m_initialize_models && engine == m_logicInferEngines.end())
     {
-        LogERROR << "Board[" << m_stParamsA.boardId << "] engine missing for logicId " << logicId;
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "] engine missing for logicId " << logicId;
         return false;
     }
 
@@ -340,7 +348,7 @@ bool XJAlgorithm::setContext(int logicId)
         logicId >= static_cast<int>(roiW.size()) || logicId >= static_cast<int>(roiH.size()) ||
         logicId >= static_cast<int>(batch_sizes.size()) || thresholds == m_logic_thresholds.end())
     {
-        LogERROR << "Board[" << m_stParamsA.boardId << "] incomplete parameters for logicId "
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "] incomplete parameters for logicId "
                  << logicId;
         return false;
     }
@@ -389,7 +397,7 @@ bool XJAlgorithm::loadAEnhanceModelConfig(const string& modelPath, AEnhanceModel
         ifstream input(jsonPath);
         if(!input.is_open())
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                      << "] failed to open A enhance model config: " << jsonPath.string();
             return false;
         }
@@ -421,7 +429,7 @@ bool XJAlgorithm::loadAEnhanceModelConfig(const string& modelPath, AEnhanceModel
             || loadedConfig.grayThreshold < 0
             || loadedConfig.grayThreshold > 255)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                      << "] invalid A enhance model config: " << jsonPath.string();
             return false;
         }
@@ -431,22 +439,20 @@ bool XJAlgorithm::loadAEnhanceModelConfig(const string& modelPath, AEnhanceModel
                 || loadedConfig.minProbabilities[index] > 1.0f
                 || loadedConfig.minAreas[index] < 0.0f)
             {
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId
-                         << "] invalid A enhance class threshold at index " << index
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] invalid A enhance class threshold at index " << index
                          << " in " << jsonPath.string();
                 return false;
             }
         }
 
         config = move(loadedConfig);
-        LogINFO << "extern lib: Board[" << m_stParamsA.boardId
+        LogINFO << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                 << "] reloaded A enhance thresholds from " << jsonPath.string();
         return true;
     }
     catch(const exception& error)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId
-                 << "] failed to read A enhance model config " << jsonPath.string()
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] failed to read A enhance model config " << jsonPath.string()
                  << ": " << error.what();
         return false;
     }
@@ -466,7 +472,7 @@ bool XJAlgorithm::reloadAEnhanceModel(bool productChanged)
     const auto modelPath = m_stParamsB.strParams.find("A_ENHANCE_MODEL_PATH");
     if(modelPath == m_stParamsB.strParams.end() || modelPath->second.empty())
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                  << "] A_ENHANCE_MODEL_PATH is missing";
         return false;
     }
@@ -497,7 +503,7 @@ bool XJAlgorithm::reloadAEnhanceModel(bool productChanged)
             inferenceConfidence);
         if(!engine->loadYolo8Model())
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                      << "] failed to load A enhance model: " << modelPath->second;
             return false;
         }
@@ -531,7 +537,7 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
             ifstream ifs(thresholdSource, ios_base::in);
             if(!ifs.is_open())
             {
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                          << "] failed to open model config: " << thresholdSource;
                 return false;
             }
@@ -559,8 +565,7 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
     }
     catch(const exception& e)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId
-                 << "] failed to read defect thresholds from " << thresholdSource
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] failed to read defect thresholds from " << thresholdSource
                  << ": " << e.what();
         return false;
     }
@@ -570,13 +575,14 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
     const int logic_id = m_stParamsA.logicId;
     if (logic_id < 0 || static_cast<std::size_t>(logic_id) >= categories.size())
     {
-        LogERROR << "extern lib: invalid logicId for defect thresholds: " << logic_id;
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                 << "] invalid logicId for defect thresholds: " << logic_id;
         return false;
     }
     const auto class_count = static_cast<std::size_t>(categories.at(logic_id));
     if (minDefectProb.size() != class_count || minDefectArea.size() != class_count)
     {
-        LogERROR << "extern lib: logicId " << logic_id << " expects " << class_count
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] logicId " << logic_id << " expects " << class_count
                  << " defect thresholds, got MIN_PROB=" << minDefectProb.size()
                  << ", MIN_AREA=" << minDefectArea.size() << " from " << thresholdSource;
         return false;
@@ -584,7 +590,7 @@ bool XJAlgorithm::reloadDefectThresholds(const std::string& modelPath)
 
     m_vMinDefectProb = std::move(minDefectProb);
     m_vMinDefectArea = std::move(minDefectArea);
-    LogINFO << "extern lib: Board[" << m_stParamsA.boardId
+    LogINFO << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
             << "] reloaded defect thresholds from " << thresholdSource;
     return true;
 }
@@ -616,7 +622,7 @@ std::string XJAlgorithm::resolveColorSpotConfigPath(const std::string& fileName)
         }
         catch(const filesystem::filesystem_error& e)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                      << "] failed to check color spot config path: " << e.what();
         }
     }
@@ -668,7 +674,7 @@ bool XJAlgorithm::reloadColorSpotDetectors()
             const string configPath = resolveColorSpotConfigPath(configFile.second);
             if(configPath.empty())
             {
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                          << "] color spot config does not exist: " << configFile.second;
                 m_colorSpotDetectors.clear();
                 return false;
@@ -679,13 +685,13 @@ bool XJAlgorithm::reloadColorSpotDetectors()
                 configFile.first,
                 make_unique<color_spot::Detector>(std::move(colorSpotConfig))
             );
-            LogINFO << "extern lib: Board[" << m_stParamsA.boardId
+            LogINFO << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                     << "] reloaded color spot config from " << configPath;
         }
     }
     catch(const exception& e)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
                  << "] failed to initialize color spot detector: " << e.what();
         m_colorSpotDetectors.clear();
         return false;
@@ -717,12 +723,18 @@ std::string XJAlgorithm::getLayeredModelPath()
         if (filesystem::is_regular_file(pathNew)) {
             return pathNew.string();
         } else {
-            LogINFO << "extern lib: Board[" << m_stParamsA.boardId << "] model path:" << pathNew.string() << " does not exist, falling back to original path: " << sOriginalModelPath;
+            LogINFO << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                    << "] model path:" << pathNew.string()
+                    << " does not exist, falling back to original path: " << sOriginalModelPath;
         }
     } catch (const filesystem::filesystem_error& e) {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] model path:" << pathNew.string() << " check failed: " << e.what() << ", falling back to original path: " << sOriginalModelPath;
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                 << "] model path:" << pathNew.string() << " check failed: " << e.what()
+                 << ", falling back to original path: " << sOriginalModelPath;
     } catch (const std::exception& e) {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] model path:" << pathNew.string() << " has unknown error: " << e.what() << ", falling back to original path: " << sOriginalModelPath;
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
+                 << "] model path:" << pathNew.string() << " has unknown error: " << e.what()
+                 << ", falling back to original path: " << sOriginalModelPath;
     }
 
     return sOriginalModelPath;
@@ -777,7 +789,8 @@ bool XJAlgorithm::isSurfaceCamera(const std::string& sSurface, const int index)
     }
     catch(const exception& e)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] find " << sSurface << " catch error:" << e.what();
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] find " << sSurface
+                 << " catch error:" << e.what();
     }
     return isMatch;
 }
@@ -818,7 +831,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         case PhotoStereoStatus::Skipped:
             break;
         default:
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] Unknown A1 PhotoStereo status: " << retA1;
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " Unknown A1 PhotoStereo status: " << retA1;
             break;
     }
 
@@ -836,7 +851,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         case PhotoStereoStatus::Skipped:
             break;
         default:
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] Unknown Wordop PhotoStereo status: " << retWordop;
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " Unknown Wordop PhotoStereo status: " << retWordop;
             break;
     }
 
@@ -851,7 +868,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         vTargetImage.push_back(srcImage);
         vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", "0", "0", "0"};
         defectInformations.push_back(defectInfor);
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] loacte product failed!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " loacte product failed!";
         return defectResult;
     }
     Rect exactRoiRect(roiRect);
@@ -862,7 +881,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         vTargetImage.push_back(srcImage);
         vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", "0", "0", "0"};
         defectInformations.push_back(defectInfor);
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] check product boundary failed!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " check product boundary failed!";
         return defectResult;
     }
     Mat roiImage = srcImage(roiRect);
@@ -956,7 +977,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         if(!detectDiGaiErDuo(srcImage, roiRect, processedImage, nCaptureTimes))
         {
             result = 13;
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] protective film ear failed!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " protective film ear failed!";
             defectResult.at(0).emplace_back(result);
         }
         //step2-9:内长内托/平卡嵌入深度
@@ -982,7 +1005,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
     if(!detectByDL(roiImage, roiRect, targetImage, defectResult.at(0), processedImage))
     {
         result = (int)DefectType::defect1;
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] detect by deeplearn failed!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " detect by deeplearn failed!";
         defectResult.at(0).emplace_back(result);
     }
  
@@ -991,7 +1016,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
     {
         if(!detectAEnhanceDefect(targetImage, roiImage, roiRect, defectResult.at(0), processedImage))
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] A enhance detection failed!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " A enhance detection failed!";
         }
     }
 
@@ -999,7 +1026,9 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
     {
         if(!detectColorSpot(image, defectResult.at(0), processedImage))
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] color spot detection failed!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " color spot detection failed!";
         }
     }
 
@@ -1030,7 +1059,9 @@ bool XJAlgorithm::locateBox(const Mat& image, Rect &box)
         roiRC &= globalRC;
         if(roiRC.height<=0 || roiRC.width<=0)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invaid ROI!";                               
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " invaid ROI!";
             return false;
         }
         roiImage = image(roiRC);
@@ -1054,7 +1085,9 @@ bool XJAlgorithm::locateBox(const Mat& image, Rect &box)
     findContours(binaryImage, contours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
     if(contours.size() == 0)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] can not find product contour!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " can not find product contour!";
         return false;
     }
 
@@ -1064,11 +1097,15 @@ bool XJAlgorithm::locateBox(const Mat& image, Rect &box)
     getMaxContour(contours, maxIdx, maxArea);
     if(m_stParamsB.fParams.at("IS_DEBUG"))
     {
-        cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] product max area: " << maxArea << endl;
+        cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+             << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+             << " product max area: " << maxArea << endl;
     }
     if(maxArea <= areaThreshold)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] product contour area:" << maxArea << " less than threshod: " << areaThreshold << "!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " product contour area:" << maxArea << " less than threshod: " << areaThreshold << "!";
         return false;
     }
 
@@ -1086,7 +1123,9 @@ bool XJAlgorithm::locateBox(const Mat& image, Rect &box)
     box &= globalRC;
     if(box.height<=0 || box.width<=0)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invaid ROI!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " invaid ROI!";
         return false;
     }
 
@@ -1186,7 +1225,9 @@ bool XJAlgorithm::detectLengJiao(const cv::Mat &srcImage, const cv::Rect &roiRec
     {
         if(!detectByDL(lengJiaoMat, lengJiaoRect, targetImage, targetDefectResult, processedImage))
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] detect lengjiao by deeplearn failed!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " detect lengjiao by deeplearn failed!";
             targetDefectResult.emplace_back((int)DefectType::defect1);
             return false;
         }
@@ -1228,7 +1269,10 @@ bool XJAlgorithm::detectCharacter(const cv::Mat &roiImage, const cv::Rect &roiRe
                     rectangle(processedImage, matchRC, Scalar(255, 255, 0), 5);
                 
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] character detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " character detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                 }
             }
         }
@@ -1260,7 +1304,10 @@ bool XJAlgorithm::detectTiaoxingma(const cv::Mat &roiImage, const cv::Rect &roiR
                     rectangle(processedImage, matchRC, Scalar(255, 255, 0), 5);
                 
                     auto t2 = chrono::steady_clock::now();
-                    cout  <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                 }
             }
         }
@@ -1313,7 +1360,10 @@ bool XJAlgorithm::detectLogo(const cv::Mat &roiImage, const cv::Rect &roiRect, c
                     rectangle(processedImage, matchRC, Scalar(255, 255, 0), 5);
                 
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1   << "] logo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " logo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                 }
             }
         }
@@ -1388,7 +1438,10 @@ bool XJAlgorithm::detectByDL(const Mat &roiImage, const Rect &roiRect, Mat &targ
                     if(m_stParamsB.fParams.at("IS_DEBUG"))
                     {
                         // std::cout << "cam[" << m_stParamsA.boardId + 1 << "]    ---det.class_id:" << det.class_id << "---det.conf:" << det.conf << "---box.area:" << box.area() << std::endl;
-                        std::cout << "cam[" << m_stParamsA.boardId + 1 << "]    ---det.class_id:" << det.class_id << "---det.conf:" << det.conf << "---box.area:" << boxArea << std::endl;
+                        std::cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                  << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                  << " ---det.class_id:" << det.class_id << "---det.conf:" << det.conf << "---box.area:" << boxArea
+                                  << std::endl;
                     }
                 }
             }
@@ -1530,7 +1583,7 @@ bool XJAlgorithm::detectAEnhanceDefect(
 
         if(m_stParamsB.fParams.at("IS_DEBUG"))
         {
-            cout << "cam[" << m_stParamsA.boardId + 1 << "] AEnhance graySample("
+            cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " AEnhance graySample("
                  << sampleX << "," << sampleY << ")=" << static_cast<int>(sampleGray)
                  << " threshold=" << m_aEnhanceModelConfig.grayThreshold
                  << " enhance=" << (sampleGray <= m_aEnhanceModelConfig.grayThreshold ? "yes" : "no")
@@ -1540,8 +1593,9 @@ bool XJAlgorithm::detectAEnhanceDefect(
     }
     catch(const exception& error)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId
-                 << "] A enhance detect exception: " << error.what();
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " A enhance detect exception: " << error.what();
         return false;
     }
 }
@@ -1591,7 +1645,7 @@ bool XJAlgorithm::detectColorSpot(const Mat &image, vector<int> &defectResult, M
         const color_spot::DetectionResult detection = detector->second->detect(colorImage);
         if(!detection.alignmentOk)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] " << surfaceName
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " " << surfaceName
                      << " color spot alignment failed, result ignored.";
             return true;
         }
@@ -1635,13 +1689,13 @@ bool XJAlgorithm::detectColorSpot(const Mat &image, vector<int> &defectResult, M
 
         if(m_stParamsB.fParams.at("IS_DEBUG"))
         {
-            cout << "cam[" << m_stParamsA.boardId + 1 << "] " << surfaceName << " color spot defect count: "
+            cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " " << surfaceName << " color spot defect count: "
                  << detection.defects.size() << ", time cost: " << detection.elapsedMs << " ms" << endl;
         }
     }
     catch(const exception& e)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] " << surfaceName
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " " << surfaceName
                  << " color spot detect exception: " << e.what();
         return false;
     }
@@ -1811,7 +1865,9 @@ int XJAlgorithm::detectA1PhotometricStereo(const Mat& image, const int nCaptureT
         }
 
         if (nCaptureTimes == (int)CaptureImageTimes::UNKNOWN_TIMES) {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] invaild capture times!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " invaild capture times!";
             m_vPhotometricStereoImages.clear();
             return (int)PhotoStereoStatus::Error;
         }
@@ -1820,7 +1876,9 @@ int XJAlgorithm::detectA1PhotometricStereo(const Mat& image, const int nCaptureT
         }
         const int iTotalCaptureNum = m_stParamsB.vecFParams.at("CAMERA_TOTAL_IMAGES").at(m_stParamsA.logicId);
         if (nCaptureTimes != (m_vPhotometricStereoImages.size() + 1) || iTotalCaptureNum < 3) {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] captureNum: " << nCaptureTimes << ", imageCount:" << m_vPhotometricStereoImages.size();
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " captureNum: " << nCaptureTimes << ", imageCount:" << m_vPhotometricStereoImages.size();
             return (int)PhotoStereoStatus::Error;
         }
 
@@ -1857,9 +1915,14 @@ int XJAlgorithm::detectA1PhotometricStereo(const Mat& image, const int nCaptureT
             outputImage = normalize_albedo;
         }
         auto t2 = chrono::steady_clock::now();
-        LogINFO <<  "extern lib: Board[" <<  m_stParamsA.boardId + 1 << "] photometricStereo time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds";
+        LogINFO << "Algo Board[" << m_stParamsA.boardId + 1 << "-" << m_stParamsA.logicId << "]"
+                << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                << " photometricStereo time cost: "
+                << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds";
     } catch(const exception& e) {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] photometric stereo catch error:" << e.what();
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " photometric stereo catch error:" << e.what();
         return (int)PhotoStereoStatus::Error;
     }
 
@@ -1880,7 +1943,9 @@ int XJAlgorithm::detectWordopPhotometricStereo(const cv::Mat& image, const int n
         wordop::PhotometricStereoOutputs outputs = runner.run(image, runner_config);
         outputImage = outputs.dst0;
     } catch(const exception& e) {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId << "] wordop photometric stereo catch error:" << e.what();
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " wordop photometric stereo catch error:" << e.what();
         return (int)PhotoStereoStatus::Error;
     }
 
@@ -1970,7 +2035,10 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                         if(width>= leftSideGapWidth)
                         {
                             bIsOK = false;
-                            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and left Width:" << width << " >= thr:" << leftSideGapWidth;
+                            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                     << " ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and left Width:" << width
+                                     << " >= thr:" << leftSideGapWidth;
                             drawContours(processedImage(leftRoiRC), leftContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, leftRoiRC, Scalar(0, 0, 255), 5);
                             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(leftRoiRC.x), to_string(leftRoiRC.y), to_string(leftRoiRC.width), to_string(leftRoiRC.height), to_string(leftRoiRC.width*leftRoiRC.height)};
@@ -2018,7 +2086,10 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                         if( width>= rightSideGapWidth)
                         {
                             bIsOK = false;
-                            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and right Width:" << width << " >= thr:" << rightSideGapWidth;
+                            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                     << " ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and right Width:" << width
+                                     << " >= thr:" << rightSideGapWidth;
                             drawContours(processedImage(rightRoiRC), rightContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, rightRoiRC, Scalar(0, 0, 255), 5);
                             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(rightRoiRC.x), to_string(rightRoiRC.y), to_string(rightRoiRC.width), to_string(rightRoiRC.height), to_string(rightRoiRC.width*rightRoiRC.height)};
@@ -2070,7 +2141,10 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                     if(height >= gapWidth)
                     {
                         bIsOK = false;
-                        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and height:" << height << " >= thr:" << gapWidth;
+                        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                 << " ratio:" << ratio << "<= thr:" << aspectRatioThresh << " and height:" << height
+                                 << " >= thr:" << gapWidth;
                         drawContours(processedImage(detRoiRC), contours, i, Scalar(0, 0, 255), 10);
                         rectangle(processedImage, detRoiRC, Scalar(0, 0, 255), 5);
                         vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(detRoiRC.x), to_string(detRoiRC.y), to_string(detRoiRC.width), to_string(detRoiRC.height), to_string(detRoiRC.width*detRoiRC.height)};
@@ -2125,7 +2199,9 @@ bool XJAlgorithm::detectNeiDuanHunliao(const Mat& image, Mat &processedImage)
         roiRC2 &= globalRC;
         if(roiRC1.height<=0||roiRC1.width<=0||roiRC2.height<=0||roiRC2.width<=0)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invail ROI!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " invail ROI!";
             return false;
         }
         Mat roiImage1 = image(roiRC1);
@@ -2148,7 +2224,9 @@ bool XJAlgorithm::detectNeiDuanHunliao(const Mat& image, Mat &processedImage)
         roiRC4 &= globalRC;
         if(roiRC3.height<=0||roiRC3.width<=0||roiRC4.height<=0||roiRC4.width<=0)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invail ROI!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " invail ROI!";
             return false;
         }
         Mat roiImage3 = image(roiRC3);
@@ -2168,13 +2246,17 @@ bool XJAlgorithm::detectNeiDuanHunliao(const Mat& image, Mat &processedImage)
         m_maxNeituoHeight = m_stParamsA.fParams.at((int)FloatParamIndex::NEITUO_MAX_HEIGHT_DIFF);
         if(distance < m_minNeituoHeight || distance > m_maxNeituoHeight)
         {
-            LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] neituo height not in range[" << m_minNeituoHeight << ", " << m_maxNeituoHeight << "]!";
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                     << " neituo height not in range[" << m_minNeituoHeight << ", " << m_maxNeituoHeight << "]!";
             bIsOK = false;
         }
 
         if(m_stParamsB.fParams.at("IS_DEBUG"))
         {
-            cout << "neituo heigth distance pixel = " << distance << endl;
+            cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " neituo heigth distance pixel = " << distance << endl;
             line(processedImage, Point(roiRC1.x, y1), Point(roiRC2.x, y2), Scalar(255, 0, 255), 3);
             line(processedImage, Point(roiRC3.x, y3), Point(roiRC4.x, y4), Scalar(255, 0, 255), 3);
             rectangle(processedImage, roiRC1, DRAW_OK_COLOR, 2);
@@ -2269,14 +2351,17 @@ bool XJAlgorithm::detectDiGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &ro
             int y = roiRect.y-70>0?roiRect.y:roiRect.y+70;
             int x = roiRect.x+roiRect.width+200<processedImage.cols?roiRect.x:processedImage.cols-200;
             ft2->putText(processedImage, text, cv::Point(x, y), 70, cv::Scalar(0,255,255), cv::FILLED, cv::LINE_AA, true);  
-            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "baohumo confidence" << vResults[0] << ": "<< vResultConfidences[0] << endl;}
+            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " baohumo confidence" << vResults[0] << ": "<< vResultConfidences[0] << endl;}
             if(result!=0)
             {
                 rectangle(processedImage, roiRect, DRAW_NG_COLOR, 5);
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] digaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " digaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                 }
                 return false;
             }
@@ -2286,7 +2371,10 @@ bool XJAlgorithm::detectDiGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &ro
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] digaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " digaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                 }
                 return true;
             }
@@ -2324,14 +2412,17 @@ bool XJAlgorithm::detectTianGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &
             int y = roiRect.y-70>0?roiRect.y:roiRect.y+70;
             int x = roiRect.x+roiRect.width+200<processedImage.cols?roiRect.x:processedImage.cols-200;
             ft2->putText(processedImage, text, cv::Point(x, y), 70, cv::Scalar(0,255,255), cv::FILLED, cv::LINE_AA, true);  
-            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "tiangai baohumo confidence" << result << ": "<< vResultConfidences[0] << endl;}
+            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]" << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string()) << " tiangai baohumo confidence" << result << ": "<< vResultConfidences[0] << endl;}
             if(result!=0)
             {
                 rectangle(processedImage, roiRect, DRAW_NG_COLOR, 5);
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiangaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiangaibaohumo detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
                 return false;
             }
@@ -2341,7 +2432,10 @@ bool XJAlgorithm::detectTianGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiangaibaohumo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiangaibaohumo detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
                 return true;
             }
@@ -2368,14 +2462,17 @@ bool XJAlgorithm::detectMianZhiHunLiao(const cv::Mat &roiImage, const cv::Rect &
                 return false;
             }
             string result = to_string((int)m_stParamsB.vecFParams.at("MIANZHI_CATEGORY")[vResults[0]]);
-            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << vResults[0] << ": "<< vResultConfidences[0] <<": "<< result << ": " << m_stParamsA.sProductName << endl;}
+            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] Cap" << m_nCaptureTimes << " " << vResults[0] << ": "<< vResultConfidences[0] <<": "<< result << ": " << m_stParamsA.sProductName << endl;}
             if(result!=m_stParamsA.sProductName)
             {
                 rectangle(processedImage, roiRect, DRAW_NG_COLOR, 5);
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] mianzhihunliao detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " mianzhihunliao detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
                 return false;
             }     
@@ -2401,14 +2498,17 @@ bool XJAlgorithm::detectMianZhiHunLiaoEmb(const cv::Mat &roiImage, const cv::Rec
                 return false;
             }
             string result = vResultLabel[0];
-            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << vResults[0] <<": "<< result << ": " << m_stParamsA.sProductName << endl;}
+            if(m_stParamsB.fParams.at("IS_DEBUG")){cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "] Cap" << m_nCaptureTimes << " " << vResults[0] <<": "<< result << ": " << m_stParamsA.sProductName << endl;}
             if(result!=m_stParamsA.sProductName)
             {
                 rectangle(processedImage, roiRect, DRAW_NG_COLOR, 5);
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] mianzhihunliao detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " mianzhihunliao detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
                 return false;
             }     
@@ -2483,8 +2583,13 @@ bool XJAlgorithm::detectTianGaiErDuo(const cv::Mat &roiImage, const cv::Rect &ro
                 auto t2 = chrono::steady_clock::now();
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] erduo piexl area: " << erDuoArea << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " erduo piexl area: " << erDuoArea << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                     imwrite("./test/erduo-" + to_string(m_stParamsA.boardId) + ".png", bImage);
                 }
                 bIsOK = false;
@@ -2498,8 +2603,13 @@ bool XJAlgorithm::detectTianGaiErDuo(const cv::Mat &roiImage, const cv::Rect &ro
                     rectangle(processedImage, erDuoRoi, DRAW_OK_COLOR, 5);
                 
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] erduo piexl area: " << erDuoArea << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " erduo piexl area: " << erDuoArea << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
                     imwrite("./test/erduo-" + to_string(m_stParamsA.boardId) + ".png", bImage);
                 }
             }
@@ -2545,7 +2655,9 @@ bool XJAlgorithm::detectPingKaYiChang(const cv::Mat &roiImage, const cv::Rect &r
             pingMianRoi &= globalRC;
             if(kongRoi.height<=0||kongRoi.width<=0||pingMianRoi.height<=0||pingMianRoi.width<=0)
             {
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invail ROI!";
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " invail ROI!";
                 return false;
             }
             Mat kongImage = roiImage(kongRoi);
@@ -2594,10 +2706,18 @@ bool XJAlgorithm::detectPingKaYiChang(const cv::Mat &roiImage, const cv::Rect &r
                 auto t2 = chrono::steady_clock::now();
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] kong mean gray: " << kongMeanGray << " pingmian mean gray: " << pingMianMeanGray << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pingkayichang detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " kong mean gray: " << kongMeanGray << " pingmian mean gray: " << pingMianMeanGray << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " pingkayichang detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] kong mean gray: " << kongMeanGray << " < thr:" << kongGrayThresh << "or pingmian mean gray: " << pingMianMeanGray << " < thr:" << pingMianGrayThresh;
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " kong mean gray: " << kongMeanGray << " < thr:" << kongGrayThresh
+                         << "or pingmian mean gray: " << pingMianMeanGray << " < thr:" << pingMianGrayThresh;
                 bIsOK = false;
             }
             else
@@ -2611,8 +2731,13 @@ bool XJAlgorithm::detectPingKaYiChang(const cv::Mat &roiImage, const cv::Rect &r
                     rectangle(processedImage, kongRoi, DRAW_OK_COLOR, 5);
                     rectangle(processedImage, pingMianRoi, DRAW_OK_COLOR, 5);
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] kong mean gray: " << kongMeanGray << " pingmian mean gray: " << pingMianMeanGray << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pingkayichang detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " kong mean gray: " << kongMeanGray << " pingmian mean gray: " << pingMianMeanGray << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " pingkayichang detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
             }
             if(m_stParamsB.fParams.at("IS_DEBUG"))
@@ -2699,9 +2824,16 @@ bool XJAlgorithm::detectWuTiaoXingMa(const cv::Mat &roiImage, const cv::Rect &ro
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
                     imwrite("./test/tiaoxingma-" + to_string(m_stParamsA.boardId) + ".png", rImage);
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiaoxingma piexl area: " << tiaoXingMaArea << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] wutiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiaoxingmabox rect(whxy): " << tiaoXingMaBox << " tiaoxingmaroi rect:" << tiaoXingMaRoi << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiaoxingma piexl area: " << tiaoXingMaArea << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " wutiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiaoxingmabox rect(whxy): " << tiaoXingMaBox << " tiaoxingmaroi rect:" << tiaoXingMaRoi << endl;
                     imwrite("./test/NGtiaoxingma-" + to_string(m_stParamsA.boardId) + ".png", rImage);
                     imwrite("./test/NGtiaoxingmapianyi-" + to_string(m_stParamsA.boardId) + ".png", binaryImage);
                 }
@@ -2715,9 +2847,16 @@ bool XJAlgorithm::detectWuTiaoXingMa(const cv::Mat &roiImage, const cv::Rect &ro
                     rectangle(processedImage, tiaoXingMaBox, Scalar(255, 0, 0), 5);
                 
                     auto t2 = chrono::steady_clock::now();
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiaoxingma piexl area: " << tiaoXingMaArea << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] wutiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] tiaoxingmabox rect(whxy): " << tiaoXingMaBox << " tiaoxingmaroi rect:" << tiaoXingMaRoi << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiaoxingma piexl area: " << tiaoXingMaArea << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " wutiaoxingma detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                         << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " tiaoxingmabox rect(whxy): " << tiaoXingMaBox << " tiaoxingmaroi rect:" << tiaoXingMaRoi << endl;
                     imwrite("./test/OKtiaoxingma-" + to_string(m_stParamsA.boardId) + ".png", rImage);
                     imwrite("./test/OKtiaoxingmapianyi-" + to_string(m_stParamsA.boardId) + ".png", binaryImage);
                 }
@@ -2861,8 +3000,13 @@ bool XJAlgorithm::detectDiGaiErDuo(const cv::Mat &image, const cv::Rect &roiRect
             auto t2 = chrono::steady_clock::now();
             if(m_stParamsB.fParams.at("IS_DEBUG"))
             {
-                cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] erduo1 piexl area: " << erDuoArea1 << " erduo2 piexl area: " << erDuoArea2 << endl;
-                cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                     << " erduo1 piexl area: " << erDuoArea1 << " erduo2 piexl area: " << erDuoArea2 << endl;
+                cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                     << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                     << " baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                     << " seconds" << endl;
                 imwrite("./test/NGerduo1-B" + to_string(m_stParamsA.boardId) + "-pic" + to_string(nCaptureTimes) + ".png", bImage1);
                 imwrite("./test/NGerduo2-B" + to_string(m_stParamsA.boardId) + "-pic" + to_string(nCaptureTimes) + ".png", bImage2);
             }
@@ -2873,8 +3017,13 @@ bool XJAlgorithm::detectDiGaiErDuo(const cv::Mat &image, const cv::Rect &roiRect
             auto t2 = chrono::steady_clock::now();
             rectangle(processedImage, erDuoRoi1, DRAW_OK_COLOR, 5);
             rectangle(processedImage, erDuoRoi2, DRAW_OK_COLOR, 5);
-            cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] erduo1 piexl area: " << erDuoArea1 << " erduo2 piexl area: " << erDuoArea2 << endl;
-            cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+            cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                 << " erduo1 piexl area: " << erDuoArea1 << " erduo2 piexl area: " << erDuoArea2 << endl;
+            cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                 << " baohumoerduo detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+                 << " seconds" << endl;
             imwrite("./test/OKerduo1-B" + to_string(m_stParamsA.boardId) + "-pic" + to_string(nCaptureTimes) + ".png", bImage1);
             imwrite("./test/OKerduo2-B" + to_string(m_stParamsA.boardId) + "-pic" + to_string(nCaptureTimes) + ".png", bImage2);
         }
@@ -2948,7 +3097,9 @@ bool XJAlgorithm::detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect
             heightRoi2 &= globalRC;
             if(heightRoi1.height<=0||heightRoi1.width<=0||heightRoi2.height<=0||heightRoi2.width<=0)
             {
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invail ROI!";
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " invail ROI!";
                 return false;
             }
             Mat roiImage1 = image(heightRoi1);
@@ -2985,10 +3136,18 @@ bool XJAlgorithm::detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect
                 auto t2 = chrono::steady_clock::now();
                 if(m_stParamsB.fParams.at("IS_DEBUG"))
                 {
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] neichangheight piexl: " << neiChangHeight << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] heichangheight detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                         << " neichangheight piexl: " << neiChangHeight << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                         << " heichangheight detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
-                LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] neichang height:" << neiChangHeight << " not in range[" << minHeight << ", " << maxHeight << "]!";
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " neichang height:" << neiChangHeight << " not in range[" << minHeight << ", " << maxHeight
+                         << "]!";
                 bIsOK = false;
             }
             else
@@ -3000,8 +3159,13 @@ bool XJAlgorithm::detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect
                     line(processedImage, Point(heightRoi2.x, y2), Point(heightRoi2.br().x, y2), Scalar(255, 0, 255), 3);
                     rectangle(processedImage, heightRoi1, DRAW_OK_COLOR, 5);
                     rectangle(processedImage, heightRoi2, DRAW_OK_COLOR, 5);
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] neichangheight piexl: " << neiChangHeight << endl;
-                    cout <<  "cam[" <<  m_stParamsA.boardId + 1 << "] pic[" << nCaptureTimes << "] heichangheight detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << " seconds" << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                         << " neichangheight piexl: " << neiChangHeight << endl;
+                    cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (nCaptureTimes > 0 ? " Cap" + std::to_string(nCaptureTimes) : std::string())
+                         << " heichangheight detect time cost: "
+                         << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count() << " seconds" << endl;
                 }
             }
             if(m_stParamsB.fParams.at("IS_DEBUG"))
@@ -3044,7 +3208,9 @@ bool XJAlgorithm::checkBoundary(const cv::Mat &image, cv::Rect &roiRect, cv::Mat
     angleBRRoiRC &= globalRC;
     if(angleTLRoiRC.height<=0||angleTLRoiRC.width<=0||angleTRRoiRC.height<=0||angleTRRoiRC.width<=0||angleBLRoiRC.height<=0||angleBLRoiRC.width<=0||angleBRRoiRC.height<=0||angleBRRoiRC.width<=0)
     {
-        LogERROR << "extern lib: Board[" << m_stParamsA.boardId <<  "] invaid ROI!";
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                 << " invaid ROI!";
         return false;
     }
     int left1, right1, top1, bot1;
@@ -3273,7 +3439,10 @@ bool XJAlgorithm::detectQR(const cv::Mat &image, std::string &resultQR)
     auto t2 = chrono::steady_clock::now();
     if(m_stParamsB.fParams.at("IS_DEBUG") && resultQR!="")
     {
-        cout << "QR detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2-t1).count() << ",result:" << resultQR << endl;
+        cout << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+             << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+             << " QR detect time cost: " << chrono::duration_cast<chrono::duration<double>>(t2 - t1).count()
+             << ",result:" << resultQR << endl;
     }
     // 写入结果到txt文件进行存储
     if(resultQR!="")
@@ -3331,7 +3500,7 @@ void XJAlgorithm::writeTXT(const std::string& basePath, const std::string& conte
     {
         if (MKDIR(dirPath.c_str()) != 0) 
         {
-            std::cerr << "错误：无法创建目录 " << dirPath << std::endl;
+            std::cerr << "Algo 错误：无法创建目录 " << dirPath << std::endl;
             return;
         }
     }
@@ -3346,7 +3515,7 @@ void XJAlgorithm::writeTXT(const std::string& basePath, const std::string& conte
     } 
     else 
     {
-        std::cerr << "错误：无法打开文件 " << filePath << std::endl;
+        std::cerr << "Algo 错误：无法打开文件 " << filePath << std::endl;
     }
 }
 
@@ -3538,7 +3707,10 @@ bool XJAlgorithm::detectPingkaGap(const Mat& image, const Rect &roiRC, Mat &proc
             float avgDistance = accumulate(vDistance.begin(), vDistance.end(), 0.0f) / vDistance.size();            
             if(avgDistance > topBottleGapWidth)
             {
-                LogDEBUG << "extern lib: Board[" << m_stParamsA.boardId <<  "] capturetime "<< nCaptureTimes << " pingka bot or bottle gap width:" << avgDistance << "> thr:" << topBottleGapWidth;
+                LogDEBUG << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                         << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                         << " capturetime " << nCaptureTimes << " pingka bot or bottle gap width:" << avgDistance
+                         << "> thr:" << topBottleGapWidth;
                 bIsOK = false;
                 vector<Point> hull;
                 convexHull(vPoint, hull);
@@ -3642,7 +3814,10 @@ bool XJAlgorithm::detectPingkaGap(const Mat& image, const Rect &roiRC, Mat &proc
                     float avgDistance = accumulate(vDistance.begin(), vDistance.end(), 0.0f) / vDistance.size();
                     if(avgDistance > leftSideGapWidth)
                     {
-                        LogDEBUG << "extern lib: Board[" << m_stParamsA.boardId <<  "] capturetime "<< nCaptureTimes << " pingka left gap width:" << avgDistance << "> thr:" << leftSideGapWidth;
+                        LogDEBUG << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                 << " capturetime " << nCaptureTimes << " pingka left gap width:" << avgDistance
+                                 << "> thr:" << leftSideGapWidth;
                         bIsOK = false;
                         vector<Point> hull;
                         convexHull(vPoint, hull);
@@ -3742,7 +3917,10 @@ bool XJAlgorithm::detectPingkaGap(const Mat& image, const Rect &roiRC, Mat &proc
                     float avgDistance = accumulate(vDistance.begin(), vDistance.end(), 0.0f) / vDistance.size();
                     if(avgDistance > rightSideGapWidth)
                     {
-                        LogDEBUG << "extern lib: Board[" << m_stParamsA.boardId <<  "] capturetime "<< nCaptureTimes << " pingka right gap width:" << avgDistance << "> thr:" << rightSideGapWidth;
+                        LogDEBUG << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
+                                 << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
+                                 << " capturetime " << nCaptureTimes << " pingka right gap width:" << avgDistance
+                                 << "> thr:" << rightSideGapWidth;
                         bIsOK = false;
                         vector<Point> hull;
                         convexHull(vPoint, hull);

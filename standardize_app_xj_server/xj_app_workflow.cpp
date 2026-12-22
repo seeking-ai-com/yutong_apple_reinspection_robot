@@ -61,7 +61,7 @@ void AppWorkflow::setLogicContext(const int logicId)
 	if (m_parameters_ready && !m_pAlgorithm->setContext(logicId))
 	{
 		m_parameters_ready = false;
-		LogERROR << "Board[" << boardId() << "] failed to apply logicId " << logicId;
+		LogERROR << "App Board[" << boardId() << "] failed to apply logicId " << logicId;
 	}
 }
 
@@ -106,7 +106,7 @@ int AppWorkflow::convertDefectType(const int defectIndex)
 	const auto category = m_mapDefectIndexToType.find(defectIndex);
 	if (category == m_mapDefectIndexToType.end())
 	{
-		LogERROR << "Board[" << boardId() << "] logicId " << m_logicId
+		LogERROR << "App Board[" << boardId() << "] logicId " << m_logicId
 		         << " unmapped defect " << defectIndex;
 		// 未配置的瑕疵仍按 NG 处理，避免漏剔。
 		return m_mapDefectIndexToType.at(2);
@@ -118,7 +118,7 @@ std::string AppWorkflow::convertDefectTypeToPingyin(const int defectIndex)
 {
 	if(m_mapDefectIndexToPingyin.find(defectIndex) ==  m_mapDefectIndexToPingyin.end())
 	{
-		LogERROR << "Board[" << boardId() <<  "] " << ClassifierResult::getName(defectIndex) << " no config";
+		LogERROR << "App Board[" << boardId() << "] " << ClassifierResult::getName(defectIndex) << " no config";
 		return std::to_string(defectIndex);
 	}
 	return m_mapDefectIndexToPingyin.at(defectIndex);
@@ -203,7 +203,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 			Database db;
 			if (db.prod_setting_read(m_sProductName, setting))
 			{
-				LogERROR << "Board[" << boardId() <<  "] Read product setting in database failed";
+				LogERROR << "App Board[" << boardId() << "] Read product setting in database failed";
 				return false;
 			}
 		}
@@ -230,7 +230,8 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 			const string sItemId = item.second.get<string>("id");
 			if (item_index < 0 || static_cast<std::size_t>(item_index) >= setting.float_settings.size())
 			{
-				LogERROR << "Board[" << boardId() <<  "] Item:" << sItemId << " index:" << item_index << " is out of range of bool_setting size";
+				LogERROR << "App Board[" << boardId() << "] Item:" << sItemId << " index:" << item_index
+				         << " is out of range of bool_setting size";
 				return false;
 			}
 
@@ -253,7 +254,8 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 
 				if(param_index >= setting.float_settings.size() || param_index < 0)
 				{
-					LogERROR << "Board[" << boardId() <<  "] param:" << sParamId << " index:" << param_index << " is out of range of floot_setting size";
+					LogERROR << "App Board[" << boardId() << "] param:" << sParamId << " index:" << param_index
+					         << " is out of range of floot_setting size";
 					return false;
 				}
 				stParamsA.fParams[param_index] = setting.float_settings[param_index];
@@ -268,7 +270,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 	const int startIndex = CustomizedJsonConfig::instance().get<int>("UISetting.setup.draw.startIndex");			
 	if(vecMax.size() != vecMin.size())
 	{
-		LogERROR << "Board[" << boardId() <<  "] draw box size is not right!!!";
+		LogERROR << "App Board[" << boardId() << "] draw box size is not right!!!";
 		return false;
 	}
 	
@@ -283,7 +285,8 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 		{
 			if((rectIdx +  3) >= setting.float_settings.size())
 			{
-				LogERROR << "Board[" << boardId() <<  "] box seeting index:" << (rectIdx +  3) << " is out of range of floot_setting size";				
+				LogERROR << "App Board[" << boardId() << "] box seeting index:" << (rectIdx + 3)
+				         << " is out of range of floot_setting size";
 				return false;
 			}
 
@@ -302,7 +305,7 @@ bool AppWorkflow::initParamsA(stConfigParamsA &stParamsA, const int currentRunSt
 		}			
 	}
 
-	LogINFO << "Board[" << boardId() <<  "] initial parmsA successfully";
+	LogINFO << "App Board[" << boardId() << "] initial parmsA successfully";
 	return true;
 }
 
@@ -324,7 +327,7 @@ bool AppWorkflow::initParamsB(stConfigParamsB& stParamsB)
 	if (init_models == stParamsB.fParams.end() ||
 	    (init_models->second != 0.0f && init_models->second != 1.0f))
 	{
-		LogERROR << "IS_INIT_MODELS_IN_EMPTY_RUN_MODE must be 0 or 1 in " << sNodeName1;
+		LogERROR << "App IS_INIT_MODELS_IN_EMPTY_RUN_MODE must be 0 or 1 in " << sNodeName1;
 		return false;
 	}
 	if (m_runMode != static_cast<int>(RunMode::RUN_EMPTY))
@@ -362,7 +365,7 @@ bool AppWorkflow::initParamsB(stConfigParamsB& stParamsB)
 	}
 
 	stParamsB.vCameraNames = CustomizedJsonConfig::instance().getVector<string>("CAMERA_NAME");
-	LogINFO << "Board[" << boardId() <<  "] initial parmsB successfully";
+	LogINFO << "App Board[" << boardId() << "] initial parmsB successfully";
 	return true;
 }
 
@@ -373,7 +376,7 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 	string cameraName = "CAM" + sCam;
 	if(getView()->getCamera() == nullptr)
 	{
-		LogERROR << "Invalid camera" << cameraName;
+		LogERROR << "App Invalid camera" << cameraName;
 		return false;
 	}
 	if(getView()->getCamera()->deviceName().substr(0, 4) == "Mock")
@@ -398,7 +401,7 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 		Database db;
 		if (db.prod_setting_read(sProd, setting))
 		{
-			LogERROR << "Read product setting in database failed";
+			LogERROR << "App Read product setting in database failed";
 			return false;
 		}
 	}
@@ -412,7 +415,7 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 		const string sID = paramconfig.second.get<string>("id");
 		if(!paramconfig.second.get_child_optional("index") || !paramconfig.second.get_child_optional("id"))
 		{
-			LogERROR << "no complete child node[index, id] in parent node [" << sNodeName << "]";
+			LogERROR << "App no complete child node[index, id] in parent node [" << sNodeName << "]";
 			return false;
 		}
 		// step3: 判断是从数据库读取还是从配置文件中读取 
@@ -430,7 +433,8 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 		const int index = paramconfig.second.get<int>("index");
 		if(index >= setting.float_settings.size() || index < 0)
 		{
-			LogERROR << "cameraParams-" << sCam << "." << sID << " index:" << index << " is out of range of floot_setting size";
+			LogERROR << "App cameraParams-" << sCam << "." << sID << " index:" << index
+			         << " is out of range of floot_setting size";
 			return false;
 		}
 		mapCameraParams.insert(make_pair(sID, setting.float_settings[index]));	
@@ -446,7 +450,7 @@ bool AppWorkflow::initCameraParams(const int currentRunStatus)
 	{
 		if (!getView()->getCamera()->start())
 		{
-			LogERROR << "Start " << cameraName << " failed";
+			LogERROR << "App Start " << cameraName << " failed";
 			return false;
 		}
 	}
@@ -502,14 +506,14 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		
 		if (!AppJsonConfig::instance().checkPathExistAndCreate(true)) {
 			AppJsonConfig::instance().setCurJsonPath(sOldParaConfigPath);
-			LogERROR << "invaild para config json path:" << sNewParaConfigPath;
+			LogERROR << "App invaild para config json path:" << sNewParaConfigPath;
 			return false;
 		}
 	}
 
 	if (!initCameraParams(currentRunStatus))
 	{
-		LogERROR << "Board[" << boardId() << "] initial camera parameters failed!";
+		LogERROR << "App Board[" << boardId() << "] initial camera parameters failed!";
 		return false;
 	}
 
@@ -522,7 +526,7 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		m_sProductLot = RunningInfo::instance().GetProductionInfo().GetCurrentLot();
 		if (!RunningInfo::instance().GetProductSetting().UpdateCurrentProductSettingFromDB(m_sProductName))
 		{
-			LogERROR << "Board[" << boardId() <<  "] Read " << m_sProductName << " setting from database failed!";
+			LogERROR << "App Board[" << boardId() << "] Read " << m_sProductName << " setting from database failed!";
 			return false;
 		}
 	}
@@ -551,7 +555,7 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
     }
 
 	RunningInfo::instance().GetRunningData().clearCustomerData();
-	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters begin!";
+	LogINFO << "App Board[" << boardId() << "] load product " << m_sProductName << " parameters begin!";
 	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
 	{
 		m_iSaveImageType = (const int)RunningInfo::instance().GetProductSetting().GetFloatSetting(int(ProductSettingFloatMapper::SAVE_IMAGE_TYPE));
@@ -564,19 +568,20 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		m_purgeMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::PURGE_SIGNAL_TYPE);
 		m_runMode = (const int)RunningInfo::instance().GetTestProductSetting().GetFloatSetting((const int)ProductSettingFloatMapper::RUN_MODE);
 	}
-	LogINFO << "Board[" << boardId() <<  "] software status: save image type = " << m_iSaveImageType << ", purge mode = " << m_purgeMode << ", run mode = " << m_runMode;
+	LogINFO << "App Board[" << boardId() << "] software status: save image type = " << m_iSaveImageType
+	        << ", purge mode = " << m_purgeMode << ", run mode = " << m_runMode;
 
 	stConfigParamsA stParamsA{};
 	stConfigParamsB stParamsB{};
 	if (!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB))
 	{
-		LogERROR << "Board[" << boardId() <<  "] failed to initial app params";
+		LogERROR << "App Board[" << boardId() << "] failed to initial app params";
 		return false;
 	}
 
 	if (!m_pAlgorithm || !m_pAlgorithm->init(stParamsA, stParamsB))
 	{
-		LogERROR << "Board[" << boardId() <<  "] failed to initial agorithm params";
+		LogERROR << "App Board[" << boardId() << "] failed to initial agorithm params";
 		return false;
 	}
 
@@ -584,7 +589,7 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 	m_iQRTotalNums = 0;
 	m_iQROKNums = 0;
 	
-	LogINFO << "Board[" << boardId() <<  "] load product " << m_sProductName << " parameters end!";
+	LogINFO << "App Board[" << boardId() << "] load product " << m_sProductName << " parameters end!";
 	return true;
 }
 
@@ -650,12 +655,17 @@ bool AppWorkflow::imagePreProcess()
 					putText(m_workflowProcessedImage, ("OK_" + s2dCodeResult), Point(m_workflowProcessedImage.cols / 2 - 200, 100), FONT_HERSHEY_SIMPLEX, 3, Scalar(0, 255, 0), 5);
 				}
 				m_iQRTotalNums++;
-				LogDEBUG << "extern: Board[" << boardId() << "] QR code detect total number:" << m_iQRTotalNums << ", OK nums: " << m_iQROKNums << ", Result:" << s2dCodeResult;
+				LogDEBUG << "App Board[" << boardId() << "-" << m_logicId << "]"
+				         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+				         << " QR code detect total number:" << m_iQRTotalNums << ", OK nums: " << m_iQROKNums
+				         << ", Result:" << s2dCodeResult;
 			}
 
 			try
 			{
-				cout << "defectInformations size:" << defectInformations.size() << endl;
+				cout << "App Board[" << boardId() << "-" << m_logicId << "]"
+				     << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+				     << " defectInformations size:" << defectInformations.size() << endl;
 				if(defectInformations.size()>0)
 				{
 					// 明细、界面和报表都使用本工控机的统一类别编号。
@@ -666,17 +676,23 @@ bool AppWorkflow::imagePreProcess()
 					}
 					if (!postDefectInformations(sIP, iPort, boardId(), defectInformations))
 					{
-						LogERROR << "Board[" << boardId() << "] failed to post defect details";
+						LogERROR << "App Board[" << boardId() << "-" << m_logicId << "]"
+						         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+						         << " failed to post defect details";
 					}
 				}	
 			}
 			catch (const std::exception& e) {
-				LogERROR << e.what();
+				LogERROR << "App Board[" << boardId() << "-" << m_logicId << "]"
+				         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+				         << " " << e.what();
 			}
 
 			if(vTotalResultType.size() != numTargets)
 			{
-				LogERROR << "extern: Board[" << boardId() <<  "] result no match number of targets";
+				LogERROR << "App Board[" << boardId() << "-" << m_logicId << "]"
+				         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+				         << " result no match number of targets";
 				return false;
 			}
 			
@@ -715,7 +731,10 @@ bool AppWorkflow::imagePreProcess()
 					for(const auto & param :m_mapAutoUpdateParams)
 					{
 						setting.float_settings[param.first] = param.second;
-						LogINFO << "Board[" << boardId() <<  "] auto update " << m_mapAutoUpdateItem[phase] << " param: index = " << param.first << ", value = "  << param.second;
+						LogINFO << "App Board[" << boardId() << "-" << m_logicId << "]"
+						        << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+						        << " auto update " << m_mapAutoUpdateItem[phase] << " param: index = " << param.first
+						        << ", value = " << param.second;
 					}
 
 					m_mapAutoUpdateParams.clear();
@@ -735,12 +754,16 @@ bool AppWorkflow::imagePreProcess()
 	}
 	catch (const Exception &e)
 	{
-		LogERROR << "Catch opencv exception: " << e.what();
+		LogERROR << "App Board[" << boardId() << "-" << m_logicId << "]"
+		         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+		         << " Catch opencv exception: " << e.what();
 		return false;
 	}
 	catch (const exception &e)
 	{
-		LogERROR << "Catch standard exception: " << e.what();
+		LogERROR << "App Board[" << boardId() << "-" << m_logicId << "]"
+		         << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+		         << " Catch standard exception: " << e.what();
 		return false;
 	}
 
@@ -758,7 +781,7 @@ void AppWorkflow::drawDesignedTargets(const double scale, const int thickness)
 {
 	if (m_workflowImage.empty() || m_pView == nullptr)
 	{
-		LogERROR << "extern: Board[" << boardId() <<  "] Invalid input iamge";
+		LogERROR << "App Board[" << boardId() << "] Invalid input iamge";
 		return;
 	}
 
@@ -780,19 +803,19 @@ void AppWorkflow::drawDesignedTargets(const double scale, const int thickness)
 	const vector<int> vPosX = CustomizedJsonConfig::instance().getVector<int>("CAMERA_IMAGE_DRAW_TEXT_POS_X");
 	if(vPosX.size() <= boardID)
 	{
-		LogERROR << "json config: CAMERA_IMAGE_DRAW_TEXT_POS_X";
+		LogERROR << "App json config: CAMERA_IMAGE_DRAW_TEXT_POS_X";
 		return;
 	}
 	const vector<int> vPosY = CustomizedJsonConfig::instance().getVector<int>("CAMERA_IMAGE_DRAW_TEXT_POS_Y");
 	if(vPosY.size() <= boardID)
 	{
-		LogERROR << "json config: CAMERA_IMAGE_DRAW_TEXT_POS_Y";
+		LogERROR << "App json config: CAMERA_IMAGE_DRAW_TEXT_POS_Y";
 		return;
 	}
 	const vector<int> vFontScale = CustomizedJsonConfig::instance().getVector<int>("CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE");
 	if(vFontScale.size() <= boardID)
 	{
-		LogERROR << "json config: CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE";
+		LogERROR << "App json config: CAMERA_IMAGE_DRAW_TEXT_FONT_SCALE";
 		return;
 	}
 
@@ -815,7 +838,10 @@ void AppWorkflow::drawDesignedTargets(const double scale, const int thickness)
 	{
 		resize(m_workflowProcessedImage, m_workflowProcessedImage, cv::Size(0, 0), scale, scale, INTER_NEAREST);
 	}
-	LogINFO << "extern: Board[" << boardId() <<  "] STEP 1, vPosX size: "<<vPosX.size()<< "vPosY size: "<<vPosY.size()<<" vFontScale size"<<vFontScale.size();
+	LogINFO << "App Board[" << boardId() << "-" << m_logicId << "]"
+	        << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+	        << " STEP 1, vPosX size: " << vPosX.size() << "vPosY size: " << vPosY.size() << " vFontScale size"
+	        << vFontScale.size();
 
 	//4、保存结果图
 	if(m_nCaptureImageTimes != (int)CaptureImageTimes::UNKNOWN_TIMES && m_nCaptureImageTimes <= m_nTotalCaptureTimes)
@@ -908,11 +934,15 @@ void AppWorkflow::drawDesignedTargets(const double scale, const int thickness)
 	{
 		resize(m_workflowProcessedImage, m_workflowProcessedImage, cv::Size(0, 0), scale, scale, INTER_NEAREST);
 	}
-	LogINFO << "extern: Board[" << boardId() <<  "] STEP 2";
+	LogINFO << "App Board[" << boardId() << "-" << m_logicId << "]"
+	        << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+	        << " STEP 2";
 	//6.设置结果
 	int nCaptureImageTimes = (m_nCaptureImageTimes == (int)CaptureImageTimes::UNKNOWN_TIMES) ? (int)CaptureImageTimes::FIRST_TIMES : m_nCaptureImageTimes;
 	AppRunningResult::instance().setCurrentResultMap(m_workflowProcessedImage, result, "CAM" + to_string(boardID),  nCaptureImageTimes);
-	LogINFO << "extern: Board[" << boardId() <<  "] STEP 3";
+	LogINFO << "App Board[" << boardId() << "-" << m_logicId << "]"
+	        << (m_nCaptureImageTimes > 0 ? " Cap" + std::to_string(m_nCaptureImageTimes) : std::string())
+	        << " STEP 3";
 }
 
 bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vector<vector<string>> defectInformations)
@@ -940,7 +970,7 @@ bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vec
 	std::stringstream ss;
 	boost::property_tree::json_parser::write_json(ss, root);
 	std::string jsonString = ss.str();
-	LogINFO << "postDefectInformations data: " << jsonString;
+	LogINFO << "App postDefectInformations data: " << jsonString;
 	boost::beast::http::request<boost::beast::http::string_body> req{boost::beast::http::verb::post, "/colect_defects_informations", 11};
 	req.set(boost::beast::http::field::host, ip);
 	req.set(boost::beast::http::field::content_type, "application/json");
@@ -960,7 +990,7 @@ bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vec
 			socket.close(close_error);
 			if (close_error)
 			{
-				LogERROR << "Board[" << camStn << "] close defect connection: " << close_error.message();
+				LogERROR << "App Board[" << camStn << "] close defect connection: " << close_error.message();
 			}
 		}
 	});
@@ -971,7 +1001,7 @@ bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vec
 		const auto cancelled = timer.cancel(cancel_error);
 		if (cancel_error)
 		{
-			LogERROR << "Board[" << camStn << "] cancel defect request timer: " << cancel_error.message();
+			LogERROR << "App Board[" << camStn << "] cancel defect request timer: " << cancel_error.message();
 		}
 		if (cancelled == 0 && !request_error && !socket.is_open())
 		{
@@ -1001,7 +1031,7 @@ bool AppWorkflow::postDefectInformations(string ip, string port, int camStn, vec
 	const auto completed = ioContext.run();
 	if (completed == 0 || request_error || res.result_int() != 200)
 	{
-		LogERROR << "Board[" << camStn << "] defect request: " << request_error.message()
+		LogERROR << "App Board[" << camStn << "] defect request: " << request_error.message()
 		         << ", HTTP " << res.result_int();
 		return false;
 	}

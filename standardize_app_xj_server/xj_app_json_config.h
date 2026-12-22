@@ -26,12 +26,12 @@ public:
 		}
 		catch (boost::property_tree::ptree_bad_path const &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			throw;
 		}
 		catch (std::exception const &e)
 		{
-			LogERROR << "unexpected error, " << e.what();
+			LogERROR << "App unexpected error, " << e.what();
 			throw;
 		}
 	};
@@ -53,12 +53,12 @@ public:
 		}
 		catch (boost::property_tree::ptree_bad_path const &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			throw;
 		}
 		catch (std::exception const &e)
 		{
-			LogERROR << "unexpected error, " << e.what();
+			LogERROR << "App unexpected error, " << e.what();
 			throw;
 		}
 	};
@@ -75,12 +75,12 @@ public:
 		}
 		catch (boost::property_tree::ptree_bad_path const &e)
 		{
-			LogERROR << e.what();
+			LogERROR << "App " << e.what();
 			throw;
 		}
 		catch (std::exception const &e)
 		{
-			LogERROR << "unexpected error, " << e.what();
+			LogERROR << "App unexpected error, " << e.what();
 			throw;
 		}
 	};

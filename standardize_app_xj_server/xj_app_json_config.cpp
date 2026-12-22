@@ -45,31 +45,32 @@ void AppJsonConfig::loadJson()
 		}
 		if (m_sCurJsonPath.empty())
 		{
-			LogERROR << "The path name of the json file is empty!";
+			LogERROR << "App The path name of the json file is empty!";
 			return;
 		}
 		std::ifstream file(m_sCurJsonPath, std::ios_base::in);
 		if (!file.is_open())
 		{
-			LogERROR << "Failed to open file with path name: " << m_sCurJsonPath <<  ", please check if the file exists!";
+			LogERROR << "App Failed to open file with path name: " << m_sCurJsonPath
+			         << ", please check if the file exists!";
 			return;
 		}
 		std::unique_lock<std::mutex> lock(m_mutex);
 		read_json(file, m_root); // 将json文件读入根节点
 		file.close();
 		
-		LogINFO << "Load json file: " << m_sCurJsonPath << " sucessful!";
+		LogINFO << "App Load json file: " << m_sCurJsonPath << " sucessful!";
 		m_bIsLoaded = true;
 		m_sLastJsonPath = m_sCurJsonPath;
 	}
 	catch (boost::property_tree::ptree_bad_path const &e)
 	{
-		LogERROR << e.what();
+		LogERROR << "App " << e.what();
 		throw;
 	}
 	catch (std::exception const &e)
 	{
-		LogERROR << "unexpected error, " << e.what();
+		LogERROR << "App unexpected error, " << e.what();
 		throw;
 	}
 }
@@ -81,7 +82,7 @@ void AppJsonConfig::saveJson()
 	{
 		if (m_sCurJsonPath.empty())
 		{
-			LogERROR << "The path name of the json file is empty!";
+			LogERROR << "App The path name of the json file is empty!";
 			return;
 		}
 		
@@ -92,12 +93,12 @@ void AppJsonConfig::saveJson()
 	}
 	catch (boost::property_tree::ptree_bad_path const &e)
 	{
-		LogERROR << e.what();
+		LogERROR << "App " << e.what();
 		throw;
 	}
 	catch (std::exception const &e)
 	{
-		LogERROR << "unexpected error, " << e.what();
+		LogERROR << "App unexpected error, " << e.what();
 		throw;
 	}
 }
@@ -120,26 +121,26 @@ std::stringstream AppJsonConfig::getJsonStream(const std::string& nodeName) {
 		ss.seekg(0, std::ios::beg); // 读指针复位
 		ss.seekp(0, std::ios::beg); // 写指针复位
 
-		LogINFO << "Node '" << nodeName << "' :" << ss.str();
+		LogINFO << "App Node '" << nodeName << "' :" << ss.str();
 	} catch (const boost::property_tree::ptree_bad_path& e) {
 		// 节点不存在（如拼写错误、路径错误）
-		LogERROR << "Node '" << nodeName << "' not found. return: " << e.what();
+		LogERROR << "App Node '" << nodeName << "' not found. return: " << e.what();
 		throw;
 	} catch (const boost::property_tree::ptree_bad_data& e) {
 		// 节点数据类型错误（如预期对象却得到普通值）
-		LogERROR << "Node '" << nodeName << "' data wrong. return: " << e.what();
+		LogERROR << "App Node '" << nodeName << "' data wrong. return: " << e.what();
 		throw;
 	} catch (const std::ios_base::failure& e) {
 		// 流操作错误（如内存不足、流不可写）
-		LogERROR << "Byte stream operation failed. return: " << e.what();
+		LogERROR << "App Byte stream operation failed. return: " << e.what();
 		throw;
 	} catch (const boost::property_tree::ptree_error& e) {
 		// 其他 JSON 序列化错误
-		LogERROR << "JSON serialization failed. return: " << e.what();
+		LogERROR << "App JSON serialization failed. return: " << e.what();
 		throw;
 	} catch (std::exception const &e)
 	{
-		LogERROR << "unexpected error, " << e.what();
+		LogERROR << "App unexpected error, " << e.what();
 		throw;
 	}
 
@@ -172,12 +173,12 @@ bool AppJsonConfig::isContain(const std::string& nodeName)
 	}
 	catch (boost::property_tree::ptree_bad_path const &e)
 	{
-		LogERROR << e.what();
+		LogERROR << "App " << e.what();
 		throw;
 	}
 	catch (std::exception const &e)
 	{
-		LogERROR << "unexpected error, " << e.what();
+		LogERROR << "App unexpected error, " << e.what();
 		throw;
 	}
 	return true;
@@ -197,14 +198,14 @@ bool AppJsonConfig::checkPathExistAndCreate(const bool bIsCreate)
 
         // 2. 目标无效，检查是否需要创建/复制
         if (!bIsCreate) {
-            LogERROR << "json path is invalid or does not exist: " << m_sCurJsonPath;
+            LogERROR << "App json path is invalid or does not exist: " << m_sCurJsonPath;
             return false;
         }
 
         // 3. 验证源文件是否有效
         fs::path pathSource(m_sBaseJsonPath);
         if (!fs::is_regular_file(pathSource)) {
-            LogERROR << "last json file is invalid or does not exist: " << m_sBaseJsonPath;
+            LogERROR << "App last json file is invalid or does not exist: " << m_sBaseJsonPath;
             return false;
         }
 
@@ -214,7 +215,8 @@ bool AppJsonConfig::checkPathExistAndCreate(const bool bIsCreate)
             boost::system::error_code ec;
             fs::create_directories(pathTargetDir, ec);
             if (ec) {
-                LogERROR << "Failed to create target directory: " << pathTargetDir.string() << ", error: " << ec.message();
+                LogERROR << "App Failed to create target directory: " << pathTargetDir.string()
+                         << ", error: " << ec.message();
                 return false;
             }
         }
@@ -229,7 +231,7 @@ bool AppJsonConfig::checkPathExistAndCreate(const bool bIsCreate)
         );
 
         if (copyEc) {
-            LogERROR << "Failed to copy file from " << m_sBaseJsonPath 
+            LogERROR << "App Failed to copy file from " << m_sBaseJsonPath
                       << " to " << m_sCurJsonPath 
                       << ", error: " << copyEc.message();
             return false;
@@ -238,10 +240,10 @@ bool AppJsonConfig::checkPathExistAndCreate(const bool bIsCreate)
         return true;
 
     } catch (const fs::filesystem_error& e) {
-        LogERROR << "Filesystem error occurred: " << e.what();
+        LogERROR << "App Filesystem error occurred: " << e.what();
         return false;
     } catch (const std::exception& e) {
-        LogERROR << "Unexpected error occurred: " << e.what();
+        LogERROR << "App Unexpected error occurred: " << e.what();
         return false;
     }
 	return true;

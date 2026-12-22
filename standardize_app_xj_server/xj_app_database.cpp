@@ -53,7 +53,7 @@ bool AppDatabase::EnsureDefectColumns()
 {
 	if (!DbOpened())
 	{
-		LogERROR << "无法打开报表数据库";
+		LogERROR << "App 无法打开报表数据库";
 		return false;
 	}
 
@@ -64,7 +64,7 @@ bool AppDatabase::EnsureDefectColumns()
 		{
 			return true;
 		}
-		LogERROR << "报表数据库扩列失败: " << sqlite3_errmsg(GetDB()) << " SQL: " << sql;
+		LogERROR << "App 报表数据库扩列失败: " << sqlite3_errmsg(GetDB()) << " SQL: " << sql;
 		return false;
 	};
 
@@ -87,7 +87,7 @@ bool AppDatabase::EnsureDefectColumns()
 				const int result = sqlite3_finalize(stmt);
 				if (result != SQLITE_OK)
 				{
-					LogERROR << "释放报表数据库查询失败: " << result;
+					LogERROR << "App 释放报表数据库查询失败: " << result;
 				}
 			};
 			const std::unique_ptr<sqlite3_stmt, decltype(finalize)> query(statement, finalize);
@@ -118,7 +118,7 @@ bool AppDatabase::EnsureDefectColumns()
 			success = table == "mes";
 			if (!success)
 			{
-				LogERROR << "缺少报表数据库表: " << table;
+				LogERROR << "App 缺少报表数据库表: " << table;
 				break;
 			}
 			continue;
@@ -145,14 +145,14 @@ bool AppDatabase::EnsureDefectColumns()
 	}
 	if (!execute("ROLLBACK"))
 	{
-		LogERROR << "报表数据库扩列事务未能回滚";
+		LogERROR << "App 报表数据库扩列事务未能回滚";
 	}
 	return false;
 }
 
 int AppDatabase::defectDeleteDaysAgo(const int days)
 {
-  LogINFO << "Defect delete " << days << " days ago.";
+  LogINFO << "App Defect delete " << days << " days ago.";
   string startTime = shared_utils::getTime(0);
   string endTime = shared_utils::getTime(-24 * days);
   return defectDelete(endTime);
@@ -162,11 +162,11 @@ int AppDatabase::defectDelete(const string& endTime)
 {
   if (!DbOpened())
   {
-    LogERROR << "Database is not opened.";
+    LogERROR << "App Database is not opened.";
     return 1;
   }
 
-  LogINFO << "Defect delete to " << endTime;
+  LogINFO << "App Defect delete to " << endTime;
 
   unique_lock<mutex> lock(m_databaseMutex);
 
@@ -178,7 +178,7 @@ int AppDatabase::defectDelete(const string& endTime)
 
   if (sqlite3_step(stmt) != SQLITE_DONE)
   {
-    LogERROR << "ERROR deleting defect: " << sqlite3_errmsg(GetDB());
+    LogERROR << "App ERROR deleting defect: " << sqlite3_errmsg(GetDB());
   }
 
   return sqlite3_finalize(stmt);
@@ -221,7 +221,7 @@ void AppDatabase::bindEachDefectToReport(sqlite3_stmt *stmt, const int start, co
 	int idx = start;
 	for (const auto &itr : value)
 	{
-		LogINFO << "column: " << itr.first << ", bind in " << idx << ", with value: " << itr.second;
+		LogINFO << "App column: " << itr.first << ", bind in " << idx << ", with value: " << itr.second;
 		sqlite3_bind_int(stmt, idx++, itr.second);
 	}
 }
@@ -250,11 +250,11 @@ int AppDatabase::defectAdd(const string& time, const string& prod, const string&
 {
 	if (!DbOpened())
 	{
-		LogERROR << "Database is not opened.";
+		LogERROR << "App Database is not opened.";
 		return 1;
 	}
 
-	LogINFO << "Detective product add: " << prod << ", " << board << ", " << lot << ", " << prod_no;
+	LogINFO << "App Detective product add: " << prod << ", " << board << ", " << lot << ", " << prod_no;
 
 	// make column name and value sequence, create column "defect2, defect6, ..." and number "?7, ?8, ..."
 	string insertColumns = reportInsertColumns(defects);
@@ -263,7 +263,7 @@ int AppDatabase::defectAdd(const string& time, const string& prod, const string&
 	// insert and defect should be matched, which means they are all empty or all not empty
 	if ((insertColumns.empty() && !defectColumns.empty()) || (!insertColumns.empty() && defectColumns.empty()))
 	{
-		LogERROR << "Defect columns are invalid.";
+		LogERROR << "App Defect columns are invalid.";
 		return 1;
 	}
 
@@ -292,7 +292,7 @@ int AppDatabase::defectAdd(const string& time, const string& prod, const string&
 
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 	{
-		LogERROR << "ERROR adding defect: " << sqlite3_errmsg(GetDB());
+		LogERROR << "App ERROR adding defect: " << sqlite3_errmsg(GetDB());
 	}
 
 	return sqlite3_finalize(stmt);
@@ -309,24 +309,25 @@ int AppDatabase::defectRead(vector<DefectData>& rpv, const string& startTime, co
 	rpv.clear();
 	if (!DbOpened())
 	{
-		LogERROR << "Database is not opened.";
+		LogERROR << "App Database is not opened.";
 		return 1;
 	}
 
 	// we allow prod is empty, which will only select by start time, end time, and board
 	if (prod.empty())
 	{
-		LogINFO << "Defect read with lot: from " << startTime << " to " << endTime << ", board: " << board;
+		LogINFO << "App Defect read with lot: from " << startTime << " to " << endTime << ", board: " << board;
 	}
 	else
 	{
-		LogINFO << "Defect read with lot: from " << startTime << " to " << endTime << ", prod: " << prod << ", board: " << board;
+		LogINFO << "App Defect read with lot: from " << startTime << " to " << endTime << ", prod: " << prod
+		        << ", board: " << board;
 	}
 
 	string defectColumns = reportSelectColumns();
 	if (defectColumns.empty())
 	{
-		LogERROR << "Invalid classfication result defined, reported defect columns are empty";
+		LogERROR << "App Invalid classfication result defined, reported defect columns are empty";
 		return 1;
 	}
 
@@ -335,7 +336,7 @@ int AppDatabase::defectRead(vector<DefectData>& rpv, const string& startTime, co
 
 	if (hours < 0)
 	{
-		LogERROR << "Invalid time difference.";
+		LogERROR << "App Invalid time difference.";
 		return 1;
 	}
 
@@ -398,7 +399,7 @@ int AppDatabase::defectRead(vector<DefectData>& rpv, const string& startTime, co
 					string column = ClassifierResult::getName(idx);
 					if (column.empty())
 					{
-						LogERROR << "ERROR getting column name";
+						LogERROR << "App ERROR getting column name";
 						return 1;
 					}
 					int iColID = (int)int(DefectCols::DEFECT_START) + idx - iDefectStartIndex;
@@ -414,7 +415,7 @@ int AppDatabase::defectRead(vector<DefectData>& rpv, const string& startTime, co
 			}
 				break;
 			default:
-				LogERROR << "ERROR reading defect: " << sqlite3_errmsg(GetDB());
+				LogERROR << "App ERROR reading defect: " << sqlite3_errmsg(GetDB());
 				return sqlite3_finalize(stmt);
 		}
 	}
@@ -428,7 +429,7 @@ int AppDatabase::mesAdd(const string& time, const string& prod, const string& bo
 {
 	if (!DbOpened())
 	{
-		LogERROR << "Database is not opened.";
+		LogERROR << "App Database is not opened.";
 		return 1;
 	}
 
@@ -439,7 +440,7 @@ int AppDatabase::mesAdd(const string& time, const string& prod, const string& bo
 	// insert and defect should be matched, which means they are all empty or all not empty
 	if ((insertColumns.empty() && !defectColumns.empty()) || (!insertColumns.empty() && defectColumns.empty()))
 	{
-		LogERROR << "Defect columns are invalid.";
+		LogERROR << "App Defect columns are invalid.";
 		return 1;
 	}
 
@@ -472,7 +473,7 @@ int AppDatabase::mesAdd(const string& time, const string& prod, const string& bo
 
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 	{
-		LogERROR << "ERROR adding defect: " << sqlite3_errmsg(GetDB());
+		LogERROR << "App ERROR adding defect: " << sqlite3_errmsg(GetDB());
 	}
 
 	return sqlite3_finalize(stmt);
@@ -494,26 +495,26 @@ int AppDatabase::mesRead(vector<MesData>& rpv, const string& startTime, const st
 	rpv.clear();
 	if (!DbOpened())
 	{
-		LogERROR << "Database is not opened.";
+		LogERROR << "App Database is not opened.";
 		return 1;
 	}
 
 	string defectColumns = reportSelectColumns();
 	if (defectColumns.empty())
 	{
-		LogERROR << "Invalid classfication result defined, reported defect columns are empty";
+		LogERROR << "App Invalid classfication result defined, reported defect columns are empty";
 		return 1;
 	}
 
 	if (startTime > endTime)
 	{
-		LogERROR << "Invalid time";
+		LogERROR << "App Invalid time";
 		return 1;
 	}
 
 	if (stoi(startProdNo) > stoi(endProdNo))
 	{
-		LogERROR << "Invalid prod no";
+		LogERROR << "App Invalid prod no";
 		return 1;
 	}
 
@@ -581,7 +582,7 @@ int AppDatabase::mesRead(vector<MesData>& rpv, const string& startTime, const st
 					string column = ClassifierResult::getName(idx);
 					if (column.empty())
 					{
-						LogERROR << "ERROR getting column name";
+						LogERROR << "App ERROR getting column name";
 						return 1;
 					}
 					int iColID = (int)(MesCols::DEFECT_START) + idx - iDefectStartIndex;
@@ -597,7 +598,7 @@ int AppDatabase::mesRead(vector<MesData>& rpv, const string& startTime, const st
 			}
 				break;
 			default:
-				LogERROR << "ERROR reading defect: " << sqlite3_errmsg(GetDB());
+				LogERROR << "App ERROR reading defect: " << sqlite3_errmsg(GetDB());
 				return sqlite3_finalize(stmt);
 		}
 	}
