@@ -246,6 +246,21 @@ bool AppDetector::recordProductResultData(const std::vector<ClassificationResult
 	return true;
 }
 
+bool AppDetector::PostCurrentFrameResult(bool result_ok)
+{
+	auto& config = CustomizedJsonConfig::instance();
+	const auto ipu = config.get<std::string>("PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG.IPU");
+	const auto ipc_position = ipu.find_first_of("0123456789");
+	if (ipc_position == std::string::npos)
+	{
+		return false;
+	}
+	const int value =
+	    config.get<int>(result_ok ? "PLC_MODBUS_TCP_OK_RESULT_VALUE" : "PLC_MODBUS_TCP_NG_RESULT_VALUE");
+	return AppCustomizedWebServer::PostFrameResult(ipu.substr(ipc_position, 1), m_pBoard->boardId(),
+	                                               m_iLogicId, m_iPlcProductNumber, m_iCaptureTimes, value);
+}
+
 bool AppDetector::purgeBoardResult(const std::vector<std::vector<ClassificationResult>> &result, const bool needCalculateResult)
 {
 	bool ret = true;
@@ -287,15 +302,10 @@ bool AppDetector::purgeBoardResult(const std::vector<std::vector<ClassificationR
 		const bool mock = m_pBoard->getViewCamera(0)->deviceName().compare(0, 4, "Mock") == 0;
 		if (merge_enabled && (!mock || config.get<bool>("IS_ENABLE_SEND_SIGNAL_IN_MOCK_VIDEO")))
 		{
-			const std::string ipu = config.get<std::string>("PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG.IPU");
-			// 跳码是通信异常，实际帧仍完成检测并上报 NG。
-			const int signal = m_frame_product_count_jump ? static_cast<int>(PLCSinal::NG) :
-				getSignalByPurgeMode(frame_results.empty());
-			const int value = config.get<int>(signal == static_cast<int>(PLCSinal::OK) ?
-				"PLC_MODBUS_TCP_OK_RESULT_VALUE" : "PLC_MODBUS_TCP_NG_RESULT_VALUE");
-			if (!AppCustomizedWebServer::PostFrameResult(
-			        ipu.substr(ipu.find_first_of("0123456789"), 1), m_pBoard->boardId(), m_iLogicId,
-			        m_iPlcProductNumber, m_iCaptureTimes, value))
+			// 跳码帧上报 NG，其余沿用当前剔除模式。
+			const bool result_ok = !m_frame_product_count_jump &&
+			    getSignalByPurgeMode(frame_results.empty()) == static_cast<int>(PLCSinal::OK);
+			if (!PostCurrentFrameResult(result_ok))
 			{
 				LogERROR << "Board[" << m_pBoard->boardId() << "] unable to queue result for product "
 				         << m_iPlcProductNumber << ", logic " << m_iLogicId << ", frame " << m_iCaptureTimes;
@@ -453,8 +463,8 @@ bool AppDetector::markProductCountJump(const int sequence)
 bool AppDetector::setCaptureSequence(const int captureTimes)
 {
 	if (captureTimes != (int)CaptureImageTimes::FIRST_TIMES &&
-		(m_captureProductNumber != m_iPlcProductNumber || m_captureLogicId != m_iLogicId ||
-		 m_iCaptureTimes < (int)CaptureImageTimes::FIRST_TIMES || captureTimes != m_iCaptureTimes + 1))
+	    (!MatchesCaptureContext(m_iPlcProductNumber) ||
+	     m_iCaptureTimes < (int)CaptureImageTimes::FIRST_TIMES || captureTimes != m_iCaptureTimes + 1))
 	{
 		m_iCaptureTimes = (int)CaptureImageTimes::UNKNOWN_TIMES;
 		return false;
@@ -469,18 +479,24 @@ bool AppDetector::setCaptureSequence(const int captureTimes)
 	return true;
 }
 
-bool AppDetector::updateSurfaceContext()
+bool AppDetector::MatchesCaptureContext(int product_number) const
+{
+	return m_captureProductNumber == product_number && m_captureLogicId == m_iLogicId;
+}
+
+bool AppDetector::updateSurfaceContext(int& surface_ack_address)
 {
 	auto &config = CustomizedJsonConfig::instance();
 	const auto addresses = config.getVector<int>("PLC_MODBUS_TCP_SURFACE_TYPE_REGISTER_ADDRESS");
 	const int address = addresses.at(defaultLogicId());
-	int surface = 0;
+	int surface = -1;
+	surface_ack_address = -1;
 	auto plc = dynamic_pointer_cast<AppIoManagerPLC>(ioManager());
 	if (!plc || address < 0 || !plc->readRegister(address, surface))
 	{
 		return false;
 	}
-	// A cleared surface register is normal for subsequent captures of the same face.
+	// 同一面续拍时，面类型寄存器已在首帧确认时清零。
 	if (surface == 0)
 	{
 		return m_hasSurfaceContext && m_iCaptureTimes > 0 && m_iCaptureTimes < m_iTotalCaptureTimes;
@@ -492,10 +508,7 @@ bool AppDetector::updateSurfaceContext()
 	// PLC 面类型从 1 开始，列表顺序由工位配置定义。
 	const int logicId = m_logic_ids.at(surface - 1);
 	const int total = config.getVector<int>("PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG.CAMERA_TOTAL_IMAGES").at(logicId);
-	if (!plc->writeRegister(address, 0))
-	{
-		return false;
-	}
+	surface_ack_address = address;
 	m_hasSurfaceContext = true;
 	m_iLogicId = logicId;
 	m_iTotalCaptureTimes = total;
@@ -504,6 +517,100 @@ bool AppDetector::updateSurfaceContext()
 		auto appWorkflow = dynamic_pointer_cast<AppWorkflow>(workflow);
 		appWorkflow->setTotalCaptureTimes(total);
 		appWorkflow->setLogicContext(logicId);
+	}
+	return true;
+}
+
+bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
+{
+	constexpr int kCaptureResetValue = 0;
+	const int board_id = m_pBoard->boardId();
+	auto& config = CustomizedJsonConfig::instance();
+	int product_number = -1;
+	int capture_times = -1;
+	int surface_ack_address = -1;
+	if (multi_surface && !updateSurfaceContext(surface_ack_address))
+	{
+		LogERROR << "Board[" << board_id << "] failed to read surface context";
+		return false;
+	}
+	const int logic_id = logicId();
+	const auto plc = std::dynamic_pointer_cast<AppIoManagerPLC>(ioManager());
+	const auto productAddresses = config.getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
+	if (!plc || !plc->readRegister(productAddresses.at(logic_id), product_number) || product_number <= 0)
+	{
+		LogERROR << "Board[" << board_id << "] failed to read product count";
+		return false;
+	}
+	if (multi_surface && surface_ack_address < 0 && !MatchesCaptureContext(product_number))
+	{
+		LogERROR << "Board[" << board_id << "] no matching surface context for product " << product_number
+		         << ", logicId " << logic_id;
+		return false;
+	}
+	const auto capture_addresses = config.getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
+	const int address = capture_addresses.at(logic_id);
+	const int total = getCaptureImageTotalTimes();
+	if (address < 0 || !plc->readRegister(address, capture_times))
+	{
+		if (!multi_surface)
+		{
+			setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+		}
+		LogERROR << "Board[" << board_id << "] failed to read capture register " << address << " for logicId " << logic_id;
+		return false;
+	}
+	if (capture_times == 0)
+	{
+		if (!multi_surface)
+		{
+			setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+		}
+		LogERROR << "Board[" << board_id << "] capture register " << address << " returned 0 for logicId "
+		         << logic_id;
+		return false;
+	}
+
+	// 先确认面类型，最后清拍照计数，避免 PLC 见到计数清零后写入的新面被覆盖。
+	if (multi_surface && capture_times > 0)
+	{
+		if (surface_ack_address >= 0 && !plc->writeRegister(surface_ack_address, kCaptureResetValue))
+		{
+			LogERROR << "Board[" << board_id << "] failed to clear surface register " << surface_ack_address;
+			return false;
+		}
+		if (!plc->writeRegister(address, kCaptureResetValue))
+		{
+			LogERROR << "Board[" << board_id << "] failed to clear capture register " << address;
+			return false;
+		}
+	}
+
+	if (capture_times < 1 || capture_times > total)
+	{
+		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+		LogERROR << "Board[" << board_id << "] invalid capture count for logicId " << logic_id
+		         << " at register " << address << ", value " << capture_times;
+		return false;
+	}
+	updateProductCountofWorkflow(product_number);
+	if (!setCaptureSequence(capture_times))
+	{
+		LogERROR << "Board[" << board_id << "] invalid capture sequence for product " << product_number
+		         << ", logicId " << logic_id << ", frame " << capture_times;
+		return false;
+	}
+
+	// 前置工位沿用末帧确认。
+	if (!multi_surface && capture_times == total && !plc->writeRegister(address, kCaptureResetValue))
+	{
+		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+		LogERROR << "Board[" << board_id << "] failed to clear capture register " << address;
+		return false;
+	}
+	if (!multi_surface && !sendProductCountToMergeServer(product_number))
+	{
+		LogDEBUG << "Board[" << board_id << "] capture notification was not accepted";
 	}
 	return true;
 }

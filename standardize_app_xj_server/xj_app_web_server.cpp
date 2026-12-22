@@ -2865,13 +2865,18 @@ bool AppCustomizedWebServer::PostFrameResult(const std::string &ipc, const int b
                                               const int logic_id, const int product_number,
                                               const int capture, const int result)
 {
+	if (ipc.empty() || board_id < 0 || logic_id < 0 || product_number <= 0 || capture <= 0)
+	{
+		return false;
+	}
+
 	auto &config = CustomizedJsonConfig::instance();
 	const auto host = config.get<std::string>("CUSTOM_WEB_SERVER_IP");
 	const auto port = config.get<int>("CUSTOM_WEB_SERVER_PORT");
 	const auto timeout = config.get<int>("POST_FRAME_RESULT_TIMEOUT_MS");
 	boost::system::error_code address_error;
 	const auto address = asio::ip::make_address(host, address_error);
-	if (address_error || port <= 0 || port > 65535 || timeout <= 0 || product_number <= 0)
+	if (address_error || port <= 0 || port > 65535 || timeout <= 0)
 	{
 		return false;
 	}

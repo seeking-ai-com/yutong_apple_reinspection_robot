@@ -520,14 +520,24 @@ bool XJAppServer::isProductSwitched()
 	return false;
 }
 
-void XJAppServer::runFailedCleanup(const int boardId)
+void XJAppServer::runFailedCleanup(int boardId, bool post_result)
 {
-	// send NG signal to PLC
-	const bool bIsResultOK = false;
-	m_pDetectors[boardId].m_pDetector->sendResultSignalToPLC(bIsResultOK);
-	m_pDetectors[boardId].m_pDetector->setCaptureImageTimes((int)CaptureImageTimes::UNKNOWN_TIMES);
-	// AppRunningResult::instance().setProductCountResult(boardId, m_pDetectors[boardId].m_pDetector->productCount(), false);
-	return;
+	const auto detector = m_pDetectors.at(boardId).m_pDetector;
+	auto& config = CustomizedJsonConfig::instance();
+	const bool merge_enabled =
+	    config.get<bool>("IS_USE_MERGE_SERVER") && config.get<bool>("IS_UI_COMBINE_RESULT_SIGNAL");
+	if (merge_enabled && post_result)
+	{
+		if (!detector->PostCurrentFrameResult(false))
+		{
+			LogERROR << "Board[" << boardId << "] failed to queue frame NG";
+		}
+	}
+	if (!merge_enabled && !detector->sendResultSignalToPLC(false))
+	{
+		LogERROR << "Board[" << boardId << "] failed to send NG to PLC";
+	}
+	detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 }
 
 bool XJAppServer::runDetector(const int boardId)
@@ -614,47 +624,14 @@ bool XJAppServer::runDetector(const int boardId)
 	LogDEBUG << "extern: Board[" << boardId << "] process image started. \t Product count: " << m_pDetectors[boardId].m_pDetector->productCount();
 	const auto supportsSurfaceLogic = CustomizedJsonConfig::instance().getVector<bool>("IS_BOARD_SUPPORTS_SURFACE_LOGIC");
 	const bool multiSurface = supportsSurfaceLogic.at(boardId);
-	if (nullptr != m_pIoManager && bPlcRecordProdCount && m_sCameraType != "mock")
+	const bool use_plc_capture = m_pIoManager && bPlcRecordProdCount && m_sCameraType != "mock";
+	const auto detector = m_pDetectors[boardId].m_pDetector;
+	const bool post_failed_frame = multiSurface && use_plc_capture;
+	if (use_plc_capture)
 	{
-		const auto detector = m_pDetectors[boardId].m_pDetector;
-		if (multiSurface && !detector->updateSurfaceContext())
+		if (!detector->SetCaptureImageTimesBySignal(multiSurface))
 		{
-			LogERROR << "Board[" << boardId << "] failed to read surface context";
 			return false;
-		}
-		const int logicId = detector->logicId();
-		auto plc = dynamic_pointer_cast<AppIoManagerPLC>(m_pIoManager);
-		const auto productAddresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_PROD_NO_REGISTER_ADDRESS");
-		int boardProductCount = 0;
-		if (!plc || !plc->readRegister(productAddresses.at(logicId), boardProductCount) || boardProductCount <= 0)
-		{
-			LogERROR << "Board[" << boardId << "] failed to read product count";
-			return false;
-		}
-		detector->updateProductCountofWorkflow(boardProductCount);
-		const auto capture_addresses = CustomizedJsonConfig::instance().getVector<int>("PLC_MODBUS_TCP_CAMERA_INPUT_REGISTER_ADDRESS");
-		const int address = capture_addresses.at(logicId);
-		int capture_times = 0;
-		const int total = detector->getCaptureImageTotalTimes();
-		if (address < 0 || !plc->readRegister(address, capture_times) ||
-		    capture_times < 1 || capture_times > total || !detector->setCaptureSequence(capture_times))
-		{
-			detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
-			LogERROR << "Board[" << boardId << "] invalid capture count for logicId " << logicId
-			         << " at register " << address << ", value " << capture_times;
-			return false;
-		}
-
-		// 机器人多面工位逐帧确认取图，前置工位在末帧确认。
-		if ((multiSurface || capture_times == total) && !plc->writeRegister(address, 0))
-		{
-			detector->setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
-			LogERROR << "Board[" << boardId << "] failed to clear capture register " << address;
-			return false;
-		}
-		if (!multiSurface && !detector->sendProductCountToMergeServer(boardProductCount))
-		{
-			LogDEBUG << "Board[" << boardId << "] capture notification was not accepted";
 		}
 	}
 	else
@@ -693,7 +670,7 @@ bool XJAppServer::runDetector(const int boardId)
 				config.get<bool>("IS_UI_COMBINE_RESULT_SIGNAL");
 			if (!merge_enabled)
 			{
-				runFailedCleanup(boardId);
+				runFailedCleanup(boardId, false);
 				return false;
 			}
 		}
@@ -703,7 +680,7 @@ bool XJAppServer::runDetector(const int boardId)
 	if (!m_pDetectors[boardId].m_pDetector->imagePreProcess())
 	{
 		LogERROR << "extern: Board[" << boardId << "] process next image failed";
-		runFailedCleanup(boardId);
+		runFailedCleanup(boardId, post_failed_frame);
 		return false;
 	}
 	const double t2 = m_vTimer[boardId]->elapsed();
@@ -715,7 +692,7 @@ bool XJAppServer::runDetector(const int boardId)
 	if (!m_pDetectors[boardId].m_pDetector->classifyBoard())
 	{
 		LogERROR << "extern: Board[" << boardId << "] classify board failed";
-		runFailedCleanup(boardId);
+		runFailedCleanup(boardId, post_failed_frame);
 		return false;
 	}
 	const double t3 = m_vTimer[boardId]->elapsed();

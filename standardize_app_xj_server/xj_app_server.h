@@ -109,7 +109,12 @@ private:
 	bool saveCameraTriggeredTestImages(const int boardId);
 
 	bool isProductSwitched();
-	void runFailedCleanup(const int boardId);
+	/**
+	 * @brief 处理检测失败，在清除帧序前尝试发送该帧 NG。
+	 * @param boardId 物理相机工位编号。
+	 * @param post_result 合并模式下是否上报已确认的失败帧。
+	 */
+	void runFailedCleanup(int boardId, bool post_result = true);
 
 	// init cameras
 	template <typename T, typename G>

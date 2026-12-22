@@ -44,7 +44,30 @@ public:
 	int logicId() const { return m_iLogicId; }
 	int defaultLogicId() const { return m_logic_ids.front(); }
 
-	bool updateSurfaceContext();
+	/**
+	 * @brief 读取当前检测面，预留面类型寄存器给取图确认阶段清零。
+	 * @param surface_ack_address 输出待清零的地址，续拍时为 -1。
+	 * @return 能确定当前检测面时返回 true。
+	 */
+	bool updateSurfaceContext(int& surface_ack_address);
+	/**
+	 * @brief 检查产品号和当前逻辑面是否与上一有效帧一致。
+	 * @param product_number 本帧从 PLC 读取的产品号。
+	 * @return 同一产品的同一逻辑面时返回 true。
+	 */
+	bool MatchesCaptureContext(int product_number) const;
+	/**
+	 * @brief 读取并确认本次 PLC 触发，更新拍照帧序和产品号。
+	 * @param multi_surface 当前物理工位是否支持多个检测面。
+	 * @return 本次取图信息通过校验时返回 true。
+	 */
+	bool SetCaptureImageTimesBySignal(bool multi_surface);
+	/**
+	 * @brief 将已确认的当前帧结果加入合并 UI 发送队列。
+	 * @param result_ok true 表示发送 OK，false 表示发送 NG。
+	 * @return 成功加入发送队列时返回 true。
+	 */
+	bool PostCurrentFrameResult(bool result_ok);
 	bool setCaptureSequence(const int captureTimes);
 	void setCaptueImageTimesByProductCount();
 

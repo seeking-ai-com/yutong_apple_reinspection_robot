@@ -319,24 +319,32 @@ def write_ready_hand_result(hand: str) -> None:
         productcount = pending_hand_requests.get(hand)
         if productcount is None:
             return
-        state = product_result_states.get(productcount)
-        # PLC 请求可能早于算法结果。计划和扫码工位握手都完成后才能合并。
-        if state is None or not state['scan_acknowledged']:
+        hand_config = HAND_CONFIG[hand]
+        state = get_product_result_state(productcount)
+        # 扫码模式需要等 MES 检测计划确认，无扫码按请求手的固定工位合并。
+        if hand_config['scan_enabled'] and not state['scan_acknowledged']:
             wait = (productcount, None)
             if last_logged_wait.get(hand) != wait:
                 last_logged_wait[hand] = wait
                 logger.info("[DEBUG PLC] Waiting for inspection plan acknowledgment hand=%s productcount=%s",
                             hand, productcount)
             return
-        if HAND_CONFIG[hand]['required_source'] not in state['expected']:
-            logger.error("PLC %s requested product %s from another robot module", hand, productcount)
-            del pending_hand_requests[hand]
-            last_logged_wait.pop(hand, None)
-            return
+        if not hand_config['scan_enabled']:
+            # 无扫码时按请求手的全检工位收帧。
+            expected_sources = PRECHECK_SOURCES | {
+                hand_config['required_source'], *hand_config['optional_sources'].values()
+            }
+        else:
+            expected_sources = state['expected']
+            if hand_config['required_source'] not in expected_sources:
+                logger.error("PLC %s requested product %s from another robot module", hand, productcount)
+                del pending_hand_requests[hand]
+                last_logged_wait.pop(hand, None)
+                return
         # 每个应检面按配置展开为帧，选拍面未启用时不会产生应收帧。
         expected_frames = {
             (ipc, logic_id, capture)
-            for ipc, logic_id in state['expected']
+            for ipc, logic_id in expected_sources
             for capture in range(1, LOGIC_CAPTURE_COUNTS[ipc][logic_id] + 1)
         }
         missing = expected_frames.difference(state['final'])
