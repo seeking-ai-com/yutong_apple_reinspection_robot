@@ -144,6 +144,7 @@ if (len(robot_boards) != len(ROBOT_HANDS) or
         len(CONFIGURATION['ROBOT_LOGIC_TO_SURFACE']) != len(LOGIC_CAPTURE_COUNTS[ROBOT_IPC])):
     raise ValueError("Robot layout must match the PLC hand and face protocol")
 PRECHECK_SOURCES = {(PRECHECK_IPC, logic_id) for ids in BOARD_APP_TO_LOGIC[PRECHECK_IPC] for logic_id in ids}
+IS_CHECK_SCAN_PLAN_SOURCE = CONFIGURATION.get('IS_CHECK_SCAN_PLAN_SOURCE', False)
 product_result_states = OrderedDict()
 pending_hand_requests = {}
 last_logged_wait = {}
@@ -239,7 +240,11 @@ def poll_scan_station(hand: str) -> None:
     with lock:
         state = get_product_result_state(productcount)
         if state['scan_acknowledged']:
-            return
+            if hand_config['scan_enabled']:
+                return
+            # 上次握手已清零，本次非零触发需要重新下发全检指令。
+            state['scan_acknowledged'] = False
+            state['surface_writes'] = None
         if state['surface_writes'] is None:
             if hand_config['scan_enabled']:
                 mes_data = MESProductData.get(productcount, {})
@@ -260,17 +265,21 @@ def poll_scan_station(hand: str) -> None:
                 if enabled:
                     robot_sources.add(source)
 
-            # PLC 可能在写入后立即触发。先登记完整计划，供最终结果线程校验。
-            unexpected = {frame[:2] for frame in state['final'] if frame[0] == ROBOT_IPC} - robot_sources
-            if unexpected:
-                raise ValueError(f"Product {productcount} has results outside scan plan: {unexpected}")
-            state['expected'].update(robot_sources)
+            # PLC 可能在写入后立即触发，先登记当前计划。
+            if IS_CHECK_SCAN_PLAN_SOURCE:
+                unexpected = {frame[:2] for frame in state['final'] if frame[0] == ROBOT_IPC} - robot_sources
+                if unexpected:
+                    raise ValueError(f"Product {productcount} has results outside scan plan: {unexpected}")
+            state['expected'] = PRECHECK_SOURCES | robot_sources
             state['surface_writes'] = surface_writes
             logger.info("[DEBUG PLC] Inspection plan hand=%s productcount=%s robot_logic_ids=%s optional_writes=%s",
                         hand, productcount, sorted(logic_id for _, logic_id in robot_sources),
                         surface_writes)
-        elif HAND_CONFIG[hand]['required_source'] not in state['expected']:
-            raise ValueError(f"Product {productcount} scan plan belongs to another robot module")
+        elif hand_config['required_source'] not in state['expected']:
+            if IS_CHECK_SCAN_PLAN_SOURCE:
+                raise ValueError(f"Product {productcount} scan plan belongs to another robot module")
+            # 未确认的写入仍由原触发侧重试，不能用它确认另一侧的 PLC 触发。
+            return
 
         # 单个轮询线程下发指令。只重试尚未确认的写入，防止重新置位 PLC 已消费的指令。
         pending_writes = tuple(state['surface_writes'].items())
@@ -321,26 +330,27 @@ def write_ready_hand_result(hand: str) -> None:
             return
         hand_config = HAND_CONFIG[hand]
         state = get_product_result_state(productcount)
-        # 扫码模式需要等 MES 检测计划确认，无扫码按请求手的固定工位合并。
-        if hand_config['scan_enabled'] and not state['scan_acknowledged']:
+        scan_enabled = hand_config['scan_enabled']
+        expected_sources = state['expected']
+        has_plan_for_hand = hand_config['required_source'] in expected_sources
+        if scan_enabled and state['scan_acknowledged'] and not has_plan_for_hand and IS_CHECK_SCAN_PLAN_SOURCE:
+            logger.error("PLC %s requested product %s from another robot module", hand, productcount)
+            del pending_hand_requests[hand]
+            last_logged_wait.pop(hand, None)
+            return
+        # 扫码回写需要当前手的应检范围，来源检查开关只控制是否拒绝请求。
+        if scan_enabled and not (state['scan_acknowledged'] and has_plan_for_hand):
             wait = (productcount, None)
             if last_logged_wait.get(hand) != wait:
                 last_logged_wait[hand] = wait
                 logger.info("[DEBUG PLC] Waiting for inspection plan acknowledgment hand=%s productcount=%s",
                             hand, productcount)
             return
-        if not hand_config['scan_enabled']:
+        if not scan_enabled:
             # 无扫码时按请求手的全检工位收帧。
             expected_sources = PRECHECK_SOURCES | {
                 hand_config['required_source'], *hand_config['optional_sources'].values()
             }
-        else:
-            expected_sources = state['expected']
-            if hand_config['required_source'] not in expected_sources:
-                logger.error("PLC %s requested product %s from another robot module", hand, productcount)
-                del pending_hand_requests[hand]
-                last_logged_wait.pop(hand, None)
-                return
         # 每个应检面按配置展开为帧，选拍面未启用时不会产生应收帧。
         expected_frames = {
             (ipc, logic_id, capture)
@@ -1193,8 +1203,7 @@ async def post_colect_signals(SignalMsg: schemas.SignalMsg):
 
         with lock:
             state = get_product_result_state(productcount)
-            # 扫码工位计划是应检面的来源。先到的结果可暂存，计划建立时再核对。
-            if state['surface_writes'] is not None and source not in state['expected']:
+            if IS_CHECK_SCAN_PLAN_SOURCE and state['surface_writes'] is not None and source not in state['expected']:
                 raise ValueError(f"Unexpected result for product {productcount}, source {source}")
             previous = state['final'].get(frame)
             if previous == result_value:
