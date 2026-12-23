@@ -138,6 +138,24 @@ for ipc_index, (boards, counts, cameras) in enumerate(zip(BOARD_APP_TO_LOGIC, LO
     if (any(type(logic_id) is not int for logic_id in logic_ids) or sorted(logic_ids) != list(range(len(counts))) or
             any(type(count) is not int or count < 1 for count in counts)):
         raise ValueError(f"Invalid logic IDs or capture counts for IPC {ipc_index + 1}")
+IS_BAN_LOGIC_STATION_TRIGGER = CONFIGURATION.get(
+    'IS_BAN_LOGIC_STATION_TRIGGER', [[False] * len(counts) for counts in LOGIC_CAPTURE_COUNTS]
+)
+if (
+    not isinstance(IS_BAN_LOGIC_STATION_TRIGGER, list)
+    or len(IS_BAN_LOGIC_STATION_TRIGGER) != len(LOGIC_CAPTURE_COUNTS)
+    or any(
+        not isinstance(bans, list) or len(bans) != len(counts) or any(type(ban) is not bool for ban in bans)
+        for bans, counts in zip(IS_BAN_LOGIC_STATION_TRIGGER, LOGIC_CAPTURE_COUNTS)
+    )
+):
+    raise ValueError("IS_BAN_LOGIC_STATION_TRIGGER must match LOGIC_CAPTURE_COUNTS and contain booleans")
+DISABLED_LOGIC_SOURCES = {
+    (ipc_index, logic_id)
+    for ipc_index, bans in enumerate(IS_BAN_LOGIC_STATION_TRIGGER)
+    for logic_id, disabled in enumerate(bans)
+    if disabled
+}
 robot_boards = BOARD_APP_TO_LOGIC[ROBOT_IPC]
 if (len(robot_boards) != len(ROBOT_HANDS) or
         any(len(ids) > 1 + len(ROBOT_OPTIONAL_SURFACES) for ids in robot_boards) or
@@ -231,7 +249,7 @@ def read_scan_product(hand: str) -> Optional[str]:
 
 
 def poll_scan_station(hand: str) -> None:
-    """在扫码工位建立产品计划，下发两项可选面决策，再确认该工位触发。"""
+    """在扫码工位建立产品计划，下发启用且应检的可选面，再确认该工位触发。"""
     hand_config = HAND_CONFIG[hand]
     productcount = read_scan_product(hand)
     if productcount is None:
@@ -256,11 +274,12 @@ def poll_scan_station(hand: str) -> None:
             else:
                 requirements = dict.fromkeys(ROBOT_OPTIONAL_SURFACES, True)
 
+            # 保留必选面的来源用于判断计划手别，合并时统一排除禁用工位。
             robot_sources = {hand_config['required_source']}
             surface_writes = {}
             for surface in ROBOT_OPTIONAL_SURFACES:
                 source = hand_config['optional_sources'].get(surface)
-                enabled = source is not None and requirements[surface]
+                enabled = source is not None and source not in DISABLED_LOGIC_SOURCES and requirements[surface]
                 surface_writes[hand_config[f'{surface}_addr']] = int(enabled)
                 if enabled:
                     robot_sources.add(source)
@@ -273,7 +292,7 @@ def poll_scan_station(hand: str) -> None:
             state['expected'] = PRECHECK_SOURCES | robot_sources
             state['surface_writes'] = surface_writes
             logger.info("[DEBUG PLC] Inspection plan hand=%s productcount=%s robot_logic_ids=%s optional_writes=%s",
-                        hand, productcount, sorted(logic_id for _, logic_id in robot_sources),
+                        hand, productcount, sorted(logic_id for _, logic_id in robot_sources - DISABLED_LOGIC_SOURCES),
                         surface_writes)
         elif hand_config['required_source'] not in state['expected']:
             if IS_CHECK_SCAN_PLAN_SOURCE:
@@ -347,14 +366,14 @@ def write_ready_hand_result(hand: str) -> None:
                             hand, productcount)
             return
         if not scan_enabled:
-            # 无扫码时按请求手的全检工位收帧。
+            # 无扫码时按请求手的布局确定候选工位。
             expected_sources = PRECHECK_SOURCES | {
                 hand_config['required_source'], *hand_config['optional_sources'].values()
             }
-        # 每个应检面按配置展开为帧，选拍面未启用时不会产生应收帧。
+        # 禁用的逻辑工位不参与等待和判定，其余按配置展开帧序。
         expected_frames = {
             (ipc, logic_id, capture)
-            for ipc, logic_id in expected_sources
+            for ipc, logic_id in expected_sources - DISABLED_LOGIC_SOURCES
             for capture in range(1, LOGIC_CAPTURE_COUNTS[ipc][logic_id] + 1)
         }
         missing = expected_frames.difference(state['final'])
@@ -367,7 +386,7 @@ def write_ready_hand_result(hand: str) -> None:
                             hand, productcount, len(expected_frames) - len(missing), len(expected_frames),
                             [(ipc + 1, logic_id, capture) for ipc, logic_id, capture in sorted(missing)])
             return
-        ok_bool = all(state['final'][frame] == 1 for frame in expected_frames)
+        ok_bool = bool(expected_frames) and all(state['final'][frame] == 1 for frame in expected_frames)
 
     result_value = 1 if ok_bool else 2
     message = (int(productcount) << 2) | result_value
@@ -1194,6 +1213,11 @@ async def post_colect_signals(SignalMsg: schemas.SignalMsg):
         source = result_source(ipc_index, board_id, int(SignalMsg.logicId))
         productcount = product_key(SignalMsg.productcount)
         capture = int(SignalMsg.captureImageTime)
+        if source in DISABLED_LOGIC_SOURCES:
+            logger.warning("[DEBUG PLC] Ignoring frame from disabled logic station productcount=%s ipc=%s "
+                           "board=%s logicId=%s frame=%s",
+                           productcount, ipc_index + 1, board_id, source[1], capture)
+            return 0
         if not 1 <= capture <= LOGIC_CAPTURE_COUNTS[source[0]][source[1]]:
             raise ValueError(f"Invalid frame {capture} for source {source}")
         frame = (*source, capture)

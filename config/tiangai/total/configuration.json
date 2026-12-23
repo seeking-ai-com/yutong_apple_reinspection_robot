@@ -612,6 +612,10 @@
     "棱边",
     "外短"
   ],
+  "IS_BAN_LOGIC_STATION_TRIGGER": [
+    [false, false, false, false, false, false, false],
+    [false, false, false, false, false, false]
+  ],
   "LOGIC_CAPTURE_COUNTS": [
     [
       2,

@@ -1098,7 +1098,7 @@
     "料": "L"
   },
   "SAVE_IMAGE_PATH": "/media/seeking/Data/",
-  "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
+  "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": true,
   "IS_SAVE_RESIZE_RESULT_IMAGE": true,
   "IS_NEED_SAVE_OK_RESULT_IMAGE": false,
   "IS_USE_MULTI_THREAD_PER_CAMERA": true,
@@ -1125,7 +1125,7 @@
     0,
     1
   ],
-  "PLC_MODBUS_TCP_IP": "192.168.3.1",
+  "PLC_MODBUS_TCP_IP": "192.168.1.20",
   "PLC_MODBUS_TCP_PORT": 502,
   "PLC_MODBUS_TCP_TIMEOUT": 20000,
   "PLC_MODBUS_TCP_OK_RESULT_VALUE": 1,
@@ -1164,8 +1164,8 @@
     -1,
     -1
   ],
-  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
-  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
+  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 344,
+  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 346,
   "BOARD_APP_TO_LOGIC": [
     [
       0,
@@ -1197,7 +1197,7 @@
   ],
   "MOCK_VIDEO_FRAME_TIME_INTERVAL_MS": 1000,
   "PARAMS_CONFIG_PATH": "/opt/config/params_configuration.json",
-  "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": true,
+  "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": false,
   "DATABASE_ELAPSE_MINUTE": 30,
   "DATABASE_DELETE_DAYS_AGO": 10,
   "CAMERA_NAME": [
@@ -1205,8 +1205,8 @@
     "C6LB"
   ],
   "CAMERA_IP": [
-    "192.168.10.10",
-    "192.168.20.20"
+    "192.168.80.80",
+    "192.168.90.90"
   ],
   "CAMERA_TYPE": [
     "AreaArray",
@@ -1217,20 +1217,20 @@
     8000
   ],
   "CAMERA_IMAGE_WIDTH": [
-    2448,
-    2448
+    4708,
+    4708
   ],
   "CAMERA_IMAGE_HEIGHT": [
-    356,
-    340
+    2824,
+    2824
   ],
   "CAMERA_OFFSET_X": [
     0,
     0
   ],
   "CAMERA_OFFSET_Y": [
-    892,
-    824
+    0,
+    0
   ],
   "CAMERA_FPS": [
     10,
@@ -1253,12 +1253,12 @@
     1
   ],
   "CAMERA_LINE_DEBOUNCER_TIME": [
-    50,
-    50
+    300,
+    300
   ],
   "CAMERA_PIXEL_FORMAT": [
-    "Mono8",
-    "Mono8"
+    "BayerRG8",
+    "BayerRG8"
   ],
   "CAMERA_SOFT_TRIGGER_ENABLE": [
     false,
@@ -1398,16 +1398,16 @@
     "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
     "IS_CHECK_A_ENHANCE_DETECT": 0,
     "IS_ENABLE_TRADITIONAL_DETECTION": 0,
-    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
+    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 0
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [
       1,
-      2,
-      2,
       1,
-      2,
-      2
+      1,
+      1,
+      1,
+      1
     ],
     "NUM_CATEGORY": [
       9,
@@ -1442,36 +1442,36 @@
       0.1
     ],
     "ROI_OFFSET_X": [
+      388,
       -1,
+      1824,
+      1132,
       -1,
-      -1,
-      -1,
-      -1,
-      -1
+      2168
     ],
     "ROI_OFFSET_Y": [
+      660,
       -1,
+      660,
+      660,
       -1,
-      -1,
-      -1,
-      -1,
-      -1
+      676
     ],
     "ROI_WIDTH": [
+      3352,
       -1,
+      716,
+      3352,
       -1,
-      -1,
-      -1,
-      -1,
-      -1
+      716
     ],
     "ROI_HEIGHT": [
+      1880,
       -1,
+      1820,
+      1880,
       -1,
-      -1,
-      -1,
-      -1,
-      -1
+      1776
     ],
     "CAM_CHECK_BOUNDARY_FLAG": [
       0,

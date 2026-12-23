@@ -1655,7 +1655,7 @@
     "料": "L"
   },
   "SAVE_IMAGE_PATH": "/media/seeking/Data/",
-  "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
+  "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": true,
   "IS_SAVE_RESIZE_RESULT_IMAGE": true,
   "IS_NEED_SAVE_OK_RESULT_IMAGE": false,
   "IS_USE_MULTI_THREAD_PER_CAMERA": true,
@@ -1687,7 +1687,7 @@
     5,
     6
   ],
-  "PLC_MODBUS_TCP_IP": "192.168.3.1",
+  "PLC_MODBUS_TCP_IP": "192.168.1.20",
   "PLC_MODBUS_TCP_PORT": 502,
   "PLC_MODBUS_TCP_TIMEOUT": 20000,
   "PLC_MODBUS_TCP_OK_RESULT_VALUE": 1,
@@ -1734,8 +1734,8 @@
     -1,
     -1
   ],
-  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 340,
-  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 342,
+  "PLC_MODBUS_TCP_TOTAL_NUM_COUNT_ADDRESS": 344,
+  "PLC_MODBUS_TCP_TOTAL_DEFECT_COUNT_ADDRESS": 346,
   "BOARD_APP_TO_LOGIC": [
     [
       0
@@ -1789,7 +1789,7 @@
   ],
   "MOCK_VIDEO_FRAME_TIME_INTERVAL_MS": 1000,
   "PARAMS_CONFIG_PATH": "/opt/config/params_configuration.json",
-  "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": true,
+  "IS_LOAD_PARA_CONFIG_WITH_PROJECT_NAME": false,
   "DATABASE_ELAPSE_MINUTE": 30,
   "DATABASE_DELETE_DAYS_AGO": 10,
   "CAMERA_NAME": [
@@ -1829,40 +1829,40 @@
     8000
   ],
   "CAMERA_IMAGE_WIDTH": [
-    3232,
-    3136,
-    4708,
-    4708,
-    2364,
-    3744,
-    3928
+    4624,
+    4300,
+    4348,
+    3800,
+    4208,
+    1752,
+    1616
   ],
   "CAMERA_IMAGE_HEIGHT": [
-    1100,
-    1068,
-    760,
-    764,
-    2448,
-    384,
-    424
+    2552,
+    816,
+    816,
+    372,
+    440,
+    208,
+    208
   ],
   "CAMERA_OFFSET_X": [
-    444,
-    368,
     0,
-    0,
-    996,
-    172,
-    0
+    144,
+    148,
+    408,
+    300,
+    1556,
+    1584
   ],
   "CAMERA_OFFSET_Y": [
-    648,
-    680,
-    1120,
-    1172,
-    292,
-    900,
-    776
+    164,
+    1088,
+    1044,
+    956,
+    640,
+    1364,
+    1424
   ],
   "CAMERA_FPS": [
     10,
@@ -1923,9 +1923,9 @@
     "BayerRG8",
     "BayerRG8",
     "BayerRG8",
-    "Mono8",
-    "Mono8",
-    "Mono8"
+    "BayerRG8",
+    "BayerRG8",
+    "BayerRG8"
   ],
   "CAMERA_SOFT_TRIGGER_ENABLE": [
     false,
@@ -2120,7 +2120,7 @@
     "NEITUO_LEFT_ROI_OFFSET_X": 0,
     "NEITUO_RIGHT_ROI_OFFSET_X": 0,
     "IS_ENABLE_TRADITIONAL_DETECTION": 0,
-    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
+    "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 0
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
     "CAMERA_TOTAL_IMAGES": [

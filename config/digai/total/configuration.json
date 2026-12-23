@@ -189,19 +189,22 @@
     },
     "operation": {
       "cameraCaptureTimes": {
-        "CAM0": 2,
-        "CAM1": 3,
-        "CAM2": 3,
-        "CAM3": 2,
-        "CAM4": 2,
+        "CAM0": 1,
+        "CAM1": 1,
+        "CAM2": 1,
+        "CAM3": 1,
+        "CAM4": 1,
         "CAM5": 1,
         "CAM6": 1,
         "CAM7": 1,
         "CAM8": 1
       },
       "runAfterLogin": true,
-      "showDefectAlways": true,
-      "showAllDefectTotal": true,
+      "hideAllTestNum": true,
+      "hideWorkGood": true,
+      "hideAllGoodNum": true,
+      "showDefectAlways": false,
+      "showAllDefectTotal": false,
       "hideSpeed": false,
       "hideWorkData": true,
       "historyLightNum": 50,
@@ -479,8 +482,8 @@
       }
     }
   },
-  "PLC_IP": "192.168.1.190",
   "PC_COUNT": -1,
+  "PLC_IP": "192.168.1.20",
   "PC0_IP": "192.168.2.104",
   "PC1_IP": "192.168.2.105",
   "IS_USE_MES_SYSTEM": false,
@@ -602,23 +605,27 @@
     "棱边",
     "外短"
   ],
+  "IS_BAN_LOGIC_STATION_TRIGGER": [
+    [false, false, false, false, false, false, false],
+    [false, false, false, false, false, false]
+  ],
   "LOGIC_CAPTURE_COUNTS": [
     [
-      2,
-      3,
-      3,
-      2,
-      2,
+      1,
+      1,
+      1,
+      1,
+      1,
       1,
       1
     ],
     [
       1,
-      2,
-      2,
       1,
-      2,
-      2
+      1,
+      1,
+      1,
+      1
     ]
   ],
   "BOARD_APP_TO_LOGIC": [

@@ -1,13 +1,13 @@
 {
     "cameraParams-0": {
-        "exposure": "110",
+        "exposure": "700",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
         "isRestartCamera": "false"
     },
     "cameraParams-1": {
-        "exposure": "100",
+        "exposure": "700",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",

@@ -7,42 +7,42 @@
         "isRestartCamera": "false"
     },
     "cameraParams-1": {
-        "exposure": "400",
+        "exposure": "380",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
         "isRestartCamera": "false"
     },
     "cameraParams-2": {
-        "exposure": "150",
+        "exposure": "400",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
         "isRestartCamera": "false"
     },
     "cameraParams-3": {
-        "exposure": "170",
+        "exposure": "180",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
         "isRestartCamera": "false"
     },
     "cameraParams-4": {
-        "exposure": "280",
-        "gain": "0",
-        "gammaEnable": "1",
-        "gammaValue": "1",
-        "isRestartCamera": "false"
-    },
-    "cameraParams-5": {
         "exposure": "250",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
         "isRestartCamera": "false"
     },
+    "cameraParams-5": {
+        "exposure": "500",
+        "gain": "0",
+        "gammaEnable": "1",
+        "gammaValue": "1",
+        "isRestartCamera": "false"
+    },
     "cameraParams-6": {
-        "exposure": "300",
+        "exposure": "500",
         "gain": "0",
         "gammaEnable": "1",
         "gammaValue": "1",
