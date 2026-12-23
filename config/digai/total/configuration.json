@@ -607,7 +607,7 @@
   ],
   "IS_BAN_LOGIC_STATION_TRIGGER": [
     [false, false, false, false, false, false, false],
-    [false, false, false, false, false, false]
+    [false, true, false, false, true, false]
   ],
   "LOGIC_CAPTURE_COUNTS": [
     [
@@ -622,10 +622,10 @@
     [
       1,
       1,
+      2,
       1,
       1,
-      1,
-      1
+      2
     ]
   ],
   "BOARD_APP_TO_LOGIC": [

@@ -574,23 +574,6 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 		return false;
 	}
 
-	// 先确认面类型，最后清拍照计数，避免 PLC 见到计数清零后写入的新面被覆盖。
-	if (multi_surface && capture_times > 0)
-	{
-		if (surface_ack_address >= 0 && !plc->writeRegister(surface_ack_address, kCaptureResetValue))
-		{
-			LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
-			         << " failed to clear surface register " << surface_ack_address;
-			return false;
-		}
-		if (!plc->writeRegister(address, kCaptureResetValue))
-		{
-			LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
-			         << " failed to clear capture register " << address;
-			return false;
-		}
-	}
-
 	if (capture_times < 1 || capture_times > total)
 	{
 		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
@@ -606,8 +589,15 @@ bool AppDetector::SetCaptureImageTimesBySignal(bool multi_surface)
 		return false;
 	}
 
-	// 前置工位沿用末帧确认。
-	if (!multi_surface && capture_times == total && !plc->writeRegister(address, kCaptureResetValue))
+	// 本帧信息已读取并校验。先清面类型，最后清拍照计数通知 PLC 推进。
+	if (surface_ack_address >= 0 && !plc->writeRegister(surface_ack_address, kCaptureResetValue))
+	{
+		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
+		LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
+		         << " failed to clear surface register " << surface_ack_address;
+		return false;
+	}
+	if (!plc->writeRegister(address, kCaptureResetValue))
 	{
 		setCaptureImageTimes(static_cast<int>(CaptureImageTimes::UNKNOWN_TIMES));
 		LogERROR << "App Board[" << board_id << "-" << logic_id << "] Cap" << capture_times
