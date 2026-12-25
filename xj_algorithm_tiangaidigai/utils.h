@@ -210,7 +210,6 @@ bool getMaxContour(const std::vector<std::vector<cv::Point>>& contours, int &max
 bool findHorizontalEdge(const cv::Mat &roiImage, int &x, int iThresh, bool bIsReverse, bool bIsDarkLight);
 bool findVerticalEdge(const cv::Mat &roiImage, int &y, int iThresh, bool bIsReverse, bool bIsDarkLight);
 
-cv::Mat makeSquareImage(const cv::Mat &image);
 
 bool xjTemplateMatch(const cv::Mat &image, const cv::Mat &templImage, cv::Rect &matchRC, const float score = 0.5f, const float scale = 1.0f);
 

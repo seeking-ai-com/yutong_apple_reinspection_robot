@@ -377,20 +377,6 @@
           "name": "检测参数",
           "params": [
             {
-              "index": 128,
-              "id": "parms_item1",
-              "name": "保护膜检测",
-              "paramsList": [
-                {
-                  "index": 130,
-                  "id": "baohumoConfidence",
-                  "name": "保护膜置信度",
-                  "showType": "input",
-                  "type": "float"
-                }
-              ]
-            },
-            {
               "index": 40,
               "id": "parms_item2",
               "name": "A 面模型检测参数",
@@ -625,20 +611,6 @@
           "id": "parms_group1",
           "name": "检测参数",
           "params": [
-            {
-              "index": 106,
-              "id": "parms_item1",
-              "name": "保护膜检测",
-              "paramsList": [
-                {
-                  "index": 107,
-                  "id": "baohumoConfidence",
-                  "name": "保护膜置信度",
-                  "showType": "input",
-                  "type": "float"
-                }
-              ]
-            },
             {
               "index": 43,
               "id": "parms_item2",
@@ -1287,7 +1259,6 @@
   "PRIVATED_ALGORITHM_FLOAT_PARAMS_CONFIG": {
     "IS_DEBUG": 1,
     "IS_SAVE_PROCESS_IMAGE": 1,
-    "IS_USE_MODEL_CONFIG": 1,
     "IS_LOAD_MODEL_WITH_PROJECT_NAME": 0,
     "BOX_BINARY_THRESHOLD": 30,
     "BOX_BINARY_AREA_THRESHOLD": 40000,
@@ -1301,8 +1272,6 @@
     "HUNLIAO_NEITUO_HEIGTH_DIFF_MIN": 20,
     "HUNLIAO_NEITUO_GRAY_DOWN_THRESHOLD": 200,
     "HUNLIAO_NEITUO_GRAY_UP_THRESHOLD": 230,
-    "IS_CHECK_BAOHUMO": 0,
-    "BAOHUMO_EDGE_AREA": 100,
     "IS_CHECK_NEITUO_GAP": 0,
     "NEITUO_ROI_OFFSET_X": 400,
     "NEITUO_ROI_OFFSET_Y": 50,
@@ -1359,8 +1328,6 @@
     "IS_CHECK_LOGO": 0,
     "LOGO_MATCH_RESIZE_SCALE": 0.2,
     "LOGO_MATCH_SCORE": 0.5,
-    "IS_CHECK_MIANZHIHUNLIAO": 0,
-    "MIANZHI_MAX_BATCH_SIZE": 1,
     "IS_CHECK_TIANGAIERDUO": 0,
     "ERDUO_ROI_OFFSET_X_SCALE": 0.65,
     "ERDUO_ROI_OFFSET_W_SCALE": 0.35,
@@ -1396,7 +1363,6 @@
     "QR_BINARY_THRESHOLD": 130,
     "QR_AREA_THRESHOLD": 10000,
     "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
-    "IS_CHECK_A_ENHANCE_DETECT": 0,
     "IS_ENABLE_TRADITIONAL_DETECTION": 0,
     "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 0
   },
@@ -1409,6 +1375,7 @@
       1,
       2
     ],
+    "SEGFORMER_TILE_OVERLAP": [30, 30, 30, 30, 30, 30],
     "NUM_CATEGORY": [
       9,
       10,
@@ -1416,30 +1383,6 @@
       9,
       10,
       10
-    ],
-    "MAX_BATCH_SIZE": [
-      1,
-      1,
-      1,
-      1,
-      1,
-      1
-    ],
-    "MNS_THRESHOLD": [
-      0.15,
-      0.15,
-      0.15,
-      0.15,
-      0.15,
-      0.15
-    ],
-    "CONF_THRESHOLD": [
-      0.1,
-      0.1,
-      0.1,
-      0.1,
-      0.1,
-      0.1
     ],
     "ROI_OFFSET_X": [
       388,
@@ -1518,159 +1461,17 @@
     "SURFACE_CAMERA_INDEX_WAIDUAN": [
       2,
       5
-    ],
-    "DEFECT_MIN_AREA_LOGIC1": [
-      1000,
-      1000,
-      1000,
-      2000,
-      2000,
-      1000,
-      1000,
-      1000,
-      1000,
-      1000
-    ],
-    "DEFECT_MIN_PROB_LOGIC1": [
-      0.5,
-      0.3,
-      0.3,
-      0.4,
-      0.7,
-      0.4,
-      0.4,
-      0.5,
-      0.3,
-      0.45
-    ],
-    "DEFECT_MIN_AREA_LOGIC4": [
-      1000,
-      1000,
-      1000,
-      2000,
-      2000,
-      1000,
-      1000,
-      1000,
-      1000,
-      1000
-    ],
-    "DEFECT_MIN_PROB_LOGIC4": [
-      0.5,
-      0.3,
-      0.3,
-      0.4,
-      0.7,
-      0.4,
-      0.4,
-      0.5,
-      0.3,
-      0.45
-    ],
-    "DEFECT_MIN_AREA_LOGIC0": [
-      600,
-      700,
-      700,
-      600,
-      600,
-      800,
-      600,
-      600,
-      600
-    ],
-    "DEFECT_MIN_PROB_LOGIC0": [
-      0.25,
-      0.5,
-      0.5,
-      0.25,
-      0.65,
-      0.55,
-      0.55,
-      0.25,
-      0.25
-    ],
-    "DEFECT_MIN_AREA_LOGIC2": [
-      1600,
-      3200,
-      2700,
-      2200,
-      3200,
-      1600,
-      1600,
-      1600,
-      1600,
-      1600
-    ],
-    "DEFECT_MIN_PROB_LOGIC2": [
-      0.4,
-      0.4,
-      0.3,
-      0.4,
-      0.4,
-      0.4,
-      0.3,
-      0.25,
-      0.35,
-      0.4
-    ],
-    "DEFECT_MIN_AREA_LOGIC3": [
-      600,
-      700,
-      700,
-      600,
-      600,
-      800,
-      600,
-      600,
-      600
-    ],
-    "DEFECT_MIN_PROB_LOGIC3": [
-      0.25,
-      0.5,
-      0.5,
-      0.25,
-      0.65,
-      0.55,
-      0.55,
-      0.25,
-      0.25
-    ],
-    "DEFECT_MIN_AREA_LOGIC5": [
-      1600,
-      3200,
-      2700,
-      2200,
-      3200,
-      1600,
-      1600,
-      1600,
-      1600,
-      1600
-    ],
-    "DEFECT_MIN_PROB_LOGIC5": [
-      0.4,
-      0.4,
-      0.3,
-      0.5,
-      0.4,
-      0.4,
-      0.3,
-      0.25,
-      0.35,
-      0.4
     ]
   },
   "PRIVATED_ALGORITHM_STRING_PARAMS_CONFIG": {
-    "DIGAI_BAOHUMO_MODEL_PATH": "./models/digai/A1baohumo.engine",
     "A_PHOTOMETRIC_STEREO_RESULT_TYPE": "none",
     "IPU": "DI2",
-    "MODEL_PATH_LOGIC0": "./models/digai/A1.engine",
-    "MODEL_PATH_LOGIC1": "./models/digai/lengbian.engine",
-    "MODEL_PATH_LOGIC2": "./models/digai/waiduan.engine",
-    "MODEL_PATH_LOGIC3": "./models/digai/A1.engine",
-    "MODEL_PATH_LOGIC4": "./models/digai/lengbian.engine",
-    "MODEL_PATH_LOGIC5": "./models/digai/waiduan.engine",
-    "A_ENHANCE_MODEL_PATH": "./models/digai/A1_enhance.engine"
+    "MODEL_PATH_LOGIC0": "./models/digai/A1_segformer.engine",
+    "MODEL_PATH_LOGIC1": "./models/digai/lengbian_segformer.engine",
+    "MODEL_PATH_LOGIC2": "./models/digai/waiduan_segformer.engine",
+    "MODEL_PATH_LOGIC3": "./models/digai/A1_segformer.engine",
+    "MODEL_PATH_LOGIC4": "./models/digai/lengbian_segformer.engine",
+    "MODEL_PATH_LOGIC5": "./models/digai/waiduan_segformer.engine"
   },
   "POST_DEFECT_INFORMATIONS_TIMEOUT_MS": 100,
   "POST_FRAME_RESULT_TIMEOUT_MS": 500

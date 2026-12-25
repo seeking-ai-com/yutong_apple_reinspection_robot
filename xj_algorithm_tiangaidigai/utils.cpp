@@ -551,27 +551,6 @@ bool findVerticalEdge(const Mat &roiImage, int &y, int iThresh, bool bIsReverse,
     return y != -1;
 }
 
-Mat makeSquareImage(const Mat &image)
-{
-    const int w = image.cols;
-    const int h = image.rows;
-    if(w < h)
-    {
-        Mat dstImage;
-        Mat mask = Mat::zeros(Size(h - w, h), image.type());
-        hconcat(image, mask, dstImage);
-        return dstImage;
-    }
-    else if(h < w)
-    {
-        Mat dstImage;
-        Mat mask = Mat::zeros(Size(w, w - h), image.type());
-        vconcat(image, mask, dstImage);
-        return dstImage;
-    }
-    return image;
-}
-
 bool xjTemplateMatch(const cv::Mat &image, const cv::Mat &templImage, cv::Rect &matchRC, const float score, const float scale)
 {
     Mat resizedImage;

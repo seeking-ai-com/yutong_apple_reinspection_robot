@@ -30,13 +30,6 @@ enum class SaveImageType: int
 	NO          =  2
 };
 
-// 瑕疵面积统计方式
-enum class DefectAreaStatMode: int
-{
-	SINGLE_AREA = 0,
-	TOTAL_AREA = 1
-};
-
 // 光度立体处理返回状态结果
 enum class PhotoStereoStatus: int
 {
@@ -72,16 +65,9 @@ enum class FloatParamIndex : int
 	PINGKA_SECOND_LEFT_SIDE_GAP						= 134,
 	PINGKA_FIRST_RIGHT_SIDE_GAP						= 135,
 	PINGKA_SECOND_RIGHT_SIDE_GAP					= 136,
-	
-	IS_CHECK_MIANZHIHUNLIAO							= 90,
 
 	CAM0_IS_CHECK_LOGO								= 53,
 	CAM1_IS_CHECK_LOGO								= 73,
-
-	CAM0_IS_CHECK_TIANGAI_BAOHUMO					= 54,
-	CAM0_TIANGAI_BAOHUMO_CONFIDENCE_THRESHOLD		= 55,
-	CAM1_IS_CHECK_TIANGAI_BAOHUMO					= 74,
-	CAM1_TIANGAI_BAOHUMO_CONFIDENCE_THRESHOLD		= 75,
 
 	CAM0_IS_CHECK_DIGAIERDUO						= 51,
 	CAM0_DIGAI_ERDUO_AREA_THRESHOLD					= 52,
@@ -107,13 +93,6 @@ enum class FloatParamIndex : int
 	IS_CHECK_NEIDUAN_HUNLIAO						= 91,
 	NEITUO_MIN_HEIGHT_DIFF 							= 92,
 	NEITUO_MAX_HEIGHT_DIFF 							= 93,
-
-	IS_CHECK_BAOHUMO								= 128,
-	BAOHUMO_EDGE_AREA 								= 129,
-	BAOHUMO_CONFIDENCE_THRESHOLD					= 130,
-	RIGHT_IS_CHECK_BAOHUMO = 106, ///< 右手地盖 A 面保护膜开关。
-	RIGHT_BAOHUMO_CONFIDENCE_THRESHOLD = 107, ///< 右手地盖 A 面保护膜置信度。
-	RIGHT_IS_CHECK_MIANZHIHUNLIAO = 108, ///< 右手天盖 A 面混版开关。
 }; 
 
 

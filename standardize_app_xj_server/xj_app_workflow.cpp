@@ -357,13 +357,6 @@ bool AppWorkflow::initParamsB(stConfigParamsB& stParamsB)
 		stParamsB.vecFParams[sKey] = vecFloat;
 	}
 
-	const auto camera = getView()->getCamera();
-	if (camera && camera->deviceName().compare(0, 4, "Mock") == 0)
-	{
-		// 视频测试使用随工位配置提供的像素面积及置信度阈值。
-		stParamsB.fParams["IS_USE_MODEL_CONFIG"] = 0;
-	}
-
 	stParamsB.vCameraNames = CustomizedJsonConfig::instance().getVector<string>("CAMERA_NAME");
 	LogINFO << "App Board[" << boardId() << "] initial parmsB successfully";
 	return true;

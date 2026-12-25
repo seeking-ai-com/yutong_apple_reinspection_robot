@@ -14,7 +14,7 @@
 #include <boost/property_tree/json_parser.hpp>
 #include <ZXing/ReadBarcode.h>
 #include "xj_app_algorithm.h"
-#include "tensorrt_engine_base.h"
+#include "tensorrt/tensorrt_engine_base.h"
 
 #include <ctime>
 #include <sstream>
@@ -51,15 +51,15 @@ public:
     std::vector<std::vector<int>> detectAnalyze(const cv:: Mat &image, cv::Mat &processedImage, std::vector<cv::Mat> &vTargetImage, const int productCount, const int nCaptureTimes, std::string &resultQR, std::vector<std::vector<std::string>> &defectInformations);
 
 private:
-    struct AEnhanceModelConfig
-    {
-        int numCategory = 0;
-        float nmsThreshold = 0.0f;
-        std::vector<float> minProbabilities;
-        std::vector<float> minAreas;
-        int graySampleX = 0;
-        int graySampleY = 0;
-        int grayThreshold = 0;
+    struct SegformerHead {
+        int class_index;  ///< 旧模型类别索引，-1 为占位头。
+        float threshold;  ///< 像素概率转掩膜的阈值。
+    };
+
+    struct LogicModel {
+        std::unique_ptr<xj::TensorrtEngineBase> engine;  ///< 当前逻辑面的推理实例。
+        std::vector<SegformerHead> heads;  ///< 按输出绑定顺序排列的类别和阈值。
+        int overlap;  ///< 相邻滑窗的配置重叠像素。
     };
 
     std::string getLayeredModelPath();
@@ -71,18 +71,11 @@ private:
      * @return 模型加载成功时返回 true。
      */
     bool loadLogicEngine(const int logicId, const std::string &path);
-    bool reloadDefectThresholds(const std::string& modelPath);
     bool reloadColorSpotDetectors();
-    bool reloadAEnhanceModel(bool productChanged);
-    bool loadAEnhanceModelConfig(const std::string& modelPath, AEnhanceModelConfig& config) const;
-    bool isAEnhanceCamera();
     std::string resolveColorSpotConfigPath(const std::string& fileName) const;
     bool locateBox(const cv::Mat& image, cv::Rect &box);
-    bool extractROI(const cv::Mat &roiImage, const cv::Rect &roiRect, std::vector<cv::Rect> &vTargetRect, std::vector<cv::Mat> &vTargetImage);
 
-    cv::Mat preprocessImage(const cv::Mat &roiImage);
     bool detectByDL(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &targetImage, std::vector<int> &defectResult, cv::Mat &processedImage);
-    bool detectAEnhanceDefect(const cv::Mat &target1024, const cv::Mat &roiImage, const cv::Rect &roiRect, std::vector<int> &defectResult, cv::Mat &processedImage);
     bool detectColorSpot(const cv::Mat &image, std::vector<int> &defectResult, cv::Mat &processedImage);
    
     bool detectCharacter(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
@@ -94,17 +87,12 @@ private:
     bool locateNeituoSideGapROI(const cv::Mat& image, const cv::Rect &roiRC,  cv::Rect &leftRC, cv::Rect &rightRC);
     bool detectNeituoGap(const cv::Mat& image, const cv::Rect &roiRC, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectNeiDuanHunliao(const cv::Mat& image, cv::Mat &processedImage);
-    bool detectYoubaohumo(const cv::Mat& image, cv::Mat &processedImage);
 
-    bool detectMianZhiHunLiao(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
-    bool detectMianZhiHunLiaoEmb(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectTianGaiErDuo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectPingKaYiChang(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectWuTiaoXingMa(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectDiGaiErDuo(const cv::Mat &image, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
-    bool detectDiGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
-    bool detectTianGaiBaoHuMo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool checkBoundary(const cv::Mat &image, cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool isDisableDet(const float defectType);
     bool detectQR(const cv::Mat &image, std::string &resultQR);
@@ -134,24 +122,10 @@ private:
 
     //深度学习tensorrt引擎
     bool m_initialize_models = true;  ///< 当前运行模式是否要求加载和绑定推理模型。
-    std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer;
-    std::unordered_map<int, std::shared_ptr<xj::TensorrtEngineBase>> m_logicInferEngines;
-    std::map<int, std::pair<std::vector<float>, std::vector<float>>> m_logic_thresholds; ///< 各逻辑面的置信度和面积阈值。
-    std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_cls;
-    std::shared_ptr<xj::TensorrtEngineBase> m_outer_short_film_engine; ///< 天盖外短保护膜分类模型。
-    std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_emb;
-    std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_fastflow;
-    std::shared_ptr<xj::TensorrtEngineBase> m_tensortRtInfer_aEnhance;
+    bool m_segformer_enabled = true;  ///< 当前逻辑面的界面模型总开关。
+    std::unordered_map<int, LogicModel> m_logicInferEngines;  ///< 各逻辑面的引擎和输出映射。
     std::map<int, std::unique_ptr<color_spot::Detector>> m_colorSpotDetectors;
-    AEnhanceModelConfig m_aEnhanceModelConfig;
-    std::string m_aEnhanceModelPath;
-    bool m_fastflowEnabled;
-    bool m_useBackupModel;  // 是否开启兜底模型开关
-    int m_maxBatchSize;
-    cv::Mat m_clsImage;
 
-    std::vector<float> m_vMinDefectProb;
-    std::vector<float> m_vMinDefectArea;
     std::vector<float> m_vDisableDefectType;
     std::vector<cv::Mat> m_vPhotometricStereoImages;
     std::vector<std::vector<std::string>> m_defectInformations;
@@ -168,7 +142,6 @@ private:
     float m_minNeituoHeight;
     float m_maxNeituoHeight;
     float m_neituoGap;
-    float m_baohumoEdgeArea;
 
     //template image
     cv::Mat m_templateCharacterImage;
