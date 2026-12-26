@@ -8,73 +8,55 @@
       "DetectorToCategory": [
         [
           "defect27",
-          "defect1",
+          "defect29",
           "defect31",
-          "defect32",
-          "defect33",
-          "defect34",
-          "defect35",
-          "defect36",
+          "defect30",
+          "defect47",
           "defect37",
-          "defect38",
-          "defect39",
-          "defect40",
-          "defect41",
-          "defect42",
-          "defect43",
-          "defect44",
-          "defect45",
-          "defect20",
-          "defect21",
+          "defect48",
+          "defect34",
+          "defect36",
+          "defect35",
+          "defect49",
           "defect28",
           "defect23",
+          "defect21",
+          "defect40",
+          "defect50",
           "defect2",
-          "defect3",
-          "defect4",
-          "defect5",
-          "defect6",
-          "defect7",
-          "defect8",
+          "defect51",
+          "defect52",
           "defect9",
-          "defect10",
-          "defect11",
-          "defect46",
-          "defect13"
+          "defect53",
+          "defect5",
+          "defect7",
+          "defect54"
         ],
         [
           "defect27",
-          "defect1",
+          "defect29",
           "defect31",
-          "defect32",
-          "defect33",
-          "defect34",
-          "defect35",
-          "defect36",
+          "defect30",
+          "defect47",
           "defect37",
-          "defect38",
-          "defect39",
-          "defect40",
-          "defect41",
-          "defect42",
-          "defect43",
-          "defect44",
-          "defect45",
-          "defect20",
-          "defect21",
+          "defect48",
+          "defect34",
+          "defect36",
+          "defect35",
+          "defect49",
           "defect28",
           "defect23",
+          "defect21",
+          "defect40",
+          "defect50",
           "defect2",
-          "defect3",
-          "defect4",
-          "defect5",
-          "defect6",
-          "defect7",
-          "defect8",
+          "defect51",
+          "defect52",
           "defect9",
-          "defect10",
-          "defect11",
-          "defect46",
-          "defect13"
+          "defect53",
+          "defect5",
+          "defect7",
+          "defect54"
         ]
       ],
       "logoName": "/opt/seeking.jpg",
@@ -84,7 +66,7 @@
       "passwordExpireInDays": 90,
       "fullscreenInterval": 1000,
       "cameraNumber": 2,
-      "defectNumber": 50,
+      "defectNumber": 70,
       "innerOpen": [
         "plc",
         "common"
@@ -101,89 +83,67 @@
       "LogicToCategory": [
         [
           "defect27",
-          "defect1",
+          "defect29",
           "defect31",
-          "defect32",
-          "defect33",
-          "defect34",
-          "defect35",
-          "defect36",
+          "defect30",
+          "defect47",
           "defect37",
-          "defect38",
-          "defect39"
+          "defect48",
+          "defect34",
+          "defect36",
+          "defect35"
         ],
         [
           "defect27",
-          "defect1",
-          "defect40",
-          "defect41",
-          "defect42",
-          "defect43",
-          "defect44",
-          "defect45",
-          "defect20",
-          "defect21",
+          "defect49",
           "defect28",
-          "defect23"
+          "defect23",
+          "defect21",
+          "defect40"
         ],
         [
           "defect27",
-          "defect1",
+          "defect50",
           "defect2",
-          "defect3",
-          "defect4",
-          "defect5",
-          "defect6",
-          "defect7",
-          "defect8",
+          "defect51",
+          "defect52",
           "defect9",
-          "defect10",
-          "defect11",
-          "defect46",
-          "defect13"
+          "defect53",
+          "defect5",
+          "defect7",
+          "defect54"
         ],
         [
           "defect27",
-          "defect1",
+          "defect29",
           "defect31",
-          "defect32",
-          "defect33",
-          "defect34",
-          "defect35",
-          "defect36",
+          "defect30",
+          "defect47",
           "defect37",
-          "defect38",
-          "defect39"
+          "defect48",
+          "defect34",
+          "defect36",
+          "defect35"
         ],
         [
           "defect27",
-          "defect1",
-          "defect40",
-          "defect41",
-          "defect42",
-          "defect43",
-          "defect44",
-          "defect45",
-          "defect20",
-          "defect21",
+          "defect49",
           "defect28",
-          "defect23"
+          "defect23",
+          "defect21",
+          "defect40"
         ],
         [
           "defect27",
-          "defect1",
+          "defect50",
           "defect2",
-          "defect3",
-          "defect4",
-          "defect5",
-          "defect6",
-          "defect7",
-          "defect8",
+          "defect51",
+          "defect52",
           "defect9",
-          "defect10",
-          "defect11",
-          "defect46",
-          "defect13"
+          "defect53",
+          "defect5",
+          "defect7",
+          "defect54"
         ]
       ]
     },
@@ -419,50 +379,50 @@
                 {
                   "index": 302,
                   "isRecordToDB": false,
-                  "id": "A1AoTuDian",
-                  "name": "A面凹凸点",
+                  "id": "A1TuDian",
+                  "name": "A面凸点",
                   "showType": "switch"
                 },
                 {
                   "index": 303,
                   "isRecordToDB": false,
-                  "id": "A1YiSeDian",
-                  "name": "A面异色点",
+                  "id": "A1AoKeng",
+                  "name": "A面凹坑",
                   "showType": "switch"
                 },
                 {
                   "index": 304,
-                  "isRecordToDB": false,
-                  "id": "A1CanJiao",
-                  "name": "A面残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 305,
-                  "isRecordToDB": false,
-                  "id": "A1RuanBian",
-                  "name": "A面软边",
-                  "showType": "switch"
-                },
-                {
-                  "index": 306,
-                  "isRecordToDB": false,
-                  "id": "A1ZhuangJiao",
-                  "name": "A面撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 307,
                   "isRecordToDB": false,
                   "id": "A1PoSun",
                   "name": "A面破损",
                   "showType": "switch"
                 },
                 {
+                  "index": 305,
+                  "isRecordToDB": false,
+                  "id": "A1ZangWu",
+                  "name": "A面脏污",
+                  "showType": "switch"
+                },
+                {
+                  "index": 306,
+                  "isRecordToDB": false,
+                  "id": "A1CanJiao",
+                  "name": "A面残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 307,
+                  "isRecordToDB": false,
+                  "id": "A1ZhuangJiao",
+                  "name": "A面撞角",
+                  "showType": "switch"
+                },
+                {
                   "index": 308,
                   "isRecordToDB": false,
-                  "id": "A1BaoHuMoYiChang",
-                  "name": "A面保护膜异常",
+                  "id": "A1RuanBian",
+                  "name": "A面软边",
                   "showType": "switch"
                 }
               ]
@@ -477,77 +437,35 @@
                   "index": 350,
                   "isRecordToDB": false,
                   "id": "changLengBianHunLei",
-                  "name": "长棱边混类",
+                  "name": "棱边棱角混类",
                   "showType": "switch"
                 },
                 {
                   "index": 351,
-                  "isRecordToDB": false,
-                  "id": "changLengBianAoKeng",
-                  "name": "长棱边凹坑",
-                  "showType": "switch"
-                },
-                {
-                  "index": 352,
-                  "isRecordToDB": false,
-                  "id": "changLengBianBoLangBian",
-                  "name": "长棱边波浪边",
-                  "showType": "switch"
-                },
-                {
-                  "index": 353,
-                  "isRecordToDB": false,
-                  "id": "changLengBianYiSeDian",
-                  "name": "长棱边异色点",
-                  "showType": "switch"
-                },
-                {
-                  "index": 354,
-                  "isRecordToDB": false,
-                  "id": "changLengBianCanJiao",
-                  "name": "长棱边残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 355,
-                  "isRecordToDB": false,
-                  "id": "changLengBianPoSun",
-                  "name": "长棱边破损",
-                  "showType": "switch"
-                },
-                {
-                  "index": 356,
-                  "isRecordToDB": false,
-                  "id": "changLengBianBaoHuMoYiChang",
-                  "name": "长棱边保护膜异常",
-                  "showType": "switch"
-                },
-                {
-                  "index": 357,
-                  "isRecordToDB": false,
-                  "id": "lengJiaoBaoJiao",
-                  "name": "棱角爆角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 358,
-                  "isRecordToDB": false,
-                  "id": "lengJiaoZhuangJiao",
-                  "name": "棱角撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 359,
                   "isRecordToDB": false,
                   "id": "lengJiaoLouHui",
                   "name": "棱角漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 360,
+                  "index": 352,
                   "isRecordToDB": false,
                   "id": "lengJiaoDaBian",
                   "name": "棱角搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 353,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoZhuangJiao",
+                  "name": "棱角撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 354,
+                  "isRecordToDB": false,
+                  "id": "changLengBianAoKeng",
+                  "name": "棱边凹坑",
                   "showType": "switch"
                 }
               ]
@@ -582,71 +500,50 @@
                 {
                   "index": 402,
                   "isRecordToDB": false,
-                  "id": "waiDuanAoTuDian",
-                  "name": "外短凹凸点",
+                  "id": "waiDuanTuDian",
+                  "name": "外短凸点",
                   "showType": "switch"
                 },
                 {
                   "index": 403,
                   "isRecordToDB": false,
-                  "id": "waiDuanYiSeDian",
-                  "name": "外短异色点",
+                  "id": "waiDuanAoKeng",
+                  "name": "外短凹坑",
                   "showType": "switch"
                 },
                 {
                   "index": 404,
-                  "isRecordToDB": false,
-                  "id": "waiDuanCanJiao",
-                  "name": "外短残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 405,
-                  "isRecordToDB": false,
-                  "id": "waiDuanDaZhou",
-                  "name": "外短打皱",
-                  "showType": "switch"
-                },
-                {
-                  "index": 406,
-                  "isRecordToDB": false,
-                  "id": "waiDuanZhuangJiao",
-                  "name": "外短撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 407,
-                  "isRecordToDB": false,
-                  "id": "waiDuanTangJinBuLiang",
-                  "name": "外短烫金不良",
-                  "showType": "switch"
-                },
-                {
-                  "index": 408,
                   "isRecordToDB": false,
                   "id": "waiDuanPoSun",
                   "name": "外短破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 409,
+                  "index": 405,
                   "isRecordToDB": false,
-                  "id": "waiDuanZaHe",
-                  "name": "外短砸盒",
+                  "id": "waiDuanZangWu",
+                  "name": "外短脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 410,
+                  "index": 406,
                   "isRecordToDB": false,
-                  "id": "waiDuanChaoBian",
-                  "name": "外短超边",
+                  "id": "waiDuanCanJiao",
+                  "name": "外短残胶",
                   "showType": "switch"
                 },
                 {
-                  "index": 411,
+                  "index": 407,
                   "isRecordToDB": false,
-                  "id": "waiDuanBaoHuMoYiChang",
-                  "name": "外短保护膜异常",
+                  "id": "waiDuanZhuangJiao",
+                  "name": "外短撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 408,
+                  "isRecordToDB": false,
+                  "id": "waiDuanRuanBian",
+                  "name": "外短软边",
                   "showType": "switch"
                 }
               ]
@@ -682,50 +579,50 @@
                 {
                   "index": 452,
                   "isRecordToDB": false,
-                  "id": "A1AoTuDian",
-                  "name": "A面凹凸点",
+                  "id": "A1TuDian",
+                  "name": "A面凸点",
                   "showType": "switch"
                 },
                 {
                   "index": 453,
                   "isRecordToDB": false,
-                  "id": "A1YiSeDian",
-                  "name": "A面异色点",
+                  "id": "A1AoKeng",
+                  "name": "A面凹坑",
                   "showType": "switch"
                 },
                 {
                   "index": 454,
-                  "isRecordToDB": false,
-                  "id": "A1CanJiao",
-                  "name": "A面残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 455,
-                  "isRecordToDB": false,
-                  "id": "A1RuanBian",
-                  "name": "A面软边",
-                  "showType": "switch"
-                },
-                {
-                  "index": 456,
-                  "isRecordToDB": false,
-                  "id": "A1ZhuangJiao",
-                  "name": "A面撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 457,
                   "isRecordToDB": false,
                   "id": "A1PoSun",
                   "name": "A面破损",
                   "showType": "switch"
                 },
                 {
+                  "index": 455,
+                  "isRecordToDB": false,
+                  "id": "A1ZangWu",
+                  "name": "A面脏污",
+                  "showType": "switch"
+                },
+                {
+                  "index": 456,
+                  "isRecordToDB": false,
+                  "id": "A1CanJiao",
+                  "name": "A面残胶",
+                  "showType": "switch"
+                },
+                {
+                  "index": 457,
+                  "isRecordToDB": false,
+                  "id": "A1ZhuangJiao",
+                  "name": "A面撞角",
+                  "showType": "switch"
+                },
+                {
                   "index": 458,
                   "isRecordToDB": false,
-                  "id": "A1BaoHuMoYiChang",
-                  "name": "A面保护膜异常",
+                  "id": "A1RuanBian",
+                  "name": "A面软边",
                   "showType": "switch"
                 }
               ]
@@ -740,77 +637,35 @@
                   "index": 500,
                   "isRecordToDB": false,
                   "id": "changLengBianHunLei",
-                  "name": "长棱边混类",
+                  "name": "棱边棱角混类",
                   "showType": "switch"
                 },
                 {
                   "index": 501,
-                  "isRecordToDB": false,
-                  "id": "changLengBianAoKeng",
-                  "name": "长棱边凹坑",
-                  "showType": "switch"
-                },
-                {
-                  "index": 502,
-                  "isRecordToDB": false,
-                  "id": "changLengBianBoLangBian",
-                  "name": "长棱边波浪边",
-                  "showType": "switch"
-                },
-                {
-                  "index": 503,
-                  "isRecordToDB": false,
-                  "id": "changLengBianYiSeDian",
-                  "name": "长棱边异色点",
-                  "showType": "switch"
-                },
-                {
-                  "index": 504,
-                  "isRecordToDB": false,
-                  "id": "changLengBianCanJiao",
-                  "name": "长棱边残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 505,
-                  "isRecordToDB": false,
-                  "id": "changLengBianPoSun",
-                  "name": "长棱边破损",
-                  "showType": "switch"
-                },
-                {
-                  "index": 506,
-                  "isRecordToDB": false,
-                  "id": "changLengBianBaoHuMoYiChang",
-                  "name": "长棱边保护膜异常",
-                  "showType": "switch"
-                },
-                {
-                  "index": 507,
-                  "isRecordToDB": false,
-                  "id": "lengJiaoBaoJiao",
-                  "name": "棱角爆角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 508,
-                  "isRecordToDB": false,
-                  "id": "lengJiaoZhuangJiao",
-                  "name": "棱角撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 509,
                   "isRecordToDB": false,
                   "id": "lengJiaoLouHui",
                   "name": "棱角漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 510,
+                  "index": 502,
                   "isRecordToDB": false,
                   "id": "lengJiaoDaBian",
                   "name": "棱角搭边",
+                  "showType": "switch"
+                },
+                {
+                  "index": 503,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoZhuangJiao",
+                  "name": "棱角撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 504,
+                  "isRecordToDB": false,
+                  "id": "changLengBianAoKeng",
+                  "name": "棱边凹坑",
                   "showType": "switch"
                 }
               ]
@@ -845,71 +700,50 @@
                 {
                   "index": 552,
                   "isRecordToDB": false,
-                  "id": "waiDuanAoTuDian",
-                  "name": "外短凹凸点",
+                  "id": "waiDuanTuDian",
+                  "name": "外短凸点",
                   "showType": "switch"
                 },
                 {
                   "index": 553,
                   "isRecordToDB": false,
-                  "id": "waiDuanYiSeDian",
-                  "name": "外短异色点",
+                  "id": "waiDuanAoKeng",
+                  "name": "外短凹坑",
                   "showType": "switch"
                 },
                 {
                   "index": 554,
-                  "isRecordToDB": false,
-                  "id": "waiDuanCanJiao",
-                  "name": "外短残胶",
-                  "showType": "switch"
-                },
-                {
-                  "index": 555,
-                  "isRecordToDB": false,
-                  "id": "waiDuanDaZhou",
-                  "name": "外短打皱",
-                  "showType": "switch"
-                },
-                {
-                  "index": 556,
-                  "isRecordToDB": false,
-                  "id": "waiDuanZhuangJiao",
-                  "name": "外短撞角",
-                  "showType": "switch"
-                },
-                {
-                  "index": 557,
-                  "isRecordToDB": false,
-                  "id": "waiDuanTangJinBuLiang",
-                  "name": "外短烫金不良",
-                  "showType": "switch"
-                },
-                {
-                  "index": 558,
                   "isRecordToDB": false,
                   "id": "waiDuanPoSun",
                   "name": "外短破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 559,
+                  "index": 555,
                   "isRecordToDB": false,
-                  "id": "waiDuanZaHe",
-                  "name": "外短砸盒",
+                  "id": "waiDuanZangWu",
+                  "name": "外短脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 560,
+                  "index": 556,
                   "isRecordToDB": false,
-                  "id": "waiDuanChaoBian",
-                  "name": "外短超边",
+                  "id": "waiDuanCanJiao",
+                  "name": "外短残胶",
                   "showType": "switch"
                 },
                 {
-                  "index": 561,
+                  "index": 557,
                   "isRecordToDB": false,
-                  "id": "waiDuanBaoHuMoYiChang",
-                  "name": "外短保护膜异常",
+                  "id": "waiDuanZhuangJiao",
+                  "name": "外短撞角",
+                  "showType": "switch"
+                },
+                {
+                  "index": 558,
+                  "isRecordToDB": false,
+                  "id": "waiDuanRuanBian",
+                  "name": "外短软边",
                   "showType": "switch"
                 }
               ]
@@ -951,8 +785,8 @@
             "defect26": "纸圈破损",
             "defect27": "产品越界",
             "defect28": "棱角漏灰",
-            "defect29": "预留",
-            "defect30": "预留",
+            "defect29": "A面混类",
+            "defect30": "A面凸点",
             "workStation1": "第1个工位",
             "workStation2": "第2个工位",
             "workStation3": "第3个工位",
@@ -974,17 +808,37 @@
             "defect37": "A面破损",
             "defect38": "A面保护膜异常",
             "defect39": "面纸混料",
-            "defect40": "长棱边凹坑",
+            "defect40": "棱边凹坑",
             "defect41": "长棱边波浪边",
             "defect42": "长棱边异色点",
             "defect43": "长棱边残胶",
             "defect44": "长棱边破损",
             "defect45": "长棱边保护膜异常",
             "defect46": "外短保护膜异常",
-            "defect47": "预留 47",
-            "defect48": "预留 48",
-            "defect49": "预留 49",
-            "defect50": "预留 50"
+            "defect47": "A面凹坑",
+            "defect48": "A面脏污",
+            "defect49": "棱边棱角混类",
+            "defect50": "外短混类",
+            "defect51": "外短凸点",
+            "defect52": "外短凹坑",
+            "defect53": "外短脏污",
+            "defect54": "外短软边",
+            "defect55": "预留 55",
+            "defect56": "预留 56",
+            "defect57": "预留 57",
+            "defect58": "预留 58",
+            "defect59": "预留 59",
+            "defect60": "预留 60",
+            "defect61": "预留 61",
+            "defect62": "预留 62",
+            "defect63": "预留 63",
+            "defect64": "预留 64",
+            "defect65": "预留 65",
+            "defect66": "预留 66",
+            "defect67": "预留 67",
+            "defect68": "预留 68",
+            "defect69": "预留 69",
+            "defect70": "预留 70"
           }
         },
         "operation": {
@@ -1030,8 +884,8 @@
             "defect26": "Reserved 26",
             "defect27": "Product out of bounds",
             "defect28": "Corner exposed greyboard",
-            "defect29": "Reserved 29",
-            "defect30": "Reserved 30",
+            "defect29": "A face mixed class",
+            "defect30": "A face bump",
             "defect31": "A face scratch",
             "defect32": "A face dent or bump",
             "defect33": "A face discoloration",
@@ -1041,17 +895,37 @@
             "defect37": "A face damage",
             "defect38": "A face protective film defect",
             "defect39": "Mixed face paper",
-            "defect40": "Long edge indentation",
+            "defect40": "Edge dent",
             "defect41": "Long edge wavy edge",
             "defect42": "Long edge discoloration",
             "defect43": "Long edge adhesive residue",
             "defect44": "Long edge damage",
             "defect45": "Long edge protective film defect",
             "defect46": "Outer short side protective film defect",
-            "defect47": "Reserved 47",
-            "defect48": "Reserved 48",
-            "defect49": "Reserved 49",
-            "defect50": "Reserved 50"
+            "defect47": "A face dent",
+            "defect48": "A face stain",
+            "defect49": "Edge and corner mixed class",
+            "defect50": "Outer short side mixed class",
+            "defect51": "Outer short side bump",
+            "defect52": "Outer short side dent",
+            "defect53": "Outer short side stain",
+            "defect54": "Outer short side soft edge",
+            "defect55": "Reserved 55",
+            "defect56": "Reserved 56",
+            "defect57": "Reserved 57",
+            "defect58": "Reserved 58",
+            "defect59": "Reserved 59",
+            "defect60": "Reserved 60",
+            "defect61": "Reserved 61",
+            "defect62": "Reserved 62",
+            "defect63": "Reserved 63",
+            "defect64": "Reserved 64",
+            "defect65": "Reserved 65",
+            "defect66": "Reserved 66",
+            "defect67": "Reserved 67",
+            "defect68": "Reserved 68",
+            "defect69": "Reserved 69",
+            "defect70": "Reserved 70"
           }
         },
         "operation": {
@@ -1145,7 +1019,9 @@
     "版": "B",
     "面": "M",
     "纸": "Z",
-    "料": "L"
+    "料": "L",
+    "污": "W",
+    "脏": "Z"
   },
   "SAVE_IMAGE_PATH": "/media/seeking/Data/",
   "IS_NEED_SAVE_SOURCE_IMAGE_IN_APP": false,
@@ -1440,8 +1316,8 @@
     "QR_BINARY_THRESHOLD": 130,
     "QR_AREA_THRESHOLD": 10000,
     "IS_ENABLE_A_PHOTOMETRIC_STEREO": 0,
-    "IS_ENABLE_A_COLOR_SPOT_CV": 0,
     "IS_ENABLE_TRADITIONAL_DETECTION": 0,
+    "IS_ENABLE_COLOR_SPOT_DETECTION": 0,
     "IS_INIT_MODELS_IN_EMPTY_RUN_MODE": 1
   },
   "PRIVATED_ALGORITHM_VECTOR_FLOAT_PARAMS_CONFIG": {
@@ -1456,11 +1332,11 @@
     "SEGFORMER_TILE_OVERLAP": [30, 30, 30, 30, 30, 30],
     "NUM_CATEGORY": [
       9,
-      11,
-      12,
+      5,
       9,
-      11,
-      12
+      9,
+      5,
+      9
     ],
     "ROI_OFFSET_X": [
       -1,
@@ -1547,12 +1423,12 @@
     "TIAOXINGMA_IMAGE_PATH": "./template/tiangai/2.png",
     "LOGO_IMAGE_PATH": "./template/tiangai/3.png",
     "A_PHOTOMETRIC_STEREO_RESULT_TYPE": "none",
-    "MODEL_PATH_LOGIC0": "./models/tiangai/A1_segformer.engine",
-    "MODEL_PATH_LOGIC1": "./models/tiangai/lengbian_segformer.engine",
-    "MODEL_PATH_LOGIC2": "./models/tiangai/waiduan_segformer.engine",
-    "MODEL_PATH_LOGIC3": "./models/tiangai/A1_segformer.engine",
-    "MODEL_PATH_LOGIC4": "./models/tiangai/lengbian_segformer.engine",
-    "MODEL_PATH_LOGIC5": "./models/tiangai/waiduan_segformer.engine",
+    "MODEL_PATH_LOGIC0": "./models/tiangai/A1.engine",
+    "MODEL_PATH_LOGIC1": "./models/tiangai/lengbian.engine",
+    "MODEL_PATH_LOGIC2": "./models/tiangai/waiduan.engine",
+    "MODEL_PATH_LOGIC3": "./models/tiangai/A1.engine",
+    "MODEL_PATH_LOGIC4": "./models/tiangai/lengbian.engine",
+    "MODEL_PATH_LOGIC5": "./models/tiangai/waiduan.engine",
     "LOGO_IMAGE_PATH_CAM1": "./template/tiangai/3.png",
     "LOGO_IMAGE_PATH_CAM2": "./template/tiangai/3.png",
     "COLOR_SPOT_CONFIG_ROOT": "/opt/config/color_spot"

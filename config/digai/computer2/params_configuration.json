@@ -18,37 +18,31 @@
             "parms_item2": {
                 "A1HunLei": "0",
                 "A1MianHuaShang": "1",
-                "A1AoTuDian": "1",
-                "A1YiSeDian": "1",
-                "A1CanJiao": "1",
-                "A1RuanBian": "1",
-                "A1ZhuangJiao": "1",
+                "A1TuDian": "1",
+                "A1AoKeng": "1",
                 "A1PoSun": "1",
-                "A1BaoHuMoYiChang": "1"
+                "A1ZangWu": "1",
+                "A1CanJiao": "1",
+                "A1ZhuangJiao": "1",
+                "A1RuanBian": "1"
             },
             "parms_item1_logic1": {
                 "changLengBianHunLei": "1",
-                "changLengBianAoKeng": "1",
-                "changLengBianBoLangBian": "1",
-                "changLengBianYiSeDian": "1",
-                "changLengBianCanJiao": "1",
-                "changLengBianPoSun": "1",
-                "lengJiaoBaoJiao": "1",
-                "lengJiaoZhuangJiao": "1",
                 "lengJiaoLouHui": "1",
-                "lengJiaoDaBian": "1"
+                "lengJiaoDaBian": "1",
+                "lengJiaoZhuangJiao": "1",
+                "changLengBianAoKeng": "1"
             },
             "parms_item1_logic2": {
                 "waiDuanHunLei": "1",
                 "waiDuanHuaShang": "1",
-                "waiDuanAoTuDian": "1",
-                "waiDuanYiSeDian": "1",
-                "waiDuanCanJiao": "1",
-                "waiDuanRuanBian": "1",
-                "waiDuanZhuangJiao": "1",
+                "waiDuanTuDian": "1",
+                "waiDuanAoKeng": "1",
                 "waiDuanPoSun": "1",
-                "waiDuanZaHe": "1",
-                "waiDuanChaoBian": "0"
+                "waiDuanZangWu": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanRuanBian": "1"
             }
         }
     },
@@ -57,37 +51,31 @@
             "parms_item2": {
                 "A1HunLei": "0",
                 "A1MianHuaShang": "1",
-                "A1AoTuDian": "1",
-                "A1YiSeDian": "1",
-                "A1CanJiao": "1",
-                "A1RuanBian": "1",
-                "A1ZhuangJiao": "1",
+                "A1TuDian": "1",
+                "A1AoKeng": "1",
                 "A1PoSun": "1",
-                "A1BaoHuMoYiChang": "1"
+                "A1ZangWu": "1",
+                "A1CanJiao": "1",
+                "A1ZhuangJiao": "1",
+                "A1RuanBian": "1"
             },
             "parms_item1_logic4": {
                 "changLengBianHunLei": "1",
-                "changLengBianAoKeng": "1",
-                "changLengBianBoLangBian": "1",
-                "changLengBianYiSeDian": "1",
-                "changLengBianCanJiao": "1",
-                "changLengBianPoSun": "1",
-                "lengJiaoBaoJiao": "1",
-                "lengJiaoZhuangJiao": "1",
                 "lengJiaoLouHui": "1",
-                "lengJiaoDaBian": "1"
+                "lengJiaoDaBian": "1",
+                "lengJiaoZhuangJiao": "1",
+                "changLengBianAoKeng": "1"
             },
             "parms_item1_logic5": {
                 "waiDuanHunLei": "1",
                 "waiDuanHuaShang": "1",
-                "waiDuanAoTuDian": "1",
-                "waiDuanYiSeDian": "1",
-                "waiDuanCanJiao": "1",
-                "waiDuanRuanBian": "1",
-                "waiDuanZhuangJiao": "1",
+                "waiDuanTuDian": "1",
+                "waiDuanAoKeng": "1",
                 "waiDuanPoSun": "1",
-                "waiDuanZaHe": "1",
-                "waiDuanChaoBian": "0"
+                "waiDuanZangWu": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanRuanBian": "1"
             }
         }
     }

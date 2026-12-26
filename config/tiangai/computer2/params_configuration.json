@@ -18,40 +18,31 @@
             "parms_item2": {
                 "A1HunLei": "1",
                 "A1HuaShang": "0",
-                "A1AoTuDian": "0",
-                "A1YiSeDian": "1",
-                "A1CanJiao": "1",
-                "A1RuanBian": "0",
-                "A1ZhuangJiao": "0",
+                "A1TuDian": "1",
+                "A1AoKeng": "1",
                 "A1PoSun": "1",
-                "A1BaoHuMoYiChang": "0"
+                "A1ZangWu": "1",
+                "A1CanJiao": "1",
+                "A1ZhuangJiao": "0",
+                "A1RuanBian": "0"
             },
             "parms_item1_logic1": {
                 "changLengBianHunLei": "1",
-                "changLengBianAoKeng": "1",
-                "changLengBianBoLangBian": "1",
-                "changLengBianYiSeDian": "1",
-                "changLengBianCanJiao": "1",
-                "changLengBianPoSun": "1",
-                "changLengBianBaoHuMoYiChang": "0",
-                "lengJiaoBaoJiao": "1",
-                "lengJiaoZhuangJiao": "1",
                 "lengJiaoLouHui": "1",
-                "lengJiaoDaBian": "1"
+                "lengJiaoDaBian": "1",
+                "lengJiaoZhuangJiao": "1",
+                "changLengBianAoKeng": "1"
             },
             "parms_item2_logic2": {
                 "waiDuanHunLei": "1",
                 "waiDuanHuaShang": "1",
-                "waiDuanAoTuDian": "1",
-                "waiDuanYiSeDian": "1",
-                "waiDuanCanJiao": "1",
-                "waiDuanDaZhou": "1",
-                "waiDuanZhuangJiao": "1",
-                "waiDuanTangJinBuLiang": "0",
+                "waiDuanTuDian": "1",
+                "waiDuanAoKeng": "1",
                 "waiDuanPoSun": "1",
-                "waiDuanZaHe": "1",
-                "waiDuanChaoBian": "0",
-                "waiDuanBaoHuMoYiChang": "1"
+                "waiDuanZangWu": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanRuanBian": "1"
             }
         }
     },
@@ -60,40 +51,31 @@
             "parms_item2": {
                 "A1HunLei": "1",
                 "A1HuaShang": "0",
-                "A1AoTuDian": "0",
-                "A1YiSeDian": "1",
-                "A1CanJiao": "1",
-                "A1RuanBian": "0",
-                "A1ZhuangJiao": "0",
+                "A1TuDian": "1",
+                "A1AoKeng": "1",
                 "A1PoSun": "1",
-                "A1BaoHuMoYiChang": "0"
+                "A1ZangWu": "1",
+                "A1CanJiao": "1",
+                "A1ZhuangJiao": "0",
+                "A1RuanBian": "0"
             },
             "parms_item1_logic4": {
                 "changLengBianHunLei": "1",
-                "changLengBianAoKeng": "1",
-                "changLengBianBoLangBian": "1",
-                "changLengBianYiSeDian": "1",
-                "changLengBianCanJiao": "1",
-                "changLengBianPoSun": "1",
-                "changLengBianBaoHuMoYiChang": "0",
-                "lengJiaoBaoJiao": "1",
-                "lengJiaoZhuangJiao": "1",
                 "lengJiaoLouHui": "1",
-                "lengJiaoDaBian": "1"
+                "lengJiaoDaBian": "1",
+                "lengJiaoZhuangJiao": "1",
+                "changLengBianAoKeng": "1"
             },
             "parms_item2_logic5": {
                 "waiDuanHunLei": "1",
                 "waiDuanHuaShang": "1",
-                "waiDuanAoTuDian": "1",
-                "waiDuanYiSeDian": "1",
-                "waiDuanCanJiao": "1",
-                "waiDuanDaZhou": "1",
-                "waiDuanZhuangJiao": "1",
-                "waiDuanTangJinBuLiang": "0",
+                "waiDuanTuDian": "1",
+                "waiDuanAoKeng": "1",
                 "waiDuanPoSun": "1",
-                "waiDuanZaHe": "1",
-                "waiDuanChaoBian": "0",
-                "waiDuanBaoHuMoYiChang": "1"
+                "waiDuanZangWu": "1",
+                "waiDuanCanJiao": "1",
+                "waiDuanZhuangJiao": "1",
+                "waiDuanRuanBian": "1"
             }
         }
     }

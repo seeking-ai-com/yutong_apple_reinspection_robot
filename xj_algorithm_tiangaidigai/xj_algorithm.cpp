@@ -17,6 +17,10 @@
 #include <exception>
 #include <fstream>
 #include <boost/optional.hpp>
+#include <boost/spirit/include/qi.hpp>
+#include <boost/fusion/include/std_pair.hpp>
+#include <iterator>
+#include <locale>
 
 using namespace cv;
 using namespace std;
@@ -57,7 +61,8 @@ enum DefectType:int
     defect27     =       28,
     defect28     =       29,
     defect29     =       30,
-    defect30     =       31
+    defect30     =       31,
+    defect99     =       100      // 传统算法先全部统计到这
 
 };
 
@@ -99,9 +104,92 @@ std::vector<cv::Rect> SegformerTiles(cv::Size image_size, cv::Size tile_size, in
     return tiles;
 }
 
-constexpr int kAColorSpotResult = 6;
-constexpr int kInnerColorSpotResult = 5;
-constexpr int kInnerTrayGapResult = 11;  // 内托间隙在逻辑面类别表中的局部编号。
+/**
+ * @brief 读取模型 JSON 中的阈值。缺项及 null 保持默认阈值。
+ * @param path 模型同名 JSON 路径。
+ * @param thresholds 输出以绑定名为键的显式阈值。
+ * @return 文件可读且阈值格式正确时返回 true。
+ */
+bool ReadSegformerThresholds(const std::filesystem::path& path,
+                             std::map<std::string, float>& thresholds)
+{
+    namespace qi = boost::spirit::qi;
+    using Iterator = std::string::const_iterator;
+    using Range = boost::iterator_range<Iterator>;
+    using Fields = std::vector<std::pair<Range, Range>>;
+    using Skipper = boost::spirit::ascii::space_type;
+
+    std::ifstream file(path);
+    if (!file)
+    {
+        return false;
+    }
+    const std::string json{std::istreambuf_iterator<char>(file), {}};
+    if (file.bad())
+    {
+        return false;
+    }
+
+    qi::rule<Iterator, Skipper> quoted, number, value;
+    qi::rule<Iterator, Fields(), Skipper> fields;
+    quoted = qi::lexeme['"' >> *(('\\' >> (qi::char_(R"("\/bfnrt)") |
+        ('u' >> qi::repeat(4)[qi::xdigit]))) |
+        (qi::char_ - '"' - '\\' - qi::char_('\0', '\x1f'))) >> '"'];
+    number = qi::lexeme[-qi::lit('-') >> (qi::lit('0') | (qi::char_('1', '9') >> *qi::digit)) >>
+        -('.' >> +qi::digit) >> -(qi::char_("eE") >> -qi::char_("+-") >> +qi::digit)];
+    value = quoted | number | qi::lit("null") | qi::lit("true") | qi::lit("false") |
+        ('{' >> -((quoted >> ':' >> value) % ',') >> '}') | ('[' >> -(value % ',') >> ']');
+    fields = '{' >> -((qi::raw[quoted] >> ':' >> qi::raw[value]) % ',') >> '}';
+
+    Fields root;
+    auto it = json.begin();
+    if (!qi::phrase_parse(it, json.end(), fields, boost::spirit::ascii::space, root) ||
+        it != json.end())
+    {
+        return false;
+    }
+    bool found_thresholds = false;
+    for (const auto& [key, body] : root)
+    {
+        if (std::string(key.begin(), key.end()) != "\"thresholds\"")
+        {
+            continue;
+        }
+        auto member = body.begin();
+        Fields entries;
+        if (found_thresholds ||
+            !qi::phrase_parse(member, body.end(), fields, boost::spirit::ascii::space, entries) ||
+            member != body.end())
+        {
+            return false;
+        }
+        found_thresholds = true;
+        std::set<std::string> seen;
+        for (const auto& [name, raw] : entries)
+        {
+            const std::string binding(name.begin() + 1, name.end() - 1);
+            if (!seen.insert(binding).second)
+            {
+                return false;
+            }
+            const std::string data(raw.begin(), raw.end());
+            if (data == "null")
+            {
+                continue;
+            }
+            std::istringstream stream(data);
+            stream.imbue(std::locale::classic());
+            float threshold = 0.0f;
+            if (!(stream >> threshold) || !stream.eof() || !std::isfinite(threshold) ||
+                threshold <= 0.0f || threshold > 1.0f)
+            {
+                return false;
+            }
+            thresholds.emplace(binding, threshold);
+        }
+    }
+    return true;
+}
 }
 
 
@@ -158,7 +246,10 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
         return false;
     }
 
-    if(!reloadColorSpotDetectors())
+    const auto color_spot = m_stParamsB.fParams.find("IS_ENABLE_COLOR_SPOT_DETECTION");
+    m_colorSpotDetectors.clear();
+    if (color_spot != m_stParamsB.fParams.end() && color_spot->second > 0 &&
+        !reloadColorSpotDetectors())
     {
         return false;
     }
@@ -319,35 +410,24 @@ std::string XJAlgorithm::resolveColorSpotConfigPath(const std::string& fileName)
 
 bool XJAlgorithm::reloadColorSpotDetectors()
 {
-    string enableKey;
     vector<pair<int, string>> configFiles;
     const string& ipu = m_stParamsB.strParams.at("IPU");
 
     if(ipu == "TIAN2" && isSurfaceCamera("A"))
     {
-        enableKey = "IS_ENABLE_A_COLOR_SPOT_CV";
         configFiles.emplace_back(0, "tiangai_a.yml");
     }
     else if(ipu == "TIAN1" && isSurfaceCamera("NEITUO"))
     {
-        enableKey = "IS_ENABLE_PINGKA_COLOR_SPOT_CV";
         configFiles.emplace_back((int)CaptureImageTimes::FIRST_TIMES, "tiangai_pingka_1.yml");
         configFiles.emplace_back((int)CaptureImageTimes::SECOND_TIMES, "tiangai_pingka_2.yml");
     }
     else if(ipu == "DI1" && isSurfaceCamera("NEITUO"))
     {
-        enableKey = "IS_ENABLE_NEITUO_COLOR_SPOT_CV";
         configFiles.emplace_back((int)CaptureImageTimes::FIRST_TIMES, "digai_neituo_1.yml");
         configFiles.emplace_back((int)CaptureImageTimes::SECOND_TIMES, "digai_neituo_2.yml");
     }
     else
-    {
-        m_colorSpotDetectors.clear();
-        return true;
-    }
-
-    const auto enable = m_stParamsB.fParams.find(enableKey);
-    if(enable == m_stParamsB.fParams.end() || enable->second <= 0.0f)
     {
         m_colorSpotDetectors.clear();
         return true;
@@ -447,59 +527,38 @@ bool XJAlgorithm::loadLogicEngine(const int logicId, const std::string& path)
         return false;
     }
 
-    // 每行按绑定名声明旧类别索引及阈值。-1 用于占位头。
-    std::filesystem::path table_path(path);
-    table_path.replace_extension(".heads");
-    std::ifstream table(table_path);
-    if (!table)
+    std::filesystem::path config_path(path);
+    config_path.replace_extension(".json");
+    std::map<std::string, float> thresholds;
+    if (!ReadSegformerThresholds(config_path, thresholds))
     {
-        LogERROR << "Algo missing SegFormer head mapping: " << table_path.string();
+        LogERROR << "Algo invalid or missing SegFormer model config: " << config_path.string();
         return false;
-    }
-    std::map<std::string, SegformerHead> mappings;
-    std::set<int> mapped_classes;
-    std::string line;
-    while (std::getline(table, line))
-    {
-        std::istringstream row(line);
-        std::string binding;
-        if (!(row >> binding) || binding.front() == '#')
-        {
-            continue;
-        }
-        SegformerHead head{};
-        std::string extra;
-        if (!(row >> head.class_index >> head.threshold) || (row >> extra) ||
-            head.class_index < -1 || head.class_index >= category_count ||
-            !std::isfinite(head.threshold) || head.threshold <= 0.0f ||
-            head.threshold > 1.0f ||
-            (head.class_index >= 0 && !mapped_classes.insert(head.class_index).second) ||
-            !mappings.emplace(binding, head).second)
-        {
-            LogERROR << "Algo invalid SegFormer mapping for " << binding << " in "
-                     << table_path.string();
-            return false;
-        }
     }
 
+    constexpr float kDefaultThreshold = 0.5f;
     const auto& names = engine->OutputNames();
-    if (!table.eof() || mappings.size() != names.size() || mapped_classes.size() != category_count)
+    const int classes = static_cast<int>(category_count);
+    std::vector<SegformerHead> heads(names.size(), SegformerHead{-1, kDefaultThreshold});
+    for (int label = 1; label <= classes; ++label)
     {
-        LogERROR << "Algo incomplete SegFormer head mapping: " << table_path.string()
-                 << ", mapped classes " << mapped_classes.size() << "/" << category_count
-                 << ", mapped bindings " << mappings.size() << "/" << names.size();
-        return false;
-    }
-    std::vector<SegformerHead> heads;
-    for (const auto& name : names)
-    {
-        const auto match = mappings.find(name);
-        if (match == mappings.end())
+        const std::string binding = "prob_layer" + std::to_string(label);
+        const auto output = std::find(names.begin(), names.end(), binding);
+        if (output == names.end())
         {
-            LogERROR << "Algo missing SegFormer binding " << name << " in " << table_path.string();
+            LogERROR << "Algo missing SegFormer binding " << binding << " in " << path;
             return false;
         }
-        heads.push_back(match->second);
+        const auto threshold = thresholds.find(binding);
+        heads.at(std::distance(names.begin(), output)) =
+            {label - 1, threshold == thresholds.end() ? kDefaultThreshold : threshold->second};
+    }
+    const auto background = std::find(names.begin(), names.end(), "prob_layer0");
+    const auto expected_count = static_cast<std::size_t>(classes) + (background != names.end());
+    if (names.size() != expected_count)
+    {
+        LogERROR << "Algo unexpected SegFormer output binding in " << path;
+        return false;
     }
     return m_logicInferEngines.emplace(
         logicId, LogicModel{std::move(engine), std::move(heads), static_cast<int>(overlap)}).second;
@@ -630,7 +689,7 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
             !detectLogo(roiImage, roiRect, processedImage, nCaptureTimes) ||
             !detectWuTiaoXingMa(roiImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = 15;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
             m_defectInformations.push_back(defectInfor);
@@ -639,7 +698,7 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         //step2-2:混料
         if(!detectNeiDuanHunliao(srcImage, processedImage))
         {
-            result = 13;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
             vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(productCount), to_string(result), "0", "0", to_string(image.cols), to_string(image.rows), to_string(image.cols*image.rows)};
             m_defectInformations.push_back(defectInfor);
@@ -648,7 +707,7 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         //step2-3:内托间隙
         if(!detectNeituoGap(srcImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = kInnerTrayGapResult;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
         }
 
@@ -656,19 +715,19 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         //step2-5:平卡异常
         if(!detectPingKaYiChang(roiImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = 8;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
         }
         //step2-6:天盖保护膜耳朵
         if(!detectTianGaiErDuo(roiImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = 14;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
         }
         //step2-8:地盖保护膜耳朵
         if(!detectDiGaiErDuo(srcImage, roiRect, processedImage, nCaptureTimes))
         {
-            result = 13;
+            result = DefectType::defect99;
             LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId << "]"
                      << (m_nCaptureTimes > 0 ? " Cap" + std::to_string(m_nCaptureTimes) : std::string())
                      << " protective film ear failed!";
@@ -677,7 +736,7 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         //step2-9:内长内托/平卡嵌入深度
         if(!detectDiGaiNeiChangHeight(srcImage, exactRoiRect, processedImage, nCaptureTimes))
         {
-            result = 13;
+            result = DefectType::defect99;
             defectResult.at(0).emplace_back(result);
         }
 
@@ -703,7 +762,7 @@ vector<vector<int>> XJAlgorithm::detectAnalyze(const Mat &image, Mat &processedI
         defectResult.at(0).emplace_back(result);
     }
  
-    if(defectResult.at(0).empty())
+    if (defectResult.at(0).empty() && !m_colorSpotDetectors.empty())
     {
         if(!detectColorSpot(image, defectResult.at(0), processedImage))
         {
@@ -1090,17 +1149,12 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
 bool XJAlgorithm::detectColorSpot(const Mat &image, vector<int> &defectResult, Mat &processedImage)
 {
     int detectorKey = 0;
-    int defectType = 0;
+    constexpr int defectType = DefectType::defect99;
     string surfaceName;
     const string& ipu = m_stParamsB.strParams.at("IPU");
 
     if(ipu == "TIAN2" && isSurfaceCamera("A"))
     {
-        if(isDisableDet(3.0f))
-        {
-            return true;
-        }
-        defectType = kAColorSpotResult;
         surfaceName = "tiangai A";
     }
     else if((ipu == "TIAN1" || ipu == "DI1") && isSurfaceCamera("NEITUO"))
@@ -1111,7 +1165,6 @@ bool XJAlgorithm::detectColorSpot(const Mat &image, vector<int> &defectResult, M
             return true;
         }
         detectorKey = m_nCaptureTimes;
-        defectType = kInnerColorSpotResult;
         surfaceName = ipu == "TIAN1" ? "tiangai pingka" : "digai neituo";
     }
     else
@@ -1528,7 +1581,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                                      << " >= thr:" << leftSideGapWidth;
                             drawContours(processedImage(leftRoiRC), leftContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, leftRoiRC, Scalar(0, 0, 255), 5);
-                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(leftRoiRC.x), to_string(leftRoiRC.y), to_string(leftRoiRC.width), to_string(leftRoiRC.height), to_string(leftRoiRC.width*leftRoiRC.height)};
+                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(DefectType::defect99), to_string(leftRoiRC.x), to_string(leftRoiRC.y), to_string(leftRoiRC.width), to_string(leftRoiRC.height), to_string(leftRoiRC.width*leftRoiRC.height)};
                             m_defectInformations.push_back(defectInfor);
                         }
                     }
@@ -1579,7 +1632,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                                      << " >= thr:" << rightSideGapWidth;
                             drawContours(processedImage(rightRoiRC), rightContours, i, Scalar(0, 0, 255), 10);
                             rectangle(processedImage, rightRoiRC, Scalar(0, 0, 255), 5);
-                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(rightRoiRC.x), to_string(rightRoiRC.y), to_string(rightRoiRC.width), to_string(rightRoiRC.height), to_string(rightRoiRC.width*rightRoiRC.height)};
+                            vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(DefectType::defect99), to_string(rightRoiRC.x), to_string(rightRoiRC.y), to_string(rightRoiRC.width), to_string(rightRoiRC.height), to_string(rightRoiRC.width*rightRoiRC.height)};
                             m_defectInformations.push_back(defectInfor);
                         }
                         
@@ -1634,7 +1687,7 @@ bool XJAlgorithm::detectNeituoGap(const Mat& image, const Rect &roiRC, Mat &proc
                                  << " >= thr:" << gapWidth;
                         drawContours(processedImage(detRoiRC), contours, i, Scalar(0, 0, 255), 10);
                         rectangle(processedImage, detRoiRC, Scalar(0, 0, 255), 5);
-                        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(kInnerTrayGapResult), to_string(detRoiRC.x), to_string(detRoiRC.y), to_string(detRoiRC.width), to_string(detRoiRC.height), to_string(detRoiRC.width*detRoiRC.height)};
+                        vector<string> defectInfor = {m_stParamsB.strParams.at("IPU"), to_string(m_nCaptureTimes), to_string(m_stParamsA.boardId), to_string(m_productCount), std::to_string(DefectType::defect99), to_string(detRoiRC.x), to_string(detRoiRC.y), to_string(detRoiRC.width), to_string(detRoiRC.height), to_string(detRoiRC.width*detRoiRC.height)};
                         m_defectInformations.push_back(defectInfor);
                     }
                 }

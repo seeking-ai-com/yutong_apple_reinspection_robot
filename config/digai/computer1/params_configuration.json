@@ -52,13 +52,15 @@
         "parms_group1": {
             "parms_item2": {
                 "neiTuoHunLei": "1",
-                "neiTuoYinHen": "1",
-                "neiTuoYiSeDian": "1",
-                "neiTuoCanJiao": "1",
+                "lengJiaoLouHui": "1",
+                "lengJiaoDaBian": "1",
+                "lengJiaoZhuangJiao": "1",
+                "lengBianAoKeng": "1",
                 "neiTuoPoSun": "1",
+                "neiTuoHuaShang": "1",
                 "neiTuoDaZhou": "1",
-                "neiTuoZhouJiao": "1",
-                "neiTuoLaMao": "1"
+                "neiTuoZangWu": "1",
+                "neiTuoCanJiao": "1"
             }
         }
     },
@@ -67,14 +69,13 @@
             "parms_item2": {
                 "waiChangHunLei": "1",
                 "waiChangHuaShang": "1",
-                "waiChangAoTuDian": "1",
-                "waiChangYiSeDian": "1",
-                "waiChangCanJiao": "1",
-                "waiChangRuanBian": "1",
-                "waiChangZhuangJiao": "1",
+                "waiChangTuDian": "1",
+                "waiChangAoKeng": "1",
                 "waiChangPoSun": "1",
-                "waiChangZaHe": "1",
-                "waiChangChaoBian": "0"
+                "waiChangZangWu": "1",
+                "waiChangCanJiao": "1",
+                "waiChangZhuangJiao": "1",
+                "waiChangRuanBian": "1"
             }
         }
     },
@@ -83,14 +84,13 @@
             "parms_item2": {
                 "waiChangHunLei": "1",
                 "waiChangHuaShang": "1",
-                "waiChangAoTuDian": "1",
-                "waiChangYiSeDian": "1",
-                "waiChangCanJiao": "1",
-                "waiChangRuanBian": "1",
-                "waiChangZhuangJiao": "1",
+                "waiChangTuDian": "1",
+                "waiChangAoKeng": "1",
                 "waiChangPoSun": "1",
-                "waiChangZaHe": "1",
-                "waiChangChaoBian": "0"
+                "waiChangZangWu": "1",
+                "waiChangCanJiao": "1",
+                "waiChangZhuangJiao": "1",
+                "waiChangRuanBian": "1"
             }
         }
     },
@@ -98,15 +98,13 @@
         "parms_group1": {
             "parms_item2": {
                 "neiChangHunLei": "1",
-                "neiChangHuaShang": "1",
-                "neiChangAoTuDian": "1",
-                "neiChangYiSeDian": "1",
-                "neiChangCanJiao": "1",
-                "neiChangDaZhou": "1",
                 "neiChangPoSun": "1",
                 "neiChangLouHui": "1",
+                "neiChangZaHe": "1",
+                "neiChangDaZhou": "1",
                 "neiChangDaBian": "0",
-                "neiChangZaHe": "1"
+                "neiChangZangWu": "1",
+                "neiChangCanJiao": "1"
             }
         }
     },
@@ -114,15 +112,13 @@
         "parms_group1": {
             "parms_item2": {
                 "neiChangHunLei": "1",
-                "neiChangHuaShang": "1",
-                "neiChangAoTuDian": "1",
-                "neiChangYiSeDian": "1",
-                "neiChangCanJiao": "1",
-                "neiChangDaZhou": "1",
                 "neiChangPoSun": "1",
                 "neiChangLouHui": "1",
+                "neiChangZaHe": "1",
+                "neiChangDaZhou": "1",
                 "neiChangDaBian": "0",
-                "neiChangZaHe": "1"
+                "neiChangZangWu": "1",
+                "neiChangCanJiao": "1"
             }
         }
     },
@@ -130,15 +126,13 @@
         "parms_group1": {
             "parms_item2": {
                 "neiDuanHunLei": "1",
-                "neiDuanHuaShang": "1",
-                "neiDuanAoTuDian": "1",
-                "neiDuanYiSeDian": "1",
-                "neiDuanCanJiao": "1",
-                "neiDuanDaZhou": "1",
                 "neiDuanPoSun": "1",
                 "neiDuanLouHui": "1",
+                "neiDuanZaHe": "1",
+                "neiDuanDaZhou": "1",
                 "neiDuanDaBian": "1",
-                "neiDuanZaHe": "1"
+                "neiDuanZangWu": "1",
+                "neiDuanCanJiao": "1"
             }
         }
     },
@@ -146,15 +140,13 @@
         "parms_group1": {
             "parms_item2": {
                 "neiDuanHunLei": "1",
-                "neiDuanHuaShang": "1",
-                "neiDuanAoTuDian": "1",
-                "neiDuanYiSeDian": "1",
-                "neiDuanCanJiao": "1",
-                "neiDuanDaZhou": "1",
                 "neiDuanPoSun": "1",
                 "neiDuanLouHui": "1",
+                "neiDuanZaHe": "1",
+                "neiDuanDaZhou": "1",
                 "neiDuanDaBian": "1",
-                "neiDuanZaHe": "1"
+                "neiDuanZangWu": "1",
+                "neiDuanCanJiao": "1"
             }
         }
     }
