@@ -94,7 +94,6 @@ private:
     bool detectDiGaiErDuo(const cv::Mat &image, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool detectDiGaiNeiChangHeight(const cv::Mat &image, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
     bool checkBoundary(const cv::Mat &image, cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes);
-    bool isDisableDet(const float defectType);
     bool detectQR(const cv::Mat &image, std::string &resultQR);
     bool detectLengJiao(const cv::Mat &srcImage, const cv::Rect &roiRect, cv::Mat &targetImage, std::vector<int> &targetDefectResult, cv::Mat &processedImage, const int nCaptureTimes);
     int detectA1PhotometricStereo(const cv::Mat& image, const int nCaptureTimes, cv::Mat& outputImage);
@@ -126,7 +125,14 @@ private:
     std::unordered_map<int, LogicModel> m_logicInferEngines;  ///< 各逻辑面的引擎和输出映射。
     std::map<int, std::unique_ptr<color_spot::Detector>> m_colorSpotDetectors;
 
-    std::vector<float> m_vDisableDefectType;
+    struct ClassFilter
+    {
+        bool enabled;      ///< 当前类别是否参与检测。
+        int min_area;      ///< 连通域最少前景像素数，0 表示不筛选。
+        float min_length;  ///< 最小外接矩形对角线的长度下限，单位为像素。
+        int min_count;     ///< 同一帧该类达标连通域的最少数量。
+    };
+    std::vector<ClassFilter> m_class_filters;  ///< 当前逻辑工位按模型类别下标排列的筛选参数。
     std::vector<cv::Mat> m_vPhotometricStereoImages;
     std::vector<std::vector<std::string>> m_defectInformations;
 

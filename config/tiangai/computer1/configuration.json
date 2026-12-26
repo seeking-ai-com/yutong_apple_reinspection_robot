@@ -663,74 +663,314 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 300,
+                  "index": 1000,
                   "isRecordToDB": false,
                   "id": "pingKaHunLei",
                   "name": "平卡混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 301,
+                  "index": 1001,
+                  "isRecordToDB": false,
+                  "id": "pingKaHunLeiMinArea",
+                  "name": "平卡混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1002,
+                  "isRecordToDB": false,
+                  "id": "pingKaHunLeiMinLength",
+                  "name": "平卡混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1003,
+                  "isRecordToDB": false,
+                  "id": "pingKaHunLeiMinCount",
+                  "name": "平卡混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1010,
                   "isRecordToDB": false,
                   "id": "lengJiaoLouHui",
                   "name": "棱角漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 302,
+                  "index": 1011,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoLouHuiMinArea",
+                  "name": "棱角漏灰最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1012,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoLouHuiMinLength",
+                  "name": "棱角漏灰最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1013,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoLouHuiMinCount",
+                  "name": "棱角漏灰最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1020,
                   "isRecordToDB": false,
                   "id": "lengJiaoDaBian",
                   "name": "棱角搭边",
                   "showType": "switch"
                 },
                 {
-                  "index": 303,
+                  "index": 1021,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoDaBianMinArea",
+                  "name": "棱角搭边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1022,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoDaBianMinLength",
+                  "name": "棱角搭边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1023,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoDaBianMinCount",
+                  "name": "棱角搭边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1030,
                   "isRecordToDB": false,
                   "id": "lengJiaoZhuangJiao",
                   "name": "棱角撞角",
                   "showType": "switch"
                 },
                 {
-                  "index": 304,
+                  "index": 1031,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoZhuangJiaoMinArea",
+                  "name": "棱角撞角最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1032,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoZhuangJiaoMinLength",
+                  "name": "棱角撞角最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1033,
+                  "isRecordToDB": false,
+                  "id": "lengJiaoZhuangJiaoMinCount",
+                  "name": "棱角撞角最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1040,
                   "isRecordToDB": false,
                   "id": "lengBianAoKeng",
                   "name": "棱边凹坑",
                   "showType": "switch"
                 },
                 {
-                  "index": 305,
+                  "index": 1041,
+                  "isRecordToDB": false,
+                  "id": "lengBianAoKengMinArea",
+                  "name": "棱边凹坑最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1042,
+                  "isRecordToDB": false,
+                  "id": "lengBianAoKengMinLength",
+                  "name": "棱边凹坑最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1043,
+                  "isRecordToDB": false,
+                  "id": "lengBianAoKengMinCount",
+                  "name": "棱边凹坑最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1050,
                   "isRecordToDB": false,
                   "id": "pingKaPoSun",
                   "name": "平卡破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 306,
+                  "index": 1051,
+                  "isRecordToDB": false,
+                  "id": "pingKaPoSunMinArea",
+                  "name": "平卡破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1052,
+                  "isRecordToDB": false,
+                  "id": "pingKaPoSunMinLength",
+                  "name": "平卡破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1053,
+                  "isRecordToDB": false,
+                  "id": "pingKaPoSunMinCount",
+                  "name": "平卡破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1060,
                   "isRecordToDB": false,
                   "id": "pingKaHuaShang",
                   "name": "平卡划伤",
                   "showType": "switch"
                 },
                 {
-                  "index": 307,
+                  "index": 1061,
+                  "isRecordToDB": false,
+                  "id": "pingKaHuaShangMinArea",
+                  "name": "平卡划伤最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1062,
+                  "isRecordToDB": false,
+                  "id": "pingKaHuaShangMinLength",
+                  "name": "平卡划伤最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1063,
+                  "isRecordToDB": false,
+                  "id": "pingKaHuaShangMinCount",
+                  "name": "平卡划伤最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1070,
                   "isRecordToDB": false,
                   "id": "pingKaZheZhou",
                   "name": "平卡褶皱",
                   "showType": "switch"
                 },
                 {
-                  "index": 308,
+                  "index": 1071,
+                  "isRecordToDB": false,
+                  "id": "pingKaZheZhouMinArea",
+                  "name": "平卡褶皱最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1072,
+                  "isRecordToDB": false,
+                  "id": "pingKaZheZhouMinLength",
+                  "name": "平卡褶皱最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1073,
+                  "isRecordToDB": false,
+                  "id": "pingKaZheZhouMinCount",
+                  "name": "平卡褶皱最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1080,
                   "isRecordToDB": false,
                   "id": "pingKaZangWu",
                   "name": "平卡脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 309,
+                  "index": 1081,
+                  "isRecordToDB": false,
+                  "id": "pingKaZangWuMinArea",
+                  "name": "平卡脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1082,
+                  "isRecordToDB": false,
+                  "id": "pingKaZangWuMinLength",
+                  "name": "平卡脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1083,
+                  "isRecordToDB": false,
+                  "id": "pingKaZangWuMinCount",
+                  "name": "平卡脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1090,
                   "isRecordToDB": false,
                   "id": "pingKaCanJiao",
                   "name": "平卡残胶",
                   "showType": "switch"
+                },
+                {
+                  "index": 1091,
+                  "isRecordToDB": false,
+                  "id": "pingKaCanJiaoMinArea",
+                  "name": "平卡残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1092,
+                  "isRecordToDB": false,
+                  "id": "pingKaCanJiaoMinLength",
+                  "name": "平卡残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1093,
+                  "isRecordToDB": false,
+                  "id": "pingKaCanJiaoMinCount",
+                  "name": "平卡残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -793,67 +1033,283 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 350,
+                  "index": 1500,
                   "isRecordToDB": false,
                   "id": "waiChangHunLei",
                   "name": "外长混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 351,
+                  "index": 1501,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinArea",
+                  "name": "外长混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1502,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinLength",
+                  "name": "外长混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1503,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinCount",
+                  "name": "外长混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1510,
                   "isRecordToDB": false,
                   "id": "waiChangHuaShang",
                   "name": "外长划伤",
                   "showType": "switch"
                 },
                 {
-                  "index": 352,
+                  "index": 1511,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinArea",
+                  "name": "外长划伤最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1512,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinLength",
+                  "name": "外长划伤最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1513,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinCount",
+                  "name": "外长划伤最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1520,
                   "isRecordToDB": false,
                   "id": "waiChangTuDian",
                   "name": "外长凸点",
                   "showType": "switch"
                 },
                 {
-                  "index": 353,
+                  "index": 1521,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinArea",
+                  "name": "外长凸点最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1522,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinLength",
+                  "name": "外长凸点最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1523,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinCount",
+                  "name": "外长凸点最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1530,
                   "isRecordToDB": false,
                   "id": "waiChangAoKeng",
                   "name": "外长凹坑",
                   "showType": "switch"
                 },
                 {
-                  "index": 354,
+                  "index": 1531,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinArea",
+                  "name": "外长凹坑最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1532,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinLength",
+                  "name": "外长凹坑最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1533,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinCount",
+                  "name": "外长凹坑最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1540,
                   "isRecordToDB": false,
                   "id": "waiChangPoSun",
                   "name": "外长破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 355,
+                  "index": 1541,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinArea",
+                  "name": "外长破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1542,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinLength",
+                  "name": "外长破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1543,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinCount",
+                  "name": "外长破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1550,
                   "isRecordToDB": false,
                   "id": "waiChangZangWu",
                   "name": "外长脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 356,
+                  "index": 1551,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinArea",
+                  "name": "外长脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1552,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinLength",
+                  "name": "外长脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1553,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinCount",
+                  "name": "外长脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1560,
                   "isRecordToDB": false,
                   "id": "waiChangCanjiao",
                   "name": "外长残胶",
                   "showType": "switch"
                 },
                 {
-                  "index": 357,
+                  "index": 1561,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanjiaoMinArea",
+                  "name": "外长残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1562,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanjiaoMinLength",
+                  "name": "外长残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1563,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanjiaoMinCount",
+                  "name": "外长残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1570,
                   "isRecordToDB": false,
                   "id": "waiChangZhuangJiao",
                   "name": "外长撞角",
                   "showType": "switch"
                 },
                 {
-                  "index": 358,
+                  "index": 1571,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinArea",
+                  "name": "外长撞角最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1572,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinLength",
+                  "name": "外长撞角最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1573,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinCount",
+                  "name": "外长撞角最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1580,
                   "isRecordToDB": false,
                   "id": "waiChangRuanBian",
                   "name": "外长软边",
                   "showType": "switch"
+                },
+                {
+                  "index": 1581,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinArea",
+                  "name": "外长软边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 1582,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinLength",
+                  "name": "外长软边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 1583,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinCount",
+                  "name": "外长软边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -901,67 +1357,283 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 400,
+                  "index": 2000,
                   "isRecordToDB": false,
                   "id": "waiChangHunLei",
                   "name": "外长混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 401,
+                  "index": 2001,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinArea",
+                  "name": "外长混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2002,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinLength",
+                  "name": "外长混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2003,
+                  "isRecordToDB": false,
+                  "id": "waiChangHunLeiMinCount",
+                  "name": "外长混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2010,
                   "isRecordToDB": false,
                   "id": "waiChangHuaShang",
                   "name": "外长划伤",
                   "showType": "switch"
                 },
                 {
-                  "index": 402,
+                  "index": 2011,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinArea",
+                  "name": "外长划伤最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2012,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinLength",
+                  "name": "外长划伤最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2013,
+                  "isRecordToDB": false,
+                  "id": "waiChangHuaShangMinCount",
+                  "name": "外长划伤最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2020,
                   "isRecordToDB": false,
                   "id": "waiChangTuDian",
                   "name": "外长凸点",
                   "showType": "switch"
                 },
                 {
-                  "index": 403,
+                  "index": 2021,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinArea",
+                  "name": "外长凸点最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2022,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinLength",
+                  "name": "外长凸点最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2023,
+                  "isRecordToDB": false,
+                  "id": "waiChangTuDianMinCount",
+                  "name": "外长凸点最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2030,
                   "isRecordToDB": false,
                   "id": "waiChangAoKeng",
                   "name": "外长凹坑",
                   "showType": "switch"
                 },
                 {
-                  "index": 404,
+                  "index": 2031,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinArea",
+                  "name": "外长凹坑最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2032,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinLength",
+                  "name": "外长凹坑最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2033,
+                  "isRecordToDB": false,
+                  "id": "waiChangAoKengMinCount",
+                  "name": "外长凹坑最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2040,
                   "isRecordToDB": false,
                   "id": "waiChangPoSun",
                   "name": "外长破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 405,
+                  "index": 2041,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinArea",
+                  "name": "外长破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2042,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinLength",
+                  "name": "外长破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2043,
+                  "isRecordToDB": false,
+                  "id": "waiChangPoSunMinCount",
+                  "name": "外长破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2050,
                   "isRecordToDB": false,
                   "id": "waiChangZangWu",
                   "name": "外长脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 406,
+                  "index": 2051,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinArea",
+                  "name": "外长脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2052,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinLength",
+                  "name": "外长脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2053,
+                  "isRecordToDB": false,
+                  "id": "waiChangZangWuMinCount",
+                  "name": "外长脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2060,
                   "isRecordToDB": false,
                   "id": "waiChangCanJiao",
                   "name": "外长残胶",
                   "showType": "switch"
                 },
                 {
-                  "index": 407,
+                  "index": 2061,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanJiaoMinArea",
+                  "name": "外长残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2062,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanJiaoMinLength",
+                  "name": "外长残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2063,
+                  "isRecordToDB": false,
+                  "id": "waiChangCanJiaoMinCount",
+                  "name": "外长残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2070,
                   "isRecordToDB": false,
                   "id": "waiChangZhuangJiao",
                   "name": "外长撞角",
                   "showType": "switch"
                 },
                 {
-                  "index": 408,
+                  "index": 2071,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinArea",
+                  "name": "外长撞角最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2072,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinLength",
+                  "name": "外长撞角最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2073,
+                  "isRecordToDB": false,
+                  "id": "waiChangZhuangJiaoMinCount",
+                  "name": "外长撞角最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2080,
                   "isRecordToDB": false,
                   "id": "waiChangRuanBian",
                   "name": "外长软边",
                   "showType": "switch"
+                },
+                {
+                  "index": 2081,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinArea",
+                  "name": "外长软边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2082,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinLength",
+                  "name": "外长软边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2083,
+                  "isRecordToDB": false,
+                  "id": "waiChangRuanBianMinCount",
+                  "name": "外长软边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -1002,60 +1674,252 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 450,
+                  "index": 2500,
                   "isRecordToDB": false,
                   "id": "neiChangHunLei",
                   "name": "内长混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 451,
+                  "index": 2501,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinArea",
+                  "name": "内长混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2502,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinLength",
+                  "name": "内长混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2503,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinCount",
+                  "name": "内长混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2510,
                   "isRecordToDB": false,
                   "id": "neiChangPoSun",
                   "name": "内长破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 452,
+                  "index": 2511,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinArea",
+                  "name": "内长破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2512,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinLength",
+                  "name": "内长破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2513,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinCount",
+                  "name": "内长破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2520,
                   "isRecordToDB": false,
                   "id": "neiChangLouHui",
                   "name": "内长漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 453,
+                  "index": 2521,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinArea",
+                  "name": "内长漏灰最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2522,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinLength",
+                  "name": "内长漏灰最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2523,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinCount",
+                  "name": "内长漏灰最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2530,
                   "isRecordToDB": false,
                   "id": "neiChangZaHe",
                   "name": "内长砸盒",
                   "showType": "switch"
                 },
                 {
-                  "index": 454,
+                  "index": 2531,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinArea",
+                  "name": "内长砸盒最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2532,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinLength",
+                  "name": "内长砸盒最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2533,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinCount",
+                  "name": "内长砸盒最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2540,
                   "isRecordToDB": false,
                   "id": "neiChangDaZhou",
                   "name": "内长褶皱",
                   "showType": "switch"
                 },
                 {
-                  "index": 455,
+                  "index": 2541,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinArea",
+                  "name": "内长褶皱最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2542,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinLength",
+                  "name": "内长褶皱最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2543,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinCount",
+                  "name": "内长褶皱最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2550,
                   "isRecordToDB": false,
                   "id": "neiChangDaBian",
                   "name": "内长搭边",
                   "showType": "switch"
                 },
                 {
-                  "index": 456,
+                  "index": 2551,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinArea",
+                  "name": "内长搭边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2552,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinLength",
+                  "name": "内长搭边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2553,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinCount",
+                  "name": "内长搭边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2560,
                   "isRecordToDB": false,
                   "id": "neiChangZangWu",
                   "name": "内长脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 457,
+                  "index": 2561,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinArea",
+                  "name": "内长脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2562,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinLength",
+                  "name": "内长脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2563,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinCount",
+                  "name": "内长脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2570,
                   "isRecordToDB": false,
                   "id": "neiChangCanJiao",
                   "name": "内长残胶",
                   "showType": "switch"
+                },
+                {
+                  "index": 2571,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinArea",
+                  "name": "内长残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 2572,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinLength",
+                  "name": "内长残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 2573,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinCount",
+                  "name": "内长残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -1096,60 +1960,252 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 500,
+                  "index": 3000,
                   "isRecordToDB": false,
                   "id": "neiChangHunLei",
                   "name": "内长混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 501,
+                  "index": 3001,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinArea",
+                  "name": "内长混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3002,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinLength",
+                  "name": "内长混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3003,
+                  "isRecordToDB": false,
+                  "id": "neiChangHunLeiMinCount",
+                  "name": "内长混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3010,
                   "isRecordToDB": false,
                   "id": "neiChangPoSun",
                   "name": "内长破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 502,
+                  "index": 3011,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinArea",
+                  "name": "内长破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3012,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinLength",
+                  "name": "内长破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3013,
+                  "isRecordToDB": false,
+                  "id": "neiChangPoSunMinCount",
+                  "name": "内长破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3020,
                   "isRecordToDB": false,
                   "id": "neiChangLouHui",
                   "name": "内长漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 503,
+                  "index": 3021,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinArea",
+                  "name": "内长漏灰最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3022,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinLength",
+                  "name": "内长漏灰最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3023,
+                  "isRecordToDB": false,
+                  "id": "neiChangLouHuiMinCount",
+                  "name": "内长漏灰最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3030,
                   "isRecordToDB": false,
                   "id": "neiChangZaHe",
                   "name": "内长砸盒",
                   "showType": "switch"
                 },
                 {
-                  "index": 504,
+                  "index": 3031,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinArea",
+                  "name": "内长砸盒最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3032,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinLength",
+                  "name": "内长砸盒最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3033,
+                  "isRecordToDB": false,
+                  "id": "neiChangZaHeMinCount",
+                  "name": "内长砸盒最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3040,
                   "isRecordToDB": false,
                   "id": "neiChangDaZhou",
                   "name": "内长褶皱",
                   "showType": "switch"
                 },
                 {
-                  "index": 505,
+                  "index": 3041,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinArea",
+                  "name": "内长褶皱最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3042,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinLength",
+                  "name": "内长褶皱最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3043,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaZhouMinCount",
+                  "name": "内长褶皱最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3050,
                   "isRecordToDB": false,
                   "id": "neiChangDaBian",
                   "name": "内长搭边",
                   "showType": "switch"
                 },
                 {
-                  "index": 506,
+                  "index": 3051,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinArea",
+                  "name": "内长搭边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3052,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinLength",
+                  "name": "内长搭边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3053,
+                  "isRecordToDB": false,
+                  "id": "neiChangDaBianMinCount",
+                  "name": "内长搭边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3060,
                   "isRecordToDB": false,
                   "id": "neiChangZangWu",
                   "name": "内长脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 507,
+                  "index": 3061,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinArea",
+                  "name": "内长脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3062,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinLength",
+                  "name": "内长脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3063,
+                  "isRecordToDB": false,
+                  "id": "neiChangZangWuMinCount",
+                  "name": "内长脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3070,
                   "isRecordToDB": false,
                   "id": "neiChangCanJiao",
                   "name": "内长残胶",
                   "showType": "switch"
+                },
+                {
+                  "index": 3071,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinArea",
+                  "name": "内长残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3072,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinLength",
+                  "name": "内长残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3073,
+                  "isRecordToDB": false,
+                  "id": "neiChangCanJiaoMinCount",
+                  "name": "内长残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -1168,60 +2224,252 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 550,
+                  "index": 3500,
                   "isRecordToDB": false,
                   "id": "neiDuanHunLei",
                   "name": "内短混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 551,
+                  "index": 3501,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinArea",
+                  "name": "内短混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3502,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinLength",
+                  "name": "内短混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3503,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinCount",
+                  "name": "内短混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3510,
                   "isRecordToDB": false,
                   "id": "neiDuanPoSun",
                   "name": "内短破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 552,
+                  "index": 3511,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinArea",
+                  "name": "内短破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3512,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinLength",
+                  "name": "内短破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3513,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinCount",
+                  "name": "内短破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3520,
                   "isRecordToDB": false,
                   "id": "neiDuanLouHui",
                   "name": "内短漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 553,
+                  "index": 3521,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinArea",
+                  "name": "内短漏灰最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3522,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinLength",
+                  "name": "内短漏灰最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3523,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinCount",
+                  "name": "内短漏灰最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3530,
                   "isRecordToDB": false,
                   "id": "neiDuanZaHe",
                   "name": "内短砸盒",
                   "showType": "switch"
                 },
                 {
-                  "index": 554,
+                  "index": 3531,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinArea",
+                  "name": "内短砸盒最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3532,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinLength",
+                  "name": "内短砸盒最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3533,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinCount",
+                  "name": "内短砸盒最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3540,
                   "isRecordToDB": false,
                   "id": "neiDuanDaZhou",
                   "name": "内短褶皱",
                   "showType": "switch"
                 },
                 {
-                  "index": 555,
+                  "index": 3541,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinArea",
+                  "name": "内短褶皱最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3542,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinLength",
+                  "name": "内短褶皱最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3543,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinCount",
+                  "name": "内短褶皱最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3550,
                   "isRecordToDB": false,
                   "id": "neiDuanDaBian",
                   "name": "内短搭边",
                   "showType": "switch"
                 },
                 {
-                  "index": 556,
+                  "index": 3551,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinArea",
+                  "name": "内短搭边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3552,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinLength",
+                  "name": "内短搭边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3553,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinCount",
+                  "name": "内短搭边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3560,
                   "isRecordToDB": false,
                   "id": "neiDuanZangWu",
                   "name": "内短脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 557,
+                  "index": 3561,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinArea",
+                  "name": "内短脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3562,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinLength",
+                  "name": "内短脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3563,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinCount",
+                  "name": "内短脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3570,
                   "isRecordToDB": false,
                   "id": "neiDuanCanJiao",
                   "name": "内短残胶",
                   "showType": "switch"
+                },
+                {
+                  "index": 3571,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinArea",
+                  "name": "内短残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 3572,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinLength",
+                  "name": "内短残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 3573,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinCount",
+                  "name": "内短残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }
@@ -1240,60 +2488,252 @@
               "disabledChecked": false,
               "paramsList": [
                 {
-                  "index": 600,
+                  "index": 4000,
                   "isRecordToDB": false,
                   "id": "neiDuanHunLei",
                   "name": "内短混类",
                   "showType": "switch"
                 },
                 {
-                  "index": 601,
+                  "index": 4001,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinArea",
+                  "name": "内短混类最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4002,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinLength",
+                  "name": "内短混类最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4003,
+                  "isRecordToDB": false,
+                  "id": "neiDuanHunLeiMinCount",
+                  "name": "内短混类最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4010,
                   "isRecordToDB": false,
                   "id": "neiDuanPoSun",
                   "name": "内短破损",
                   "showType": "switch"
                 },
                 {
-                  "index": 602,
+                  "index": 4011,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinArea",
+                  "name": "内短破损最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4012,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinLength",
+                  "name": "内短破损最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4013,
+                  "isRecordToDB": false,
+                  "id": "neiDuanPoSunMinCount",
+                  "name": "内短破损最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4020,
                   "isRecordToDB": false,
                   "id": "neiDuanLouHui",
                   "name": "内短漏灰",
                   "showType": "switch"
                 },
                 {
-                  "index": 603,
+                  "index": 4021,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinArea",
+                  "name": "内短漏灰最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4022,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinLength",
+                  "name": "内短漏灰最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4023,
+                  "isRecordToDB": false,
+                  "id": "neiDuanLouHuiMinCount",
+                  "name": "内短漏灰最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4030,
                   "isRecordToDB": false,
                   "id": "neiDuanZaHe",
                   "name": "内短砸盒",
                   "showType": "switch"
                 },
                 {
-                  "index": 604,
+                  "index": 4031,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinArea",
+                  "name": "内短砸盒最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4032,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinLength",
+                  "name": "内短砸盒最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4033,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZaHeMinCount",
+                  "name": "内短砸盒最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4040,
                   "isRecordToDB": false,
                   "id": "neiDuanDaZhou",
                   "name": "内短褶皱",
                   "showType": "switch"
                 },
                 {
-                  "index": 605,
+                  "index": 4041,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinArea",
+                  "name": "内短褶皱最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4042,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinLength",
+                  "name": "内短褶皱最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4043,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaZhouMinCount",
+                  "name": "内短褶皱最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4050,
                   "isRecordToDB": false,
                   "id": "neiDuanDaBian",
                   "name": "内短搭边",
                   "showType": "switch"
                 },
                 {
-                  "index": 606,
+                  "index": 4051,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinArea",
+                  "name": "内短搭边最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4052,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinLength",
+                  "name": "内短搭边最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4053,
+                  "isRecordToDB": false,
+                  "id": "neiDuanDaBianMinCount",
+                  "name": "内短搭边最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4060,
                   "isRecordToDB": false,
                   "id": "neiDuanZangWu",
                   "name": "内短脏污",
                   "showType": "switch"
                 },
                 {
-                  "index": 607,
+                  "index": 4061,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinArea",
+                  "name": "内短脏污最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4062,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinLength",
+                  "name": "内短脏污最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4063,
+                  "isRecordToDB": false,
+                  "id": "neiDuanZangWuMinCount",
+                  "name": "内短脏污最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4070,
                   "isRecordToDB": false,
                   "id": "neiDuanCanJiao",
                   "name": "内短残胶",
                   "showType": "switch"
+                },
+                {
+                  "index": 4071,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinArea",
+                  "name": "内短残胶最小面积（像素）",
+                  "showType": "input",
+                  "type": "int"
+                },
+                {
+                  "index": 4072,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinLength",
+                  "name": "内短残胶最小长度（像素）",
+                  "showType": "input",
+                  "type": "float"
+                },
+                {
+                  "index": 4073,
+                  "isRecordToDB": false,
+                  "id": "neiDuanCanJiaoMinCount",
+                  "name": "内短残胶最小数量（个）",
+                  "showType": "input",
+                  "type": "int"
                 }
               ]
             }

@@ -20,6 +20,7 @@
 #include <boost/spirit/include/qi.hpp>
 #include <boost/fusion/include/std_pair.hpp>
 #include <iterator>
+#include <limits>
 #include <locale>
 
 using namespace cv;
@@ -74,6 +75,86 @@ enum DefectType:int
 #define EXTEND_LENGTH 60
 
 namespace {
+constexpr int kMaxClassesPerLogic = 50;
+constexpr int kClassParamBaseIndex = 1000;
+
+enum class ClassParam : int
+{
+    kEnabled = 0,    ///< 类别开关。
+    kMinArea = 1,    ///< 最少前景像素数。
+    kMinLength = 2,  ///< 最小对角线长度。
+    kMinCount = 3,   ///< 最少达标连通域数。
+    kMaxCount = 10,  ///< 每类别预留的参数位数。
+};
+
+/**
+ * @brief 计算分 UI 与算法共用的类别参数下标。
+ * @param logic_id 逻辑工位编号。
+ * @param class_index 模型类别的零基下标。
+ * @param param 类别参数类型。
+ * @return 参数在 fParams 中的键。
+ */
+int ClassParamIndex(int logic_id, int class_index, ClassParam param)
+{
+    return kClassParamBaseIndex +
+           (logic_id * kMaxClassesPerLogic + class_index) * static_cast<int>(ClassParam::kMaxCount) +
+           static_cast<int>(param);
+}
+
+/**
+ * @brief 提取达标的连通域外接框，数量不足时返回空集合。
+ * @param mask 单个模型类别在完整检测 ROI 中的二值掩膜。
+ * @param min_area 最少前景像素数。
+ * @param min_length 最小外接旋转矩形的对角线长度下限。
+ * @param min_count 最少达标连通域数。
+ * @return ROI 局部坐标下的外接框。
+ */
+std::vector<cv::Rect> FilterClassRegions(const cv::Mat& mask, int min_area, float min_length,
+                                        int min_count)
+{
+    cv::Mat components, stats, centroids;
+    const int count = cv::connectedComponentsWithStats(mask, components, stats, centroids, 8);
+    if (count - 1 < min_count)
+    {
+        return {};
+    }
+
+    std::vector<cv::Rect> regions;
+    cv::Mat component_mask;
+    std::vector<cv::Point> pixels;
+    for (int component = 1; component < count; ++component)
+    {
+        const cv::Rect box(stats.at<int>(component, cv::CC_STAT_LEFT),
+                           stats.at<int>(component, cv::CC_STAT_TOP),
+                           stats.at<int>(component, cv::CC_STAT_WIDTH),
+                           stats.at<int>(component, cv::CC_STAT_HEIGHT));
+        if (min_area > 0 || min_length > 0.0f)
+        {
+            // 只提取当前标签，避免把外接框内的空洞或其他区域计入。
+            cv::compare(components(box), component, component_mask, cv::CMP_EQ);
+            if (min_area > 0 && cv::countNonZero(component_mask) < min_area)
+            {
+                continue;
+            }
+            if (min_length > 0.0f)
+            {
+                cv::findNonZero(component_mask, pixels);
+                const auto size = cv::minAreaRect(pixels).size;
+                if (std::hypot(size.width, size.height) < min_length)
+                {
+                    continue;
+                }
+            }
+        }
+        regions.push_back(box);
+    }
+    if (regions.size() < static_cast<std::size_t>(min_count))
+    {
+        regions.clear();
+    }
+    return regions;
+}
+
 /**
  * @brief 根据引擎输入大小生成覆盖 ROI 的滑窗，末窗贴边。
  * @param image_size ROI 尺寸，宽高均至少为一窗。
@@ -239,6 +320,11 @@ bool XJAlgorithm::init(const stConfigParamsA& stParamsA, const stConfigParamsB& 
                 return false;
             }
         }
+        if (!setContext(logic_id))
+        {
+            m_logicInferEngines.clear();
+            return false;
+        }
     }
     // 机器人相机的首个逻辑面是 A 面，辅助资源初始化总是使用该面。
     if (!setContext(stParamsA.logicIds.front()))
@@ -353,23 +439,62 @@ bool XJAlgorithm::setContext(int logicId)
         return false;
     }
 
+    const float category_count = categories.at(logicId);
+    if (!std::isfinite(category_count) || category_count < 1 ||
+        category_count > kMaxClassesPerLogic || category_count != std::floor(category_count))
+    {
+        LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << logicId
+                 << "] invalid NUM_CATEGORY: " << category_count;
+        return false;
+    }
+
+    constexpr std::array params{ClassParam::kEnabled, ClassParam::kMinArea, ClassParam::kMinLength,
+                                ClassParam::kMinCount};
+    std::vector<ClassFilter> filters;
+    filters.reserve(static_cast<std::size_t>(category_count));
+    for (int class_index = 0; class_index < static_cast<int>(category_count); ++class_index)
+    {
+        std::array<float, params.size()> values{};
+        for (const auto param : params)
+        {
+            const int index = ClassParamIndex(logicId, class_index, param);
+            const auto value = m_stParamsA.fParams.find(index);
+            if (value == m_stParamsA.fParams.end() || !std::isfinite(value->second))
+            {
+                LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << logicId
+                         << "] missing or non-finite class parameter at index " << index
+                         << ", model label " << class_index + 1;
+                return false;
+            }
+            values.at(static_cast<std::size_t>(param)) = value->second;
+        }
+        const float min_area = values.at(static_cast<std::size_t>(ClassParam::kMinArea));
+        const float min_length = values.at(static_cast<std::size_t>(ClassParam::kMinLength));
+        const float min_count = values.at(static_cast<std::size_t>(ClassParam::kMinCount));
+        constexpr double kMaxInt = std::numeric_limits<int>::max();
+        if (min_area < 0 || static_cast<double>(min_area) > kMaxInt ||
+            min_area != std::floor(min_area) || min_length < 0 || min_count < 1 ||
+            static_cast<double>(min_count) > kMaxInt || min_count != std::floor(min_count))
+        {
+            LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << logicId
+                     << "] invalid filters for model label " << class_index + 1 << " at indices "
+                     << ClassParamIndex(logicId, class_index, ClassParam::kMinArea) << ".."
+                     << ClassParamIndex(logicId, class_index, ClassParam::kMinCount)
+                     << ", area " << min_area << ", length " << min_length << ", count " << min_count;
+            return false;
+        }
+        filters.push_back({values.at(static_cast<std::size_t>(ClassParam::kEnabled)) > 0.0f,
+                           static_cast<int>(min_area), min_length, static_cast<int>(min_count)});
+    }
+
     m_stParamsA.logicId = logicId;
     m_roiOffsetX = roiX.at(logicId);
     m_roiOffsetY = roiY.at(logicId);
     m_roiWidth = roiW.at(logicId);
     m_roiHeight = roiH.at(logicId);
-    m_vDisableDefectType.clear();
-    // 多面相机切换后，沿用初始化时的模型总开关和类别开关。
     const auto model_enabled = m_stParamsA.fParams.find(logicId + 40);
     m_segformer_enabled = model_enabled == m_stParamsA.fParams.end() || model_enabled->second > 0.0f;
-    for (int i = 0; i < categories.at(logicId); ++i)
-    {
-        const auto enabled = m_stParamsA.fParams.find(logicId * 50 + 300 + i);
-        if (!m_segformer_enabled || (enabled != m_stParamsA.fParams.end() && enabled->second <= 0.0f))
-        {
-            m_vDisableDefectType.push_back(static_cast<float>(i));
-        }
-    }
+    m_class_filters = std::move(filters);
     return true;
 }
 
@@ -508,7 +633,7 @@ bool XJAlgorithm::loadLogicEngine(const int logicId, const std::string& path)
     }
     const float category_count = categories->second.at(index);
     const float overlap = overlaps->second.at(index);
-    if (!std::isfinite(category_count) || category_count < 1 ||
+    if (!std::isfinite(category_count) || category_count < 1 || category_count > kMaxClassesPerLogic ||
         category_count != std::floor(category_count) || !std::isfinite(overlap) ||
         overlap < 0 || overlap != std::floor(overlap))
     {
@@ -1083,7 +1208,7 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
     for (std::size_t head = 0; head < model.heads.size(); ++head)
     {
         const int class_index = model.heads.at(head).class_index;
-        if (class_index >= 0 && !isDisableDet(class_index))
+        if (class_index >= 0 && m_class_filters.at(class_index).enabled)
         {
             merged.at(head) = cv::Mat::zeros(roiImage.size(), CV_32FC1);
         }
@@ -1124,16 +1249,15 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
         {
             continue;
         }
-        cv::Mat mask, components, stats, centroids;
-        cv::compare(merged.at(head), model.heads.at(head).threshold, mask, cv::CMP_GE);
-        const int count = cv::connectedComponentsWithStats(mask, components, stats, centroids, 8);
-        const int result = model.heads.at(head).class_index + DefectType::defect2;
-        for (int component = 1; component < count; ++component)
+        const auto& output = model.heads.at(head);
+        const auto& filter = m_class_filters.at(output.class_index);
+        cv::Mat mask;
+        cv::compare(merged.at(head), output.threshold, mask, cv::CMP_GE);
+        const auto regions = FilterClassRegions(mask, filter.min_area, filter.min_length, filter.min_count);
+        const int result = output.class_index + DefectType::defect2;
+        for (const auto& region : regions)
         {
-            const cv::Rect box(roiRect.x + stats.at<int>(component, cv::CC_STAT_LEFT),
-                               roiRect.y + stats.at<int>(component, cv::CC_STAT_TOP),
-                               stats.at<int>(component, cv::CC_STAT_WIDTH),
-                               stats.at<int>(component, cv::CC_STAT_HEIGHT));
+            const cv::Rect box = region + roiRect.tl();
             targetDefectResult.push_back(result);
             cv::rectangle(processedImage, box, cv::Scalar(0, 0, 255), 2);
             m_defectInformations.push_back({
@@ -1814,18 +1938,6 @@ bool XJAlgorithm::detectNeiDuanHunliao(const Mat& image, Mat &processedImage)
         return bIsOK;
     }
     return true;
-}
-
-bool XJAlgorithm::isDisableDet(const float defectType)
-{
-    for(size_t i = 0; i != m_vDisableDefectType.size(); ++i)
-    {
-        if(m_vDisableDefectType[i] ==  defectType)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 bool XJAlgorithm::detectTianGaiErDuo(const cv::Mat &roiImage, const cv::Rect &roiRect, cv::Mat &processedImage, const int nCaptureTimes)
