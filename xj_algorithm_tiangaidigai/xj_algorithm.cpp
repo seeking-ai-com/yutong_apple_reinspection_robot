@@ -1197,20 +1197,32 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
     }
     auto& model = model_it->second;
     const auto tile_size = model.engine->InputSize();
-    if (roiImage.cols < tile_size.width || roiImage.rows < tile_size.height)
+    if (roiImage.empty())
     {
         LogERROR << "Algo Board[" << m_stParamsA.boardId << "-" << m_stParamsA.logicId
-                 << "] ROI " << roiImage.size() << " smaller than SegFormer tile " << tile_size;
+                 << "] empty SegFormer ROI";
         return false;
     }
-    const auto tiles = SegformerTiles(roiImage.size(), tile_size, model.overlap);
+
+    const int pad_right = std::max(0, tile_size.width - roiImage.cols);
+    const int pad_bottom = std::max(0, tile_size.height - roiImage.rows);
+    cv::Mat padded_roi;
+    if (pad_right > 0 || pad_bottom > 0)
+    {
+        // ROI 是整图的子矩阵，隔离边界以保证补入的是黑色像素。
+        cv::copyMakeBorder(roiImage, padded_roi, 0, pad_bottom, 0, pad_right,
+                           cv::BORDER_CONSTANT | cv::BORDER_ISOLATED, cv::Scalar::all(0));
+    }
+    const cv::Mat& inference_roi = padded_roi.empty() ? roiImage : padded_roi;
+    const cv::Rect original_roi(cv::Point{}, roiImage.size());
+    const auto tiles = SegformerTiles(inference_roi.size(), tile_size, model.overlap);
     std::vector<cv::Mat> merged(model.heads.size());
     for (std::size_t head = 0; head < model.heads.size(); ++head)
     {
         const int class_index = model.heads.at(head).class_index;
         if (class_index >= 0 && m_class_filters.at(class_index).enabled)
         {
-            merged.at(head) = cv::Mat::zeros(roiImage.size(), CV_32FC1);
+            merged.at(head) = cv::Mat::zeros(inference_roi.size(), CV_32FC1);
         }
     }
     if (std::all_of(merged.begin(), merged.end(), [](const cv::Mat& map) { return map.empty(); }))
@@ -1220,7 +1232,7 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
     for (const auto& tile : tiles)
     {
         std::vector<cv::Mat> probabilities;
-        if (!model.engine->Infer(roiImage(tile), probabilities) || probabilities.size() != merged.size())
+        if (!model.engine->Infer(inference_roi(tile), probabilities) || probabilities.size() != merged.size())
         {
             return false;
         }
@@ -1252,7 +1264,8 @@ bool XJAlgorithm::detectByDL(const cv::Mat& roiImage, const cv::Rect& roiRect,
         const auto& output = model.heads.at(head);
         const auto& filter = m_class_filters.at(output.class_index);
         cv::Mat mask;
-        cv::compare(merged.at(head), output.threshold, mask, cv::CMP_GE);
+        // 先裁回真实 ROI，再统计连通域，补边像素不参与筛选。
+        cv::compare(merged.at(head)(original_roi), output.threshold, mask, cv::CMP_GE);
         const auto regions = FilterClassRegions(mask, filter.min_area, filter.min_length, filter.min_count);
         const int result = output.class_index + DefectType::defect2;
         for (const auto& region : regions)
