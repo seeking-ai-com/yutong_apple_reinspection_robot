@@ -14,6 +14,8 @@
 #include <boost/foreach.hpp>
 #include "database.h"
 #include "db_utils.h"
+#include <cmath>
+#include <iterator>
 #include <numeric>
 #include <regex>
 
@@ -24,6 +26,10 @@ using namespace cv;
 namespace beast = boost::beast;
 namespace http = beast::http;
 namespace net = boost::asio;
+
+namespace {
+constexpr int kFirstDefectResult = ClassifierResultConstant::Good + 1;
+}
 using tcp = boost::asio::ip::tcp;
 
 AppWorkflow::AppWorkflow(const int workflowId, const std::shared_ptr<WorkflowConfig> &pConfig) : 
@@ -57,7 +63,6 @@ void AppWorkflow::setLogicContext(const int logicId)
 		return;
 	}
 	m_logicId = logicId;
-	refreshDefectMapping(logicId);
 	if (m_parameters_ready && !m_pAlgorithm->setContext(logicId))
 	{
 		m_parameters_ready = false;
@@ -65,63 +70,144 @@ void AppWorkflow::setLogicContext(const int logicId)
 	}
 }
 
-void AppWorkflow::refreshDefectMapping(const int logic_id)
+bool AppWorkflow::InitDefectMapping(const std::vector<float>& category_counts)
 {
-	ptree config;
-	std::stringstream ss = CustomizedJsonConfig::instance().getJsonStream("UISetting.common.LogicToCategory");
-	read_json(ss, config);
-	ptree labels;
-	std::stringstream sl = CustomizedJsonConfig::instance().getJsonStream("UISetting.i18n.chn.common.label");
-	read_json(sl, labels);
-	ptree pingyin;
-	std::stringstream sp = CustomizedJsonConfig::instance().getJsonStream("CHINESE_TO_PINYING");
-	read_json(sp, pingyin);
-	m_mapDefectIndexToType.clear();
-	m_mapDefectIndexToPingyin.clear();
-	m_mapDefectIndexToPingyin[0] = "Classifying";
-	m_mapDefectIndexToPingyin[1] = "Good";
-	int index = 0;
-	for (const auto &entry : config)
+	auto& config = CustomizedJsonConfig::instance();
+	ptree board_categories, logic_categories, labels, pingyin;
+	auto board_stream = config.getJsonStream("UISetting.common.DetectorToCategory");
+	auto logic_stream = config.getJsonStream("UISetting.common.LogicToCategory");
+	auto label_stream = config.getJsonStream("UISetting.i18n.chn.common.label");
+	auto pingyin_stream = config.getJsonStream("CHINESE_TO_PINYING");
+	read_json(board_stream, board_categories);
+	read_json(logic_stream, logic_categories);
+	read_json(label_stream, labels);
+	read_json(pingyin_stream, pingyin);
+
+	const int board_id = boardId();
+	if (board_id < 0 || static_cast<std::size_t>(board_id) >= board_categories.size())
 	{
-		if (index++ != logic_id) continue;
-		int defectIndex = 0;
-		for (const auto &item : entry.second)
+		LogERROR << "App Board[" << board_id << "] missing DetectorToCategory row";
+		return false;
+	}
+	const auto& board_row = std::next(board_categories.begin(), board_id)->second;
+	if (board_row.empty())
+	{
+		LogERROR << "App Board[" << board_id << "] empty DetectorToCategory row";
+		return false;
+	}
+
+	m_board_categories.clear();
+	m_board_defect_initials.clear();
+	m_logic_defect_results.clear();
+	std::map<std::string, int> board_results;
+	for (const auto& item : board_row)
+	{
+		const auto& key = item.second.data();
+		const int category = ClassifierResult::getResult(key);
+		const auto label = labels.get_optional<std::string>(key);
+		const int board_result = kFirstDefectResult + static_cast<int>(m_board_categories.size());
+		if (category < kFirstDefectResult || !label || !board_results.emplace(key, board_result).second)
 		{
-			const std::string name = item.second.data();
-			const int category = ClassifierResult::getResult(name);
-			m_mapDefectIndexToType[defectIndex + 2] = category;
-			m_mapDefectIndexToPingyin[category] = convertToInitials(labels.get<std::string>(name), pingyin);
-			++defectIndex;
+			LogERROR << "App Board[" << board_id << "] invalid or duplicate category " << key;
+			return false;
 		}
-		break;
+		if (ClassifierResult::getNameByBoard(board_id, board_result) != key)
+		{
+			LogERROR << "App Board[" << board_id << "] framework category order differs at result "
+			         << board_result << ", expected " << key;
+			return false;
+		}
+		m_board_categories.push_back(category);
+		m_board_defect_initials.push_back(convertToInitials(*label, pingyin));
 	}
+
+	const bool multi_logic = m_logic_ids.size() > 1;
+	for (const int logic_id : m_logic_ids)
+	{
+		const auto index = static_cast<std::size_t>(logic_id);
+		if (logic_id < 0 || index >= logic_categories.size() || index >= category_counts.size())
+		{
+			LogERROR << "App Board[" << board_id << "-" << logic_id << "] missing logic category configuration";
+			return false;
+		}
+		const auto& logic_row = std::next(logic_categories.begin(), logic_id)->second;
+		const auto& source = multi_logic ? logic_row : board_row;
+		const float count = category_counts.at(index);
+		if ((!multi_logic && !logic_row.empty()) || source.empty() ||
+		    !std::isfinite(count) || count < 1 || count != static_cast<float>(source.size() - 1) ||
+		    source.front().second.data() != board_row.front().second.data())
+		{
+			LogERROR << "App Board[" << board_id << "-" << logic_id << "] invalid category count or boundary category";
+			return false;
+		}
+
+		auto& results = m_logic_defect_results[logic_id];
+		for (const auto& item : source)
+		{
+			const auto& key = item.second.data();
+			const auto result = board_results.find(key);
+			if (result == board_results.end())
+			{
+				LogERROR << "App Board[" << board_id << "-" << logic_id << "] category " << key
+				         << " missing from DetectorToCategory";
+				return false;
+			}
+			results.push_back(result->second);
+		}
+	}
+	return true;
 }
 
-int AppWorkflow::convertDefectType(const int defectIndex)
+int AppWorkflow::MapAlgoDefectToBoardResult(const int algorithm_result) const
 {
-	if (defectIndex <= ClassifierResultConstant::Good)
+	if (algorithm_result <= ClassifierResultConstant::Good)
 	{
-		return defectIndex;
+		return algorithm_result;
 	}
-	const auto category = m_mapDefectIndexToType.find(defectIndex);
-	if (category == m_mapDefectIndexToType.end())
+	const auto logic = m_logic_defect_results.find(m_logicId);
+	const auto index = static_cast<std::size_t>(algorithm_result - kFirstDefectResult);
+	if (logic != m_logic_defect_results.end() && index < logic->second.size())
 	{
-		LogERROR << "App Board[" << boardId() << "] logicId " << m_logicId
-		         << " unmapped defect " << defectIndex;
-		// 未配置的瑕疵仍按 NG 处理，避免漏剔。
-		return m_mapDefectIndexToType.at(2);
+		return logic->second.at(index);
 	}
-	return category->second;
+
+	LogERROR << "App Board[" << boardId() << "-" << m_logicId << "] unmapped defect " << algorithm_result;
+	// 沿用原有的 NG 兜底，未配置的算法结果归到工位首项。
+	return kFirstDefectResult;
 }
 
-std::string AppWorkflow::convertDefectTypeToPingyin(const int defectIndex)
+int AppWorkflow::GetRegisteredDefectResult(const int board_result) const
 {
-	if(m_mapDefectIndexToPingyin.find(defectIndex) ==  m_mapDefectIndexToPingyin.end())
+	if (board_result <= ClassifierResultConstant::Good)
 	{
-		LogERROR << "App Board[" << boardId() << "] " << ClassifierResult::getName(defectIndex) << " no config";
-		return std::to_string(defectIndex);
+		return board_result;
 	}
-	return m_mapDefectIndexToPingyin.at(defectIndex);
+	const auto index = static_cast<std::size_t>(board_result - kFirstDefectResult);
+	if (index >= m_board_categories.size())
+	{
+		LogERROR << "App Board[" << boardId() << "] invalid board defect result " << board_result;
+		return ClassifierResultConstant::Error;
+	}
+	return m_board_categories.at(index);
+}
+
+std::string AppWorkflow::GetDefectInitials(const int board_result) const
+{
+	if (board_result == ClassifierResultConstant::Good)
+	{
+		return "Good";
+	}
+	if (board_result == ClassifierResultConstant::Classifying)
+	{
+		return "Classifying";
+	}
+	const auto index = static_cast<std::size_t>(board_result) - kFirstDefectResult;
+	if (index < m_board_defect_initials.size())
+	{
+		return m_board_defect_initials.at(index);
+	}
+	LogERROR << "App Board[" << boardId() << "] invalid board defect result " << board_result;
+	return std::to_string(board_result);
 }
 
 std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string& sTime, const std::string& result, int iProductNumber, int boardId, int defectIdx, int m_nCaptureImageTimes, const std::string& sCustomerEnd)
@@ -157,7 +243,7 @@ std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string&
 			} else if (defectIdx == ClassifierResultConstant::Classifying) {
 				sDefect = "Classifying";
 			} else {
-				sDefect = CustomizedJsonConfig::instance().get<string>(sNode + ".defect" + to_string(defectIdx-(int)ClassifierResultConstant::Good));
+				sDefect = CustomizedJsonConfig::instance().get<string>(sNode + "." + ClassifierResult::getName(GetRegisteredDefectResult(defectIdx)));
 			}
 			sFileName = result +'_'+to_string(iProductNumber) +  "_" + sSurface +  "_" + sDefect + "_CPU"+ sCPU +"_WS" + sWorkStation + "_C" + sCamera + "-" +to_string(m_nCaptureImageTimes) + "_TM" + sTime;
 		} catch (...) {
@@ -166,7 +252,7 @@ std::string AppWorkflow::getAppFormatImageNameByCurrentTimeXJ(const std::string&
 	}
 
 	if (!bIsLanguagEnglish || sFileName.empty()) {
-        sFileName = result +'-'+to_string(iProductNumber) +  "-B" + to_string(boardId) +"-"+convertDefectTypeToPingyin(defectIdx)+"-"+to_string(m_nCaptureImageTimes)+ "-TM" + sTime;
+        sFileName = result +'-'+to_string(iProductNumber) +  "-B" + to_string(boardId) +"-"+GetDefectInitials(defectIdx)+"-"+to_string(m_nCaptureImageTimes)+ "-TM" + sTime;
     } 
     
     if (!sCustomerEnd.empty())
@@ -510,8 +596,6 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 		return false;
 	}
 
-	refreshDefectMapping(m_logicId);
-
 	m_runStatus = currentRunStatus;
 	if(currentRunStatus == (int)RunStatus::PRODUCT_RUN)
 	{
@@ -569,6 +653,13 @@ bool AppWorkflow::reconfigParameters(const int currentRunStatus)
 	if (!initParamsA(stParamsA, currentRunStatus) || !initParamsB(stParamsB))
 	{
 		LogERROR << "App Board[" << boardId() << "] failed to initial app params";
+		return false;
+	}
+
+	const auto category_counts = stParamsB.vecFParams.find("NUM_CATEGORY");
+	if (category_counts == stParamsB.vecFParams.end() || !InitDefectMapping(category_counts->second))
+	{
+		LogERROR << "App Board[" << boardId() << "] failed to initialize defect mapping";
 		return false;
 	}
 
@@ -661,10 +752,11 @@ bool AppWorkflow::imagePreProcess()
 				     << " defectInformations size:" << defectInformations.size() << endl;
 				if(defectInformations.size()>0)
 				{
-					// 明细、界面和报表都使用本工控机的统一类别编号。
+					// 合并 UI 明细使用工控机注册类别编号。
 					for (auto &detail : defectInformations)
 					{
-						detail.at(4) = std::to_string(convertDefectType(std::stoi(detail.at(4))));
+						const int board_result = MapAlgoDefectToBoardResult(std::stoi(detail.at(4)));
+						detail.at(4) = std::to_string(GetRegisteredDefectResult(board_result));
 						detail.push_back(std::to_string(m_logicId));
 					}
 					if (!postDefectInformations(sIP, iPort, boardId(), defectInformations))
@@ -694,7 +786,7 @@ bool AppWorkflow::imagePreProcess()
 				vector<int> &vResult = vTotalResultType[targetIdx];
 				for (auto &result : vResult)
 				{
-					result = convertDefectType(result);
+					result = MapAlgoDefectToBoardResult(result);
 				}
 				if(vResult.size() == 0)
 				{
@@ -908,7 +1000,6 @@ void AppWorkflow::drawDesignedTargets(const double scale, const int thickness)
 				//3)保存NG结果图
 				string sSavePath = sImagePath + "history/resultImage/bad/";
 				string sFileName = getAppFormatImageNameByCurrentTimeXJ(sCurTime, "NG", m_iProductNumber, boardId(), (int)result, m_nCaptureImageTimes);
-				//string sFileName = getAppFormatImageNameByCurrentTimeXJ(convertDefectType((int)result), boardId(), workflowId(), 0, m_sProductName, m_sProductLot, sCustomerEnd);
 				m_pSaveImageMultiThread->AddImageData(m_workflowProcessedImage, sSavePath, sFileName, ".jpg");
 
 				//4)走马灯

@@ -205,6 +205,14 @@ bool AppDetector::sendResultSignalToPLC(const bool bIsResultOK)
 bool AppDetector::recordProductResultData(const std::vector<ClassificationResult>& vDefectResults)
 {
 	const int boardID = m_pBoard->boardId();
+	// 告警和数据库按工控机注册类别记录，同一工位的统计仍使用工位结果码。
+	std::vector<ClassificationResult> registered_results;
+	registered_results.reserve(vDefectResults.size());
+	const auto workflow = std::dynamic_pointer_cast<AppWorkflow>(m_workflows.at(0));
+	for (const auto board_result : vDefectResults)
+	{
+		registered_results.push_back(workflow->GetRegisteredDefectResult(board_result));
+	}
 	const int iRecentResultNum = CustomizedJsonConfig::instance().get<int>("RECENT_RESULT_NUMBER");
 	const bool bIsUseIoCard = CustomizedJsonConfig::instance().get<bool>("IS_USE_IO_CARD");
 	const bool bIsMockCamera = (m_pBoard->getViewCamera(0)->deviceName().substr(0, 4) == "Mock");
@@ -217,14 +225,16 @@ bool AppDetector::recordProductResultData(const std::vector<ClassificationResult
 		if ((int)m_vRecentResults.size() >= iRecentResultNum)
 		{
 			m_vRecentResults.erase(m_vRecentResults.begin());
-			m_vRecentResults.emplace_back(vDefectResults);
+			m_vRecentResults.emplace_back(registered_results);
 			std::vector<ClassificationResult> defects;
-			getContinuousDefects(defects);
-			AppRunningResult::instance().addContinuousDefects(defects);
+			if (getContinuousDefects(defects))
+			{
+				AppRunningResult::instance().addContinuousDefects(defects);
+			}
 		}
 		else
 		{
-			m_vRecentResults.emplace_back(vDefectResults);
+			m_vRecentResults.emplace_back(registered_results);
 		}
 	}
 
@@ -232,11 +242,11 @@ bool AppDetector::recordProductResultData(const std::vector<ClassificationResult
 	const int iProductCount = getRealProductCount();
 	string product = RunningInfo::instance().GetProductionInfo().GetCurrentProd();
 	string lot = RunningInfo::instance().GetProductionInfo().GetCurrentLot();
-	if (0 != vDefectResults.size())
+	if (!registered_results.empty())
 	{
 		thread record_data_thread([=]() {
 			std::shared_ptr<AppTimer> timer1 = make_shared<AppTimer>();
-			AppRunningResult::instance().recordDefectData(product, boardID, lot, iProductCount, vDefectResults);
+			AppRunningResult::instance().recordDefectData(product, boardID, lot, iProductCount, registered_results);
 			const double t = timer1->elapsed();
 			LogDEBUG << "App Board[" << boardID << "] Time: record defect data time cost " << t << " seconds";
 		});

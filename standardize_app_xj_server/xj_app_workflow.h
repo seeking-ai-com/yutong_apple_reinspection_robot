@@ -50,6 +50,13 @@ public:
 	void setLogicContext(const int logicId);
 	void setTotalCaptureTimes(const int nTimes){ m_nTotalCaptureTimes = nTimes; }
 
+	/**
+	 * @brief 将物理工位编号转换为工控机注册类别编号。
+	 * @param board_result 物理工位瑕疵结果。
+	 * @return 注册类别编号，工位编号无效时返回 Error。
+	 */
+	int GetRegisteredDefectResult(int board_result) const;
+
 	std::map<int, int>& getDefects(){ return m_mapDefects;}
 
 	void setProductNumber(int iProductNumber){m_iProductNumber = iProductNumber;}
@@ -95,11 +102,22 @@ private:
 	std::shared_ptr<XJAppAlgorithm> m_pAlgorithm;
 	
 	std::map<int, int> m_mapDefects;//瑕疵映射表<瑕疵类别，个数>
-	std::map<int, int> m_mapDefectIndexToType; //<瑕疵索引, 瑕疵类别>
-	std::map<int, std::string> m_mapDefectIndexToPingyin; //<瑕疵索引, 瑕疵中文拼音>
+	std::map<int, std::vector<int>> m_logic_defect_results;  ///< 各逻辑面按算法类别排列的物理工位结果。
+	std::vector<int> m_board_categories;  ///< 工位瑕疵表顺序对应的工控机注册类别。
+	std::vector<std::string> m_board_defect_initials;  ///< 工位瑕疵表顺序对应的中文缩写。
 
-	int convertDefectType(const int defectIndex);
-	std::string convertDefectTypeToPingyin(const int defectIndex);
+	/**
+	 * @brief 将当前逻辑面的算法结果映射到物理工位。
+	 * @param algorithm_result 算法返回的结果码。
+	 * @return 物理工位结果码。
+	 */
+	int MapAlgoDefectToBoardResult(int algorithm_result) const;
+	/**
+	 * @brief 获取图片命名使用的瑕疵缩写。
+	 * @param board_result 物理工位结果码。
+	 * @return 对应的中文拼音缩写或状态名。
+	 */
+	std::string GetDefectInitials(int board_result) const;
 	std::string getAppFormatImageNameByCurrentTimeXJ(const std::string& sTime, const std::string& result, int iProductNumber, int boardId, int defectIdx, int m_nCaptureImageTimes, const std::string& sCustomerEnd = "");
 
 	bool initCameraParams(const int currentRunStatus);    // 从数据库/配置文件中初始化相机曝光、增益等设置
@@ -111,10 +129,11 @@ private:
 	 */
 	bool initParamsB(stConfigParamsB& stParamsB);
 	/**
-	 * @brief 读取当前逻辑面的局部类别到工控机类别的映射。
-	 * @param logic_id 当前检测面的逻辑编号。
+	 * @brief 校验物理工位类别并建立各逻辑面的结果映射。
+	 * @param category_counts 各逻辑面的模型类别数。
+	 * @return 配置完整并建立映射时返回 true。
 	 */
-	void refreshDefectMapping(const int logic_id);
+	bool InitDefectMapping(const std::vector<float>& category_counts);
 };
 
 #endif // XJ_APP_WORKFLOW_H
